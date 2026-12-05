@@ -1,0 +1,33 @@
+{
+  "name": "pedo-clinic",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.18.0",
+    "pnpm": ">=10"
+  },
+  "scripts": {
+    "check": "pnpm format:check && pnpm check:size && pnpm check:docs && pnpm check:dead && pnpm check:encoding && pnpm check:hooks && turbo run lint typecheck build test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "test:integration": "pnpm --filter @pedo/backend test:integration",
+    "check:size": "node scripts/check-size.mjs",
+    "check:dead": "node scripts/check-dead.mjs",
+    "check:docs": "node scripts/check-docs.mjs",
+    "check:encoding": "node scripts/check-encoding.mjs",
+    "check:hooks": "node --test \".claude/hooks/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@pedo/config": "workspace:*",
+    "@types/node": "^22.18.0",
+    "eslint": "^9.39.0",
+    "prettier": "^3.10.2",
+    "turbo": "^2.11.13",
+    "typescript": "~5.9.3"
+  }
+}
