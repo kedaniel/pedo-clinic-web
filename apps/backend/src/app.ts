@@ -14,7 +14,8 @@ export function createApp(): Express {
   const app = express();
   app.set("trust proxy", 1);
   app.disable("x-powered-by");
-  app.use(helmet());
+  // An API read by other origins (the web app, later mobile): CORS decides who may read, not CORP.
+  app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
   app.use(cors({ origin: config().corsOrigins }));
   app.use(express.json({ limit: "100kb" }));
   for (const router of ROUTERS) app.use(router);
