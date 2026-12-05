@@ -1,0 +1,120 @@
+// ---------------------------------------------------------------------------
+// Schema conventions (decided on day one; tests/unit/schema-conformance.test.ts enforces them)
+//
+// 1. Ids: Int autoincrement. A short public id is added per entity only if its id ever appears in a URL.
+// 2. Naming: PascalCase models, camelCase columns (Prisma default). No @map renames except to keep a physical name.
+// 3. Time: every instant is DateTime @db.Timestamptz(3), written in UTC (the pg session runs with timezone=UTC).
+//    A calendar day is DateTime @db.Date. The clinic time zone lives in config, applied on the server only.
+// 4. Base columns: createdAt + updatedAt on every row that can change. Append-only rows (tokens) have createdAt
+//    only; pure link tables have neither. Mark the exception with a `/// kind: <append-only|link|system>` line.
+// 5. Foreign keys: every FK column is the leading column of an index (or of the primary key / a unique).
+// 6. Link tables are keyed by their pair (@@id([aId, bId])), never by a surrogate id.
+// 7. Audit columns createdById/updatedById go on clinic entities that matter (decided per entity with the model).
+// 8. Email is stored lowercase and trimmed, backed by a CHECK so uniqueness is case-insensitive in effect.
+// 9. Invariants live in the database: CHECK constraints and partial unique indexes. Prisma cannot express them,
+//    so each one is written in its migration and noted on its model as
+//      // SQL-only <check|index> <name>: <definition>
+//    A unit test fails when a migration has one that the schema does not note, or the other way round.
+// 10. Soft delete only where a ruling needs it, read through named filters (liveX / withDeleted), never a
+//    literal `deletedAt: null` (lint bans it). No model uses soft delete yet.
+// 11. Cascade policy: owned children CASCADE, history RESTRICT, optional references and audit FKs SET NULL.
+// 12. Never store a column nothing reads, above all personal or medical data. Add it with the code that uses it.
+//
+// Migrations: `prisma migrate deploy` only. Never `migrate dev`, `migrate reset` or `db push` (a hook blocks them):
+// they drop SQL-only objects. Draft with `prisma migrate diff`, then hand-edit: one concern per migration,
+// wrapped in BEGIN/COMMIT, with a rollback.sql beside it. See apps/backend/CLAUDE.md.
+// ---------------------------------------------------------------------------
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// A person who can sign in. Roles are not modelled yet: they wait for the roles ruling (docs/rules/roles.md).
+// SQL-only check User_email_lowercase_check: email = lower(btrim(email))
+model User {
+  id                 Int                  @id @default(autoincrement())
+  email              String               @unique
+  name               String
+  /// Null until the invite is accepted.
+  passwordHash       String?
+  /// Access tokens issued before this instant are refused (logout-all, password change or reset).
+  sessionsValidFrom  DateTime             @default(now()) @db.Timestamptz(3)
+  createdAt          DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime             @updatedAt @db.Timestamptz(3)
+  refreshTokens      RefreshToken[]
+  inviteTokens       InviteToken[]
+  passwordResetToken PasswordResetToken[]
+}
+
+/// kind: append-only
+/// Stored as a SHA-256 digest only. One signed-in device per person: issuing one deletes the others,
+/// except the presented token, which stays valid for a grace period until its successor is used.
+model RefreshToken {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  tokenHash String    @unique
+  expiresAt DateTime  @db.Timestamptz(3)
+  /// Set when this token was exchanged for a successor. Valid until the successor is used or the grace ends.
+  rotatedAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// kind: append-only
+/// Single use: the row is deleted when the invite is accepted. Stored as a SHA-256 digest only.
+model InviteToken {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  tokenHash String   @unique
+  expiresAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// kind: append-only
+/// Single use: deleted when used. Stored as a SHA-256 digest only.
+model PasswordResetToken {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  tokenHash String   @unique
+  expiresAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// kind: system
+/// Fixed-window rate-limit counter shared by every serverless instance. One atomic upsert per hit.
+// SQL-only check RateLimitHit_count_positive_check: count > 0
+model RateLimitHit {
+  key         String
+  windowStart DateTime @db.Timestamptz(3)
+  count       Int      @default(1)
+
+  @@id([key, windowStart])
+  @@index([windowStart])
+}
+
+/// kind: system
+/// Request-driven scheduler lease (Vercel Hobby has no cron). An instance releases only the lease it holds.
+model SchedulerLease {
+  name      String   @id
+  holder    String
+  expiresAt DateTime @db.Timestamptz(3)
+  lastRunAt DateTime @db.Timestamptz(3)
+}

@@ -1,0 +1,55 @@
+/* Generated from tokens.json by scripts/gen-tokens.ts. Do not edit. */
+
+/* --color-*: initial removes Tailwind's raw palette: only semantic colours exist. */
+
+@theme inline {
+  --color-*: initial;
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface-sunken: var(--c-surface-sunken);
+  --color-text: var(--c-text);
+  --color-text-muted: var(--c-text-muted);
+  --color-border: var(--c-border);
+  --color-primary: var(--c-primary);
+  --color-on-primary: var(--c-on-primary);
+  --color-danger: var(--c-danger);
+  --color-on-danger: var(--c-on-danger);
+  --color-success: var(--c-success);
+  --color-focus: var(--c-focus);
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --c-bg: #F6F8F9;
+  --c-surface: #FFFFFF;
+  --c-surface-sunken: #EDF1F3;
+  --c-text: #13212B;
+  --c-text-muted: #4A5B68;
+  --c-border: #7A8B98;
+  --c-primary: #0B6E79;
+  --c-on-primary: #FFFFFF;
+  --c-danger: #B42318;
+  --c-on-danger: #FFFFFF;
+  --c-success: #146C43;
+  --c-focus: #0B6E79;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --c-bg: #0E1417;
+  --c-surface: #162026;
+  --c-surface-sunken: #0A0F12;
+  --c-text: #E8EEF1;
+  --c-text-muted: #A7B6C0;
+  --c-border: #6B7E8A;
+  --c-primary: #5CC8D2;
+  --c-on-primary: #04262A;
+  --c-danger: #F38B80;
+  --c-on-danger: #2B0603;
+  --c-success: #6BD49B;
+  --c-focus: #5CC8D2;
+}
+

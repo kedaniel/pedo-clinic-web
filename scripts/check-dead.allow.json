@@ -1,0 +1,6 @@
+{
+  "apps/backend/prisma.config.ts#default": "read by the Prisma CLI",
+  "apps/web/vite.config.ts#default": "read by Vite",
+  "apps/web/src/api/client.ts#apiSend": "the write half of the HTTP client; the sign-in hooks are its first caller",
+  "apps/web/src/api/client.ts#ApiClientError": "callers branch on error.code; the sign-in screen is the first"
+}

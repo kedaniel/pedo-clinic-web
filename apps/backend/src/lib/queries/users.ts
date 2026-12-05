@@ -1,0 +1,14 @@
+import type { SessionUser } from "@pedo/shared";
+import { db } from "../db.ts";
+
+/** What any caller may see of a signed-in user. Select per caller: never return passwordHash or token rows. */
+export const sessionUserSelect = { id: true, email: true, name: true } as const;
+
+export function findSessionUser(id: number): Promise<SessionUser | null> {
+  return db().user.findUnique({ where: { id }, select: sessionUserSelect });
+}
+
+/** One primary-key read per request, deliberately uncached: the backend runs as several instances. */
+export function findSessionCutoff(id: number): Promise<{ sessionsValidFrom: Date } | null> {
+  return db().user.findUnique({ where: { id }, select: { sessionsValidFrom: true } });
+}
