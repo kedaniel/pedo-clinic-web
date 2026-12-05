@@ -1,0 +1,29 @@
+# Decisions
+
+Numbered, newest last. Each says what was decided and why. Change one only with Karen's agreement, by adding
+a new entry that supersedes it.
+
+1. **Monorepo with a shared contract package** (pnpm + Turborepo; `apps/web`, `apps/backend`,
+   `packages/shared`, `packages/config`). The web app and the later mobile app parse every API answer with the
+   same Zod schemas the backend uses, so drift fails at the boundary. `packages/shared` has no build step.
+2. **ESM everywhere, Node runs TypeScript directly** (type stripping, Node 22.18 or newer). Dev and tests need
+   no compile step and no ts-node/ts-jest; `tsc` emits `dist/` for Vercel with `.ts` imports rewritten to `.js`.
+   Cost: only erasable TypeScript (no `enum`, no parameter properties), enforced by `erasableSyntaxOnly`.
+3. **Node's built-in test runner instead of Jest/Vitest/supertest.** Zero extra dependencies, native ESM and
+   TypeScript, and `fetch` against `app.listen(0)` replaces supertest. Revisit when the web app needs
+   component tests (React Testing Library and a DOM will be a dependency request).
+4. **TypeScript 5.9** (not 6 or 7): `typescript-eslint` supports up to 6.0 and `check:dead` uses the compiler
+   API, which TypeScript 7 (the native port) changes.
+5. **Integer autoincrement ids.** A short public id is added per entity only if its id ever appears in a URL.
+6. **Token auth from day one** (see `docs/rules/auth.md`), so the mobile app is not a retrofit.
+   Access tokens carry an `iat_ms` claim so `sessionsValidFrom` is exact to the millisecond.
+7. **Invite creates the User with no password**; accepting sets it. Who may invite waits for the roles ruling.
+8. **Rate limits and background work in Postgres** (`RateLimitHit`, `SchedulerLease`): Vercel Hobby runs
+   several instances and has no cron. The expired-token sweep runs hourly, triggered by sign-in and refresh.
+9. **No `express-rate-limit`, `dotenv`, `morgan` or `supertest`**: a 20-line Postgres limiter, Node's
+   `--env-file`, and `fetch` cover them. Fewer dependencies on a public, zero-budget repo.
+10. **Web: Vite + React as a pure API client**, TanStack Query for server data, Tailwind 4 with tokens
+    generated from `tokens.json` and the raw palette removed so only semantic colours exist. Hash routing
+    until a router is worth a dependency. Hand-rolled theme store (no theme library).
+11. **Two hand-written migrations, one concern each** (users and auth tokens; rate limit and scheduler), each
+    with `rollback.sql`, proven by `db:cycle`.
