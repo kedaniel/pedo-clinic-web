@@ -1,0 +1,393 @@
+{
+  "columns": [
+    {
+      "table_name": "InviteToken",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "InviteToken",
+      "column_name": "expiresAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "InviteToken",
+      "column_name": "id",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('\"InviteToken_id_seq\"'::regclass)"
+    },
+    {
+      "table_name": "InviteToken",
+      "column_name": "tokenHash",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "InviteToken",
+      "column_name": "userId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "PasswordResetToken",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "PasswordResetToken",
+      "column_name": "expiresAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "PasswordResetToken",
+      "column_name": "id",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('\"PasswordResetToken_id_seq\"'::regclass)"
+    },
+    {
+      "table_name": "PasswordResetToken",
+      "column_name": "tokenHash",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "PasswordResetToken",
+      "column_name": "userId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "RateLimitHit",
+      "column_name": "count",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "1"
+    },
+    {
+      "table_name": "RateLimitHit",
+      "column_name": "key",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "RateLimitHit",
+      "column_name": "windowStart",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "RefreshToken",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "RefreshToken",
+      "column_name": "expiresAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "RefreshToken",
+      "column_name": "id",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('\"RefreshToken_id_seq\"'::regclass)"
+    },
+    {
+      "table_name": "RefreshToken",
+      "column_name": "rotatedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "RefreshToken",
+      "column_name": "tokenHash",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "RefreshToken",
+      "column_name": "userId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "SchedulerLease",
+      "column_name": "expiresAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "SchedulerLease",
+      "column_name": "holder",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "SchedulerLease",
+      "column_name": "lastRunAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "SchedulerLease",
+      "column_name": "name",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "User",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "User",
+      "column_name": "email",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "User",
+      "column_name": "id",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('\"User_id_seq\"'::regclass)"
+    },
+    {
+      "table_name": "User",
+      "column_name": "name",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "User",
+      "column_name": "passwordHash",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "User",
+      "column_name": "sessionsValidFrom",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "User",
+      "column_name": "updatedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    }
+  ],
+  "constraints": [
+    {
+      "table_name": "\"InviteToken\"",
+      "conname": "InviteToken_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"InviteToken\"",
+      "conname": "InviteToken_userId_fkey",
+      "definition": "FOREIGN KEY (\"userId\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+    },
+    {
+      "table_name": "\"PasswordResetToken\"",
+      "conname": "PasswordResetToken_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"PasswordResetToken\"",
+      "conname": "PasswordResetToken_userId_fkey",
+      "definition": "FOREIGN KEY (\"userId\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+    },
+    {
+      "table_name": "\"RateLimitHit\"",
+      "conname": "RateLimitHit_count_positive_check",
+      "definition": "CHECK ((count > 0))"
+    },
+    {
+      "table_name": "\"RateLimitHit\"",
+      "conname": "RateLimitHit_pkey",
+      "definition": "PRIMARY KEY (key, \"windowStart\")"
+    },
+    {
+      "table_name": "\"RefreshToken\"",
+      "conname": "RefreshToken_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"RefreshToken\"",
+      "conname": "RefreshToken_userId_fkey",
+      "definition": "FOREIGN KEY (\"userId\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+    },
+    {
+      "table_name": "\"SchedulerLease\"",
+      "conname": "SchedulerLease_pkey",
+      "definition": "PRIMARY KEY (name)"
+    },
+    {
+      "table_name": "\"User\"",
+      "conname": "User_email_lowercase_check",
+      "definition": "CHECK ((email = lower(btrim(email))))"
+    },
+    {
+      "table_name": "\"User\"",
+      "conname": "User_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "_prisma_migrations",
+      "conname": "_prisma_migrations_pkey",
+      "definition": "PRIMARY KEY (id)"
+    }
+  ],
+  "indexes": [
+    {
+      "tablename": "InviteToken",
+      "indexname": "InviteToken_expiresAt_idx",
+      "indexdef": "CREATE INDEX \"InviteToken_expiresAt_idx\" ON public.\"InviteToken\" USING btree (\"expiresAt\")"
+    },
+    {
+      "tablename": "InviteToken",
+      "indexname": "InviteToken_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"InviteToken_pkey\" ON public.\"InviteToken\" USING btree (id)"
+    },
+    {
+      "tablename": "InviteToken",
+      "indexname": "InviteToken_tokenHash_key",
+      "indexdef": "CREATE UNIQUE INDEX \"InviteToken_tokenHash_key\" ON public.\"InviteToken\" USING btree (\"tokenHash\")"
+    },
+    {
+      "tablename": "InviteToken",
+      "indexname": "InviteToken_userId_idx",
+      "indexdef": "CREATE INDEX \"InviteToken_userId_idx\" ON public.\"InviteToken\" USING btree (\"userId\")"
+    },
+    {
+      "tablename": "PasswordResetToken",
+      "indexname": "PasswordResetToken_expiresAt_idx",
+      "indexdef": "CREATE INDEX \"PasswordResetToken_expiresAt_idx\" ON public.\"PasswordResetToken\" USING btree (\"expiresAt\")"
+    },
+    {
+      "tablename": "PasswordResetToken",
+      "indexname": "PasswordResetToken_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"PasswordResetToken_pkey\" ON public.\"PasswordResetToken\" USING btree (id)"
+    },
+    {
+      "tablename": "PasswordResetToken",
+      "indexname": "PasswordResetToken_tokenHash_key",
+      "indexdef": "CREATE UNIQUE INDEX \"PasswordResetToken_tokenHash_key\" ON public.\"PasswordResetToken\" USING btree (\"tokenHash\")"
+    },
+    {
+      "tablename": "PasswordResetToken",
+      "indexname": "PasswordResetToken_userId_idx",
+      "indexdef": "CREATE INDEX \"PasswordResetToken_userId_idx\" ON public.\"PasswordResetToken\" USING btree (\"userId\")"
+    },
+    {
+      "tablename": "RateLimitHit",
+      "indexname": "RateLimitHit_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"RateLimitHit_pkey\" ON public.\"RateLimitHit\" USING btree (key, \"windowStart\")"
+    },
+    {
+      "tablename": "RateLimitHit",
+      "indexname": "RateLimitHit_windowStart_idx",
+      "indexdef": "CREATE INDEX \"RateLimitHit_windowStart_idx\" ON public.\"RateLimitHit\" USING btree (\"windowStart\")"
+    },
+    {
+      "tablename": "RefreshToken",
+      "indexname": "RefreshToken_expiresAt_idx",
+      "indexdef": "CREATE INDEX \"RefreshToken_expiresAt_idx\" ON public.\"RefreshToken\" USING btree (\"expiresAt\")"
+    },
+    {
+      "tablename": "RefreshToken",
+      "indexname": "RefreshToken_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"RefreshToken_pkey\" ON public.\"RefreshToken\" USING btree (id)"
+    },
+    {
+      "tablename": "RefreshToken",
+      "indexname": "RefreshToken_tokenHash_key",
+      "indexdef": "CREATE UNIQUE INDEX \"RefreshToken_tokenHash_key\" ON public.\"RefreshToken\" USING btree (\"tokenHash\")"
+    },
+    {
+      "tablename": "RefreshToken",
+      "indexname": "RefreshToken_userId_idx",
+      "indexdef": "CREATE INDEX \"RefreshToken_userId_idx\" ON public.\"RefreshToken\" USING btree (\"userId\")"
+    },
+    {
+      "tablename": "SchedulerLease",
+      "indexname": "SchedulerLease_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"SchedulerLease_pkey\" ON public.\"SchedulerLease\" USING btree (name)"
+    },
+    {
+      "tablename": "User",
+      "indexname": "User_email_key",
+      "indexdef": "CREATE UNIQUE INDEX \"User_email_key\" ON public.\"User\" USING btree (email)"
+    },
+    {
+      "tablename": "User",
+      "indexname": "User_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"User_pkey\" ON public.\"User\" USING btree (id)"
+    }
+  ]
+}

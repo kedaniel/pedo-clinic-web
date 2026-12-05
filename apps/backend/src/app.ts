@@ -1,0 +1,24 @@
+import cors from "cors";
+import express, { type Express } from "express";
+import helmet from "helmet";
+import { config } from "./lib/config.ts";
+import { errorHandler, unknownRoute } from "./lib/http/error-handler.ts";
+import { authRouter } from "./routes/auth.ts";
+import { healthRouter } from "./routes/health.ts";
+import { meRouter } from "./routes/me.ts";
+
+/** Every router the API mounts. The permission-matrix test walks this list. */
+export const ROUTERS = [healthRouter, authRouter, meRouter];
+
+export function createApp(): Express {
+  const app = express();
+  app.set("trust proxy", 1);
+  app.disable("x-powered-by");
+  app.use(helmet());
+  app.use(cors({ origin: config().corsOrigins }));
+  app.use(express.json({ limit: "100kb" }));
+  for (const router of ROUTERS) app.use(router);
+  app.use(unknownRoute);
+  app.use(errorHandler);
+  return app;
+}
