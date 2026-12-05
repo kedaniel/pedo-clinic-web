@@ -34,6 +34,23 @@ type Config = {
 
 let cached: Config | undefined;
 
+/**
+ * "https://a.example/, https://b.example" -> ["https://a.example", "https://b.example"].
+ * A browser's Origin header never has a trailing slash or quotes, so a value pasted with either would
+ * silently block every request.
+ */
+export function parseOrigins(raw: string): string[] {
+  return raw
+    .split(",")
+    .map((o) =>
+      o
+        .trim()
+        .replace(/^["']|["']$/g, "")
+        .replace(/\/+$/, ""),
+    )
+    .filter(Boolean);
+}
+
 export function config(): Config {
   if (cached) return cached;
   const env = envSchema.parse(process.env);
@@ -42,9 +59,7 @@ export function config(): Config {
     port: env.PORT,
     databaseUrl: env.DATABASE_URL,
     jwtSecret: new TextEncoder().encode(env.JWT_SECRET),
-    corsOrigins: env.CORS_ORIGINS.split(",")
-      .map((o) => o.trim())
-      .filter(Boolean),
+    corsOrigins: parseOrigins(env.CORS_ORIGINS),
     clinicTimeZone: env.CLINIC_TIME_ZONE,
     auth: {
       accessTokenTtlSeconds: 15 * 60,
