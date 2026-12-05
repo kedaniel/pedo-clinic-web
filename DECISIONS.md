@@ -27,3 +27,9 @@ a new entry that supersedes it.
     until a router is worth a dependency. Hand-rolled theme store (no theme library).
 11. **Two hand-written migrations, one concern each** (users and auth tokens; rate limit and scheduler), each
     with `rollback.sql`, proven by `db:cycle`.
+12. **`packages/shared` compiles only for deploys** (supersedes "no build step" for production). Node cannot
+    strip types from a package reached through `node_modules`, so the deployed backend imports
+    the compiled `dist` folder of `packages/shared`. Development, tests and the web build still read the TypeScript source through the
+    `source` export condition (`--conditions=source`, Vite `resolve.conditions`, TypeScript `customConditions`).
+    The backend's `build` script compiles shared first. `vercel.json` sets `"framework": null` so Vercel serves
+    `api/index.js` instead of auto-detecting Express.

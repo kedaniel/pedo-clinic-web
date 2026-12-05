@@ -7,9 +7,8 @@ Each item says why it waits. Remove it when done, in the same PR.
 - **Requirements session** with `grill-me`, then `docs/rules/roles.md` and the first entity rulings. Blocks
   every clinic feature.
 - **[KAREN] Vercel and database accounts**: create the backend and web Vercel projects (Hobby) and a free
-  Postgres (Neon or Prisma Postgres), set env vars, then do the week-one hello-world deploy. Known risk to
-  check on that deploy: the backend imports `@pedo/shared` as TypeScript source at runtime; if Vercel's
-  function bundle does not resolve it, bundle the backend or give shared a build step.
+  Postgres (Neon or Prisma Postgres), set env vars, then do the week-one hello-world deploy. The shared-package
+  runtime risk is handled by decision 12 in `DECISIONS.md`.
 - **Email transport** for invite and password-reset links (Gmail SMTP app password needs `nodemailer`, a
   dependency to approve). Until then there is no reset-request route, and invites exist only via seed/tests.
 

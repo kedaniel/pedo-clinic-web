@@ -37,7 +37,8 @@ After a failure, re-run only what failed; run `pnpm check` at the end of a unit 
 - No dead exports (`check:dead`; exceptions in `scripts/check-dead.allow.json` with a reason).
 - Paths written in guides must exist (`check:docs`). UTF-8 only, no mojibake (`check:encoding`).
 - Tests use Node's built-in runner (`node --test`). Unit tests need no database and no `.env`.
-- Contracts, error codes and pure business rules live in `packages/shared` (no build step) so mobile gets them free.
+- Contracts, error codes and pure business rules live in `packages/shared` so mobile gets them free. Dev and tests
+  read its source (`--conditions=source`); only deploys compile it (`DECISIONS.md` 12).
 - Write deferred items in `TODO.md` and decisions with their reason in `DECISIONS.md`. Saying "no" is recorded too.
 
 ## Git
