@@ -1,0 +1,34 @@
+name: Migrate production database (Karen only)
+
+# Applies committed migrations to production with `prisma migrate deploy`. Run by hand from the Actions tab,
+# after the PR with the migration is merged and before (expand) or after (contract) the code that needs it.
+# Needs the repository secret PRODUCTION_DIRECT_DATABASE_URL (the direct, non-pooled URL). Prints only the host.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type "migrate production" to confirm
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    if: github.ref == 'refs/heads/main' && inputs.confirm == 'migrate production'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      DIRECT_DATABASE_URL: ${{ secrets.PRODUCTION_DIRECT_DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node -e 'console.log("Migrating host:", new URL(process.env.DIRECT_DATABASE_URL).hostname)'
+      - run: pnpm --filter @pedo/backend exec prisma migrate status || true
+      - run: pnpm --filter @pedo/backend db:migrate:deploy

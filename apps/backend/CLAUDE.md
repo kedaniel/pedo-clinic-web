@@ -39,7 +39,9 @@ tests (type stripping); `tsc` compiles to `dist/` for Vercel. Read `docs/rules/a
   environments a migration was applied to.
 - After a schema change: `pnpm db:erd`, and `UPDATE_SNAPSHOT=1 pnpm test:integration` to refresh
   `tests/integration/schema-snapshot.json` (review the diff).
-- Runtime uses the **pooled** URL (`DATABASE_URL`); migrations use `DIRECT_DATABASE_URL` (`prisma.config.ts`).
+- Runtime uses the **pooled** URL (`DATABASE_URL`); migrations use `DIRECT_DATABASE_URL` or `DATABASE_URL_UNPOOLED`
+  (the Vercel-Neon integration's name), see `prisma.config.ts`.
+- Production migrations run only through `.github/workflows/migrate-production.yml`, started by Karen.
 
 ## Tests
 
