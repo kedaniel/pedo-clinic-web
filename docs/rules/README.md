@@ -16,4 +16,5 @@ before changing that area, and do not re-argue a ruling here: propose a change t
 | `docs/rules/medicines.md`    | Ruled 2026-12-06             |
 | `docs/rules/vaccinations.md` | Ruled 2026-12-06             |
 | `docs/rules/content.md`      | Ruled 2026-12-06             |
+| `docs/rules/ui.md`           | Ruled 2026-12-06             |
 | `docs/rules/growth.md`       | Open: waiting for the doctor |
