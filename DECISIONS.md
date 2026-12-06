@@ -33,3 +33,11 @@ a new entry that supersedes it.
     `source` export condition (`--conditions=source`, Vite `resolve.conditions`, TypeScript `customConditions`).
     The backend's `build` script compiles shared first. `vercel.json` sets `"framework": null` so Vercel serves
     `api/index.js` instead of auto-detecting Express.
+13. **Clinic requirements ruled** (2026-12-06, `grill-me`): one ruling file per feature in `docs/rules/`, the
+    order of work in `docs/plans/roadmap.md`. One doctor and one receptionist admin today, modelled as roles so
+    more can be added without a rewrite.
+14. **Guardians sign in with a mobile number**, staff with email (supersedes email-only sign-in for guardians).
+    Mothers in Egypt rely on WhatsApp more than email; invitation and reset codes travel by WhatsApp
+    click-to-chat from the clinic phone, which is free. Users therefore need a phone or an email, not always both.
+15. **Warnings, not blocks, for clinical safety checks** (dose maximums, allergy matches): the doctor's judgment
+    wins, and every override is recorded with who and when.
