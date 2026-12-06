@@ -23,15 +23,21 @@ Status: Ruled on 2026-12-06 · Owner: Karen
    contrast, Arabic (RTL) and English.
 6. **Staff screens** keep a calm, structured layout; the allergy warning there stays strong, because it protects
    the child.
+7. **Booking** stays WhatsApp only (no date or time picker in the app): the guardian picks the child and the
+   reason, and the app opens WhatsApp to the child's registered branch with a prefilled message that includes
+   her preferred day. The receptionist confirms the time there.
+8. **Onboarding** is invite code, then her own password, then a last screen that shows the child the
+   receptionist already registered ("Here's Ali"). Guardians never add children themselves.
+9. **Child pictures** are the illustrated avatar and colour only; real photos wait for file storage (backlog).
+10. **Allergies for guardians** show as a calm amber card with plain wording ("Ali is allergic to penicillin.
+    Always tell the doctor or pharmacist."), never red. Staff keep the strong red banner.
+11. **Milestones** (first smile, first steps) are postponed to the backlog until the clinic has sponsors.
 
 Brief: Karen's UI brief of 2026-12-06. Mock-ups (private canvas, fake data): "Clinic app UI directions", page
 "Mother app, engaging".
 
 ## Open
 
-- From the brief, still to rule: booking with date and time (versus the WhatsApp ruling in
-  `docs/rules/visits.md`), onboarding ending with "add the first child" (versus receptionist registration),
-  milestones as a new feature, child photos (need file storage), allergy display for guardians.
 - Real illustrations (the mock-ups use simple placeholder drawings).
 
 ## Checked by

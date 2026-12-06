@@ -33,6 +33,8 @@ Each item says why it waits. Remove it when done, in the same PR.
 - Online booking into time slots; Google sign-in (linked to an invited account only); full admin scope;
   online consultations; advertising policy.
 - Photo of the vaccination card and images in content (need file storage); vaccine stock; tip of the day.
+- Real child photos (need file storage); milestones tracker (first smile, first steps), postponed until the
+  clinic has sponsors.
 
 ## Rejected (and why)
 
