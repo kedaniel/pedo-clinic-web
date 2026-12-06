@@ -1,0 +1,38 @@
+# Visits and documents rulings
+
+Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
+
+## Rulings
+
+1. **No online booking.** Children walk in; the receptionist opens the visit when the child arrives. Guardians
+   see a "Book appointment" button that opens WhatsApp with the number of the child's registered branch (the
+   number is a per-branch setting).
+2. Each child is **registered in one branch** (Nozha, Triumph or Gardenia); a visit records the branch where it
+   happened.
+3. The doctor marks each visit **"new visit" or "follow-up"** when opening it.
+4. **Visit comments** are either doctor-only or shared with the guardians. A doctor-only comment may become
+   shared, never the reverse.
+5. Comments are **editable for 24 hours, then locked**. Later fixes are correction comments. Every change keeps
+   who and when.
+6. **Documents** from a visit: prescription and school medical report. The doctor prints them; guardians see
+   them in the child's profile. Guardians see only the final prescription, not the dose calculation.
+7. Documents are **editable for 24 hours, then locked**. After that the doctor issues a new document that
+   replaces it; the old one stays as "replaced", visible to the doctor only. Each document has a number and an
+   issue date.
+8. Prints carry the **letterhead of the visit's branch** and a space for the doctor's signature and stamp.
+9. **Language**: screens in Arabic and English (each user picks; right to left supported). Prescriptions and
+   their instructions print in Arabic or English as the mother chooses (default: the guardian's app language;
+   the doctor can switch before printing). The doctor picks Arabic or English for each school report. Trade
+   names stay as written on the box. The child's name is stored in Arabic; English is optional.
+
+## Deferred (and why)
+
+- Online booking into time slots: backlog (needs working hours, slots and holidays rules).
+
+## Out of scope
+
+- Free editing of locked comments or documents.
+
+## Checked by
+
+- not yet
