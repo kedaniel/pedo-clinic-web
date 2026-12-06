@@ -20,7 +20,9 @@ Status: Ruled on 2026-12-06 · Owner: Karen
    card); sticker book; growth (height ruler with marks and a decorative giraffe, a one-line summary, the
    proper chart one tap away).
 5. Mobile first at 375 px, bottom navigation with 5 labelled icons, tap targets of 48 px or more, WCAG AA
-   contrast, Arabic (RTL) and English.
+   contrast, Arabic (RTL) and English. Secondary text (doctor and date lines, short explanations) is 13 px or
+   more in a dark grey. Guardians see private vaccines labelled "Optional · paid". Every vaccine sticker is
+   different (the 9-month one is a Rocket), and the vaccine path keeps all its text on one side.
 6. **Staff screens** keep a calm, structured layout; the allergy warning there stays strong, because it protects
    the child.
 7. **Booking** stays WhatsApp only (no date or time picker in the app): the guardian picks the child and the
