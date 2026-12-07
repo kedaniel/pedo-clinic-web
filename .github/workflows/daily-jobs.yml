@@ -1,0 +1,31 @@
+name: Daily jobs
+
+# Vercel Hobby has no cron, so GitHub starts the API's daily jobs (reminders, plan A5) through POST /jobs/run.
+# 07:00 UTC is 9:00 or 10:00 in Cairo; the API itself refuses to send reminders at night.
+# Needs the repository secret JOBS_TOKEN (the same value as the API's JOBS_TOKEN) and the repository variable
+# API_URL (for example https://pedo-clinic-api.vercel.app). Without them the run is skipped, not failed.
+
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      JOBS_TOKEN: ${{ secrets.JOBS_TOKEN }}
+      API_URL: ${{ vars.API_URL }}
+    steps:
+      - name: Run the API's daily jobs
+        run: |
+          if [ -z "$JOBS_TOKEN" ] || [ -z "$API_URL" ]; then
+            echo "JOBS_TOKEN or API_URL is not set up; skipping."
+            exit 0
+          fi
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -X POST -H "authorization: Bearer $JOBS_TOKEN" "$API_URL/jobs/run" --max-time 240)
+          echo "API answered $status"
+          test "$status" = "204"

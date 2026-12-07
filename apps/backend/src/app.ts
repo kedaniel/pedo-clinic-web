@@ -4,11 +4,14 @@ import helmet from "helmet";
 import { config } from "./lib/config.ts";
 import { errorHandler, unknownRoute } from "./lib/http/error-handler.ts";
 import { authRouter } from "./routes/auth.ts";
+import { childrenRouter } from "./routes/children.ts";
+import { documentsRouter } from "./routes/documents.ts";
 import { healthRouter } from "./routes/health.ts";
+import { jobsRouter } from "./routes/jobs.ts";
 import { meRouter } from "./routes/me.ts";
 
 /** Every router the API mounts. The permission-matrix test walks this list. */
-export const ROUTERS = [healthRouter, authRouter, meRouter];
+export const ROUTERS = [healthRouter, authRouter, meRouter, childrenRouter, documentsRouter, jobsRouter];
 
 export function createApp(): Express {
   const app = express();

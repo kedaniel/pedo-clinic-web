@@ -16,8 +16,9 @@ type Tx = Prisma.TransactionClient;
 /**
  * Issues a refresh token and deletes every other one the user holds, except `keepId` (the token presented
  * on refresh, kept through the grace period in case this reply is lost). One signed-in device per person.
+ * Accepting an invite or a reset code calls it too, so the person is signed in straight away.
  */
-async function issueSession(tx: Tx, userId: number, now: Date, keepId?: number): Promise<Session> {
+export async function issueSession(tx: Tx, userId: number, now: Date, keepId?: number): Promise<Session> {
   const refreshToken = randomToken();
   const created = await tx.refreshToken.create({
     data: {

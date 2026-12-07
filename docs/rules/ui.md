@@ -49,4 +49,8 @@ Brief: Karen's UI brief of 2026-12-06. Mock-ups (private canvas, fake data): "Cl
 
 ## Checked by
 
-- not yet (plan F1 sets the tokens; screens follow each plan)
+- `apps/web/scripts/tokens.test.ts`: contrast of every pastel card, the amber callout and the stickers (rulings
+  1, 3, 5, 10), light and dark.
+- `apps/web/src/features/guardian/models.test.ts`: sticker path order (4), booking link and days (7).
+- `apps/web/src/i18n/i18n.test.ts`: Arabic and English carry the same words (5).
+- By hand at 375 px in both themes and languages for each guardian screen (`docs/plans/plan-a-mother.md`).

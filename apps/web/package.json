@@ -10,9 +10,11 @@
     "tokens": "node scripts/gen-tokens.ts",
     "lint": "eslint src scripts",
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"scripts/**/*.test.ts\""
+    "test": "node --conditions=source --test \"scripts/**/*.test.ts\" \"src/**/*.test.ts\""
   },
   "dependencies": {
+    "@fontsource/baloo-bhaijaan-2": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
     "@pedo/shared": "workspace:*",
     "@tanstack/react-query": "^5.108.5",
     "react": "^19.3.1",

@@ -1,15 +1,21 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Pedo Clinic</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <title>Pedo Clinic · عيادة الأطفال</title>
     <script>
       // Set the theme before first paint so there is no flash. Kept in sync with src/design/theme.ts.
       (function () {
         var saved = localStorage.getItem("theme");
         var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
         document.documentElement.dataset.theme = dark ? "dark" : "light";
+        // Language before paint too (src/i18n/i18n.ts): Arabic, right to left, unless English was chosen.
+        var en = localStorage.getItem("lang") === "en";
+        document.documentElement.lang = en ? "en" : "ar";
+        document.documentElement.dir = en ? "ltr" : "rtl";
       })();
     </script>
   </head>

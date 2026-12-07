@@ -1,7 +1,23 @@
 @import "tailwindcss";
 @import "./design/tokens.css";
 
+/* Fonts come from @fontsource (imported in src/main.tsx): served with the app, no request to a font service. */
+
+html {
+  font-size: 100%;
+}
+
+body {
+  font-weight: 500;
+}
+
 :focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
 }

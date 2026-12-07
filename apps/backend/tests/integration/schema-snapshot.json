@@ -1097,6 +1097,54 @@
       "column_default": null
     },
     {
+      "table_name": "PushSubscription",
+      "column_name": "auth",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "PushSubscription",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "PushSubscription",
+      "column_name": "endpoint",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "PushSubscription",
+      "column_name": "id",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('\"PushSubscription_id_seq\"'::regclass)"
+    },
+    {
+      "table_name": "PushSubscription",
+      "column_name": "p256dh",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "PushSubscription",
+      "column_name": "userId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
       "table_name": "RateLimitHit",
       "column_name": "count",
       "data_type": "integer",
@@ -1169,6 +1217,62 @@
       "column_default": null
     },
     {
+      "table_name": "ReminderSent",
+      "column_name": "channel",
+      "data_type": "USER-DEFINED",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "ReminderSent",
+      "column_name": "childId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "ReminderSent",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "ReminderSent",
+      "column_name": "dueOn",
+      "data_type": "date",
+      "datetime_precision": 0,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "ReminderSent",
+      "column_name": "id",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('\"ReminderSent_id_seq\"'::regclass)"
+    },
+    {
+      "table_name": "ReminderSent",
+      "column_name": "itemKey",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "ReminderSent",
+      "column_name": "userId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
       "table_name": "SchedulerLease",
       "column_name": "expiresAt",
       "data_type": "timestamp with time zone",
@@ -1223,6 +1327,14 @@
       "datetime_precision": null,
       "is_nullable": "YES",
       "column_default": null
+    },
+    {
+      "table_name": "User",
+      "column_name": "emailReminders",
+      "data_type": "boolean",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "false"
     },
     {
       "table_name": "User",
@@ -2137,6 +2249,16 @@
       "definition": "FOREIGN KEY (\"productId\") REFERENCES \"VaccineProduct\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
     },
     {
+      "table_name": "\"PushSubscription\"",
+      "conname": "PushSubscription_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"PushSubscription\"",
+      "conname": "PushSubscription_userId_fkey",
+      "definition": "FOREIGN KEY (\"userId\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+    },
+    {
       "table_name": "\"RateLimitHit\"",
       "conname": "RateLimitHit_count_positive_check",
       "definition": "CHECK ((count > 0))"
@@ -2154,6 +2276,21 @@
     {
       "table_name": "\"RefreshToken\"",
       "conname": "RefreshToken_userId_fkey",
+      "definition": "FOREIGN KEY (\"userId\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+    },
+    {
+      "table_name": "\"ReminderSent\"",
+      "conname": "ReminderSent_childId_fkey",
+      "definition": "FOREIGN KEY (\"childId\") REFERENCES \"Child\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+    },
+    {
+      "table_name": "\"ReminderSent\"",
+      "conname": "ReminderSent_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"ReminderSent\"",
+      "conname": "ReminderSent_userId_fkey",
       "definition": "FOREIGN KEY (\"userId\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
     },
     {
@@ -2649,6 +2786,21 @@
       "indexdef": "CREATE UNIQUE INDEX \"ProductDisease_pkey\" ON public.\"ProductDisease\" USING btree (\"productId\", \"diseaseId\")"
     },
     {
+      "tablename": "PushSubscription",
+      "indexname": "PushSubscription_endpoint_key",
+      "indexdef": "CREATE UNIQUE INDEX \"PushSubscription_endpoint_key\" ON public.\"PushSubscription\" USING btree (endpoint)"
+    },
+    {
+      "tablename": "PushSubscription",
+      "indexname": "PushSubscription_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"PushSubscription_pkey\" ON public.\"PushSubscription\" USING btree (id)"
+    },
+    {
+      "tablename": "PushSubscription",
+      "indexname": "PushSubscription_userId_idx",
+      "indexdef": "CREATE INDEX \"PushSubscription_userId_idx\" ON public.\"PushSubscription\" USING btree (\"userId\")"
+    },
+    {
       "tablename": "RateLimitHit",
       "indexname": "RateLimitHit_pkey",
       "indexdef": "CREATE UNIQUE INDEX \"RateLimitHit_pkey\" ON public.\"RateLimitHit\" USING btree (key, \"windowStart\")"
@@ -2677,6 +2829,26 @@
       "tablename": "RefreshToken",
       "indexname": "RefreshToken_userId_idx",
       "indexdef": "CREATE INDEX \"RefreshToken_userId_idx\" ON public.\"RefreshToken\" USING btree (\"userId\")"
+    },
+    {
+      "tablename": "ReminderSent",
+      "indexname": "ReminderSent_childId_idx",
+      "indexdef": "CREATE INDEX \"ReminderSent_childId_idx\" ON public.\"ReminderSent\" USING btree (\"childId\")"
+    },
+    {
+      "tablename": "ReminderSent",
+      "indexname": "ReminderSent_createdAt_idx",
+      "indexdef": "CREATE INDEX \"ReminderSent_createdAt_idx\" ON public.\"ReminderSent\" USING btree (\"createdAt\")"
+    },
+    {
+      "tablename": "ReminderSent",
+      "indexname": "ReminderSent_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"ReminderSent_pkey\" ON public.\"ReminderSent\" USING btree (id)"
+    },
+    {
+      "tablename": "ReminderSent",
+      "indexname": "ReminderSent_userId_childId_itemKey_dueOn_channel_key",
+      "indexdef": "CREATE UNIQUE INDEX \"ReminderSent_userId_childId_itemKey_dueOn_channel_key\" ON public.\"ReminderSent\" USING btree (\"userId\", \"childId\", \"itemKey\", \"dueOn\", channel)"
     },
     {
       "tablename": "SchedulerLease",

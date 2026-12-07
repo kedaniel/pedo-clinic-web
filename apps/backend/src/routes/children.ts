@@ -1,0 +1,66 @@
+import { Router } from "express";
+import {
+  childProfileSchema,
+  foodCodeSchema,
+  foodTickRequestSchema,
+  reportDoseRequestSchema,
+  type ChildProfile,
+  type ChildSummary,
+  type SharedVisits,
+  type VaccineTimeline,
+} from "@pedo/shared";
+import { authOf } from "../lib/auth/require-auth.ts";
+import { tickFood, untickFood } from "../lib/children/foods.ts";
+import { clinicToday } from "../lib/days.ts";
+import { idParam, notFound, parseOr400 } from "../lib/http/helpers.ts";
+import { noContent, ok } from "../lib/http/respond.ts";
+import { requireCapability } from "../lib/permissions/gates.ts";
+import { childInScope, findChildProfile, listChildren } from "../lib/queries/children.ts";
+import { listSharedVisits } from "../lib/queries/shared-visits.ts";
+import { findVaccineTimeline } from "../lib/queries/vaccines.ts";
+import { reportDose } from "../lib/vaccines/report-dose.ts";
+
+export const childrenRouter = Router();
+
+childrenRouter.get("/children", ...requireCapability("child.read"), async (_req, res) => {
+  ok<{ today: string; children: ChildSummary[] }>(res, {
+    today: clinicToday(),
+    children: await listChildren(authOf(res)),
+  });
+});
+
+childrenRouter.get("/children/:id", ...requireCapability("child.read"), async (req, res) => {
+  const profile = await findChildProfile(authOf(res), idParam(req), clinicToday());
+  if (!profile) throw notFound("Child");
+  ok<ChildProfile>(res, childProfileSchema.parse(profile));
+});
+
+childrenRouter.put("/children/:id/foods/:foodCode", ...requireCapability("foods.tick"), async (req, res) => {
+  const foodCode = parseOr400(foodCodeSchema, req.params.foodCode);
+  const body = parseOr400(foodTickRequestSchema, req.body);
+  await tickFood(authOf(res), idParam(req), foodCode, body.triedOn, clinicToday());
+  noContent(res);
+});
+
+childrenRouter.delete("/children/:id/foods/:foodCode", ...requireCapability("foods.tick"), async (req, res) => {
+  await untickFood(authOf(res), idParam(req), parseOr400(foodCodeSchema, req.params.foodCode));
+  noContent(res);
+});
+
+childrenRouter.get("/children/:id/shared-visits", ...requireCapability("visit.readShared"), async (req, res) => {
+  const id = idParam(req);
+  if (!(await childInScope(authOf(res), id))) throw notFound("Child");
+  ok<SharedVisits>(res, await listSharedVisits(authOf(res), id));
+});
+
+childrenRouter.get("/children/:id/vaccines", ...requireCapability("vaccine.readTimeline"), async (req, res) => {
+  const timeline = await findVaccineTimeline(authOf(res), idParam(req), clinicToday());
+  if (!timeline) throw notFound("Child");
+  ok<VaccineTimeline>(res, timeline);
+});
+
+childrenRouter.post("/children/:id/vaccine-reports", ...requireCapability("vaccine.reportDose"), async (req, res) => {
+  const body = parseOr400(reportDoseRequestSchema, req.body);
+  const id = await reportDose(authOf(res), idParam(req), body, clinicToday());
+  ok(res, { id }, 201);
+});

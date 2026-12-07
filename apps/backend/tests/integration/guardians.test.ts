@@ -32,7 +32,10 @@ async function join(childId: number): Promise<Session> {
   assert.ok(code);
   // Typed the way a mother would: lowercase, with the dash from the WhatsApp message.
   const typed = formatCode(code).toLowerCase();
-  assert.equal((await call("POST", "/auth/invites/accept", { token: typed, password: PASSWORD })).status, 204);
+  const accepted = await call("POST", "/auth/invites/accept", { token: typed, password: PASSWORD });
+  assert.equal(accepted.status, 200);
+  const joined = sessionSchema.parse((accepted.body as unknown as { data: unknown }).data);
+  assert.equal((await call("GET", "/children", undefined, joined.accessToken)).status, 200, "signed in by the code");
   const res = await call("POST", "/auth/login", { login: "0100 123 4567", password: PASSWORD });
   assert.equal(res.status, 200);
   return sessionSchema.parse((res.body as unknown as { data: unknown }).data);
@@ -53,7 +56,7 @@ test("an invitation code works once, and a resend replaces it", async () => {
   const old = (await inviteGuardian(input)).code!;
   const fresh = (await inviteGuardian(input)).code!;
   assert.equal((await call("POST", "/auth/invites/accept", { token: old, password: PASSWORD })).status, 400);
-  assert.equal((await call("POST", "/auth/invites/accept", { token: fresh, password: PASSWORD })).status, 204);
+  assert.equal((await call("POST", "/auth/invites/accept", { token: fresh, password: PASSWORD })).status, 200);
   assert.equal((await call("POST", "/auth/invites/accept", { token: fresh, password: PASSWORD })).status, 400);
 });
 
@@ -76,7 +79,7 @@ test("a reset code from the receptionist sets a new password and signs her out",
   const session = await join(first);
   const code = await createGuardianResetCode(session.user.id);
   const reset = await call("POST", "/auth/password-reset/confirm", { token: code, password: "new-password-123" });
-  assert.equal(reset.status, 204);
+  assert.equal(reset.status, 200);
   assert.equal((await call("GET", "/me", undefined, session.accessToken)).status, 401);
   assert.equal((await call("POST", "/auth/login", { login: PHONE, password: "new-password-123" })).status, 200);
 });

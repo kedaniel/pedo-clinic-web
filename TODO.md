@@ -16,12 +16,19 @@ Each item says why it waits. Remove it when done, in the same PR.
 - **[KAREN] Vercel and database accounts**: create the backend and web Vercel projects (Hobby) and a free
   Postgres (Neon or Prisma Postgres), set env vars, then do the week-one hello-world deploy. The shared-package
   runtime risk is handled by decision 12 in `DECISIONS.md`.
-- **Email transport** for invite and password-reset links (Gmail SMTP app password needs `nodemailer`, a
-  dependency to approve). Until then there is no reset-request route, and invites exist only via seed/tests.
+- **[KAREN] Reminder settings** (plan A5): in the API's Vercel project set `WEB_PUSH_PUBLIC_KEY`,
+  `WEB_PUSH_PRIVATE_KEY`, `WEB_PUSH_SUBJECT`, `SMTP_URL`, `EMAIL_FROM` and `JOBS_TOKEN` (see
+  `apps/backend/.env.example`), redeploy; in GitHub add the secret `JOBS_TOKEN` and the variable `API_URL`.
+  Until then each channel says "not available yet" and the daily workflow skips.
 
 ## Deferred engineering (add with the first feature that needs it)
 
-- Reminder send log and push subscriptions: plan A5, once the push and email choices are made.
+- Emailed password-reset link for guardians who gave an email (roles.md 6): the email sender exists now
+  (`apps/backend/src/lib/reminders/channels.ts`); the request route and screen are still to do.
+- GitHub pauses scheduled workflows after 60 days without repository activity: if reminders stop, re-enable
+  "Daily jobs" in the Actions tab.
+- Sticker reveal and sticker book (ui.md 4): after plan B5 records real doses.
+- Refresh request timeout (15 s) in `apps/web/src/api/client.ts`; today a hung refresh waits for the browser.
 - Length and head circumference at visits: with the growth ruling (plan D3).
 
 - Receptionist routes for inviting guardians, reset codes and closing accounts: plan C1 (services exist in
@@ -30,7 +37,6 @@ Each item says why it waits. Remove it when done, in the same PR.
 - Dev user switcher (sign in as any seed account locally; must never turn on in production).
 - Playwright screenshot sweep at 360, 768 and 1280 px, light and dark, on demand in CI.
 - OpenAPI document generated from the shared Zod schemas.
-- Web sign-in flow: token storage, refresh with a 15 s timeout, sign out only on an explicit rejection.
 - `refactor` skill adapted from space-v2, and `ui-sweep` for web.
 - Component tests for the web kit (needs a DOM test dependency).
 - Opt-in error reporting (Sentry free tier, off until a DSN is set).

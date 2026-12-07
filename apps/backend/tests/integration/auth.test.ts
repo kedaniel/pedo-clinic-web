@@ -12,7 +12,7 @@ const PASSWORD = "correct-horse-battery";
 
 async function signUp(): Promise<Session> {
   const token = await createInvite({ email: EMAIL, name: "Test Doctor", role: "DOCTOR" });
-  assert.equal((await call("POST", "/auth/invites/accept", { token, password: PASSWORD })).status, 204);
+  assert.equal((await call("POST", "/auth/invites/accept", { token, password: PASSWORD })).status, 200);
   const res = await call("POST", "/auth/login", { login: "Doctor@Example.test ", password: PASSWORD });
   assert.equal(res.status, 200);
   return sessionSchema.parse((res.body as unknown as { data: unknown }).data);
@@ -36,7 +36,7 @@ test("invite, accept, sign in, read /me", async () => {
 
 test("an invite works once", async () => {
   const token = await createInvite({ email: EMAIL, name: "Test Doctor", role: "DOCTOR" });
-  assert.equal((await call("POST", "/auth/invites/accept", { token, password: PASSWORD })).status, 204);
+  assert.equal((await call("POST", "/auth/invites/accept", { token, password: PASSWORD })).status, 200);
   const again = await call("POST", "/auth/invites/accept", { token, password: PASSWORD });
   assert.equal(again.status, 400);
 });
@@ -71,8 +71,10 @@ test("password reset sets the password and signs out everywhere", async () => {
   const token = await createPasswordReset(EMAIL);
   assert.ok(token);
   const res = await call("POST", "/auth/password-reset/confirm", { token, password: "a-brand-new-password" });
-  assert.equal(res.status, 204);
+  assert.equal(res.status, 200);
   assert.equal((await call("POST", "/auth/refresh", { refreshToken: session.refreshToken })).status, 401);
+  const fresh = sessionSchema.parse((res.body as unknown as { data: unknown }).data);
+  assert.equal((await call("GET", "/me", undefined, fresh.accessToken)).status, 200, "signed in on this device");
   assert.equal((await call("POST", "/auth/login", { login: EMAIL, password: "a-brand-new-password" })).status, 200);
 });
 

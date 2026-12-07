@@ -42,12 +42,10 @@ authRouter.post("/auth/logout-all", requireAuth, async (_req, res) => {
 
 authRouter.post("/auth/invites/accept", tokenLimit, async (req, res) => {
   const body = parseOr400(acceptInviteRequestSchema, req.body);
-  await acceptInvite(body.token, body.password);
-  noContent(res);
+  ok<Session>(res, await acceptInvite(body.token, body.password));
 });
 
 authRouter.post("/auth/password-reset/confirm", tokenLimit, async (req, res) => {
   const body = parseOr400(resetConfirmSchema, req.body);
-  await confirmPasswordReset(body.token, body.password);
-  noContent(res);
+  ok<Session>(res, await confirmPasswordReset(body.token, body.password));
 });
