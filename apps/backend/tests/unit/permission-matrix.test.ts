@@ -32,10 +32,17 @@ test("route inventory: every served route has a gate, every gate a route", () =>
   assert.deepEqual(servedRoutes(), Object.keys(ROUTE_GATES).sort());
 });
 
-test("anonymous callers get 401 on every signed-in route", async () => {
+test("every gate is public, signedIn or a known capability", () => {
   for (const [route, gate] of Object.entries(ROUTE_GATES)) {
-    if (gate !== "signedIn") continue;
-    const [method, path] = route.split(" ") as [string, string];
+    assert.ok(gate === "public" || gate === "signedIn" || gate in CAPABILITIES, `${route}: ${gate}`);
+  }
+});
+
+test("anonymous callers get 401 on every route that is not public", async () => {
+  for (const [route, gate] of Object.entries(ROUTE_GATES)) {
+    if (gate === "public") continue;
+    const [method, pattern] = route.split(" ") as [string, string];
+    const path = pattern.replace(":foodCode", "egg").replace(/:\w+/g, "1");
     const res = await fetch(`${base}${path}`, { method });
     assert.equal(res.status, 401, route);
     assert.equal(((await res.json()) as { error: { code: string } }).error.code, "UNAUTHENTICATED", route);
@@ -76,6 +83,7 @@ const EXPECTED: Record<string, string> = {
   "expense.manageCategories": "x . .",
   "finance.report": "x . .",
   "reminder.dailyList": ". x .",
+  "reminder.dueSoon": ". . x",
 };
 
 test("permission matrix matches the rulings, row by row", () => {

@@ -18,6 +18,16 @@ export const ROUTE_GATES: Record<string, Gate> = {
   "POST /auth/invites/accept": "public",
   "POST /auth/password-reset/confirm": "public",
   "GET /me": "signedIn",
+  "PATCH /me": "signedIn",
+  "GET /me/due-soon": "reminder.dueSoon",
+  "GET /children": "child.read",
+  "GET /children/:id": "child.read",
+  "PUT /children/:id/foods/:foodCode": "foods.tick",
+  "DELETE /children/:id/foods/:foodCode": "foods.tick",
+  "GET /children/:id/shared-visits": "visit.readShared",
+  "GET /children/:id/vaccines": "vaccine.readTimeline",
+  "POST /children/:id/vaccine-reports": "vaccine.reportDose",
+  "GET /documents/:id": "visit.readShared",
 };
 
 /** Signed in and holding the capability; otherwise 401 or 403 in the error envelope. */
