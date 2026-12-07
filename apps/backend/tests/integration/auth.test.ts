@@ -11,7 +11,7 @@ const EMAIL = "doctor@example.test";
 const PASSWORD = "correct-horse-battery";
 
 async function signUp(): Promise<Session> {
-  const token = await createInvite({ email: EMAIL, name: "Test Doctor" });
+  const token = await createInvite({ email: EMAIL, name: "Test Doctor", role: "DOCTOR" });
   assert.equal((await call("POST", "/auth/invites/accept", { token, password: PASSWORD })).status, 204);
   const res = await call("POST", "/auth/login", { email: "Doctor@Example.test ", password: PASSWORD });
   assert.equal(res.status, 200);
@@ -28,7 +28,7 @@ test("invite, accept, sign in, read /me", async () => {
 });
 
 test("an invite works once", async () => {
-  const token = await createInvite({ email: EMAIL, name: "Test Doctor" });
+  const token = await createInvite({ email: EMAIL, name: "Test Doctor", role: "DOCTOR" });
   assert.equal((await call("POST", "/auth/invites/accept", { token, password: PASSWORD })).status, 204);
   const again = await call("POST", "/auth/invites/accept", { token, password: PASSWORD });
   assert.equal(again.status, 400);

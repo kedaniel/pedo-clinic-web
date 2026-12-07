@@ -5,9 +5,11 @@ import { db, disconnectDb } from "../../src/lib/db.ts";
 
 /** Empties every table this suite can write. The database is throwaway, so this is safe. */
 export async function resetDb(): Promise<void> {
-  await db().$executeRawUnsafe(
-    'TRUNCATE "User", "RefreshToken", "InviteToken", "PasswordResetToken", "RateLimitHit", "SchedulerLease" RESTART IDENTITY CASCADE',
-  );
+  const roots = ["User", "RateLimitHit", "SchedulerLease", "Branch", "MedicineGroup", "VisitType", "Disease"];
+  const more = ["VaccineProduct", "ExpenseCategory"];
+  const tables = [...roots, ...more].map((t) => `"${t}"`).join(", ");
+  // CASCADE empties every table that references these (tokens, children, visits, bills...).
+  await db().$executeRawUnsafe(`TRUNCATE ${tables} RESTART IDENTITY CASCADE`);
 }
 
 /** Starts the app on a random port for the current test file and returns a fetch helper. */

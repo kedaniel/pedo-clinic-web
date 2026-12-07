@@ -1,5 +1,6 @@
 // Invite-only sign-up. An invite creates the User with no password; accepting it sets the password.
 import { ErrorCode } from "@pedo/shared";
+import type { Role } from "../../generated/prisma/client.ts";
 import { config } from "../config.ts";
 import { db } from "../db.ts";
 import { ApiError } from "../http/api-error.ts";
@@ -8,11 +9,17 @@ import { hashPassword } from "./passwords.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+type StaffRole = Exclude<Role, "GUARDIAN">;
+
 /**
  * Creates (or re-issues) an invite and returns the raw token, which is shown once and never stored.
- * Who may invite is decided with the roles ruling; for now only the seed and tests call this.
+ * Staff only for now (sign-in by email); guardian invitation codes by mobile number come with plan F3.
+ * Only the seed and tests call this until then.
  */
-export async function createInvite(input: { email: string; name: string }, now = new Date()): Promise<string> {
+export async function createInvite(
+  input: { email: string; name: string; role: StaffRole },
+  now = new Date(),
+): Promise<string> {
   const token = randomToken();
   const expiresAt = new Date(now.getTime() + config().auth.inviteTtlDays * DAY_MS);
   await db().$transaction(async (tx) => {
@@ -20,7 +27,7 @@ export async function createInvite(input: { email: string; name: string }, now =
     if (existing?.passwordHash) throw new ApiError(ErrorCode.CONFLICT, "This person already has an account.");
     const user = await tx.user.upsert({
       where: { email: input.email },
-      create: { email: input.email, name: input.name },
+      create: { email: input.email, name: input.name, role: input.role },
       update: { name: input.name },
       select: { id: true },
     });

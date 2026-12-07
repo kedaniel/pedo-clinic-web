@@ -21,7 +21,8 @@ const tokenPairSchema = z.object({
 /** The signed-in user as every client sees it. Both login and refresh answer with this shape. */
 export const sessionUserSchema = z.object({
   id: z.number().int().positive(),
-  email: z.string(),
+  /** Null for a guardian who signs in with a mobile number and gave no email. */
+  email: z.string().nullable(),
   name: z.string(),
 });
 

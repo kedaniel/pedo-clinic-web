@@ -36,21 +36,57 @@ datasource db {
   provider = "postgresql"
 }
 
-/// A person who can sign in. Roles are not modelled yet: they wait for the roles ruling (docs/rules/roles.md).
+/// A person who can sign in: staff (doctor, receptionist) by email, guardians by mobile number (docs/rules/roles.md).
+/// The role is one row value; scopes are derived from rows at sign-in (docs/rules/auth.md 9).
 // SQL-only check User_email_lowercase_check: email = lower(btrim(email))
+// SQL-only check User_phone_format_check: phone ~ '^\+[1-9][0-9]{7,14}$'
+// SQL-only check User_sign_in_check: (role = 'GUARDIAN' AND phone IS NOT NULL) OR (role <> 'GUARDIAN' AND email IS NOT NULL)
 model User {
-  id                 Int                  @id @default(autoincrement())
-  email              String               @unique
+  id                 Int                    @id @default(autoincrement())
+  role               Role
+  /// Staff sign in with it; optional for guardians (emailed reset link).
+  email              String?                @unique
+  /// E.164, for example +201001234567. Guardians sign in with it and receive WhatsApp codes on it.
+  phone              String?                @unique
   name               String
+  /// Screen language; also the default print language for a guardian's children.
+  language           Language               @default(AR)
   /// Null until the invite is accepted.
   passwordHash       String?
   /// Access tokens issued before this instant are refused (logout-all, password change or reset).
-  sessionsValidFrom  DateTime             @default(now()) @db.Timestamptz(3)
-  createdAt          DateTime             @default(now()) @db.Timestamptz(3)
-  updatedAt          DateTime             @updatedAt @db.Timestamptz(3)
+  sessionsValidFrom  DateTime               @default(now()) @db.Timestamptz(3)
+  /// Set when a guardian leaves or asks for deletion: no sign-in, no reminders (roles.md 8).
+  closedAt           DateTime?              @db.Timestamptz(3)
+  createdAt          DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime               @updatedAt @db.Timestamptz(3)
   refreshTokens      RefreshToken[]
   inviteTokens       InviteToken[]
   passwordResetToken PasswordResetToken[]
+  children           GuardianChild[]
+  childrenCreated    Child[]                @relation("ChildCreatedBy")
+  childrenUpdated    Child[]                @relation("ChildUpdatedBy")
+  allergiesCreated   Allergy[]
+  chronicCreated     ChronicCondition[]
+  visitsOpened       Visit[]
+  comments           VisitComment[]
+  commentRevisions   VisitCommentRevision[]
+  documents          Document[]
+  dosesRecorded      VaccineDose[]          @relation("DoseRecordedBy")
+  dosesVerified      VaccineDose[]          @relation("DoseVerifiedBy")
+  doseOverrides      VaccineDateOverride[]
+  billsCollected     Bill[]
+  expenses           Expense[]
+}
+
+enum Role {
+  DOCTOR
+  RECEPTIONIST
+  GUARDIAN
+}
+
+enum Language {
+  AR
+  EN
 }
 
 /// kind: append-only
@@ -117,4 +153,558 @@ model SchedulerLease {
   holder    String
   expiresAt DateTime @db.Timestamptz(3)
   lastRunAt DateTime @db.Timestamptz(3)
+}
+
+// ---------------------------------------------------------------------------
+// Clinic (plan F1). Money is whole piastres (1 EGP = 100) in Int columns ending in Piastres.
+// Vaccine ages and gaps are whole days. Reminders have no table: due dates are computed from the dose rules
+// and Visit.followUpOn; the send log and push subscriptions come with the reminders plan (A5).
+// ---------------------------------------------------------------------------
+
+/// A clinic branch. Its names and address print on the letterhead (visits.md 8).
+// SQL-only check Branch_whatsapp_format_check: "whatsappPhone" ~ '^\+[1-9][0-9]{7,14}$'
+// SQL-only check Branch_government_fee_check: "governmentVaccineFeePiastres" >= 0
+model Branch {
+  id                           Int            @id @default(autoincrement())
+  /// Stable key for config and demo data, for example "nozha".
+  code                         String         @unique
+  nameAr                       String
+  nameEn                       String
+  addressAr                    String
+  addressEn                    String
+  /// E.164. The guardian's "Book appointment" button opens WhatsApp on it (visits.md 1).
+  whatsappPhone                String
+  /// Service fee for a government-programme vaccine (finance.md 3).
+  governmentVaccineFeePiastres Int            @default(0)
+  createdAt                    DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt                    DateTime       @updatedAt @db.Timestamptz(3)
+  children                     Child[]
+  visits                       Visit[]
+  visitFees                    VisitFee[]
+  vaccinePrices                VaccinePrice[]
+  expenses                     Expense[]
+}
+
+/// A child is a profile, not a login (roles.md 4). Registered in one branch.
+// SQL-only check Child_name_ar_check: btrim("nameAr") <> ''
+model Child {
+  id            Int                   @id @default(autoincrement())
+  nameAr        String
+  nameEn        String?
+  birthDate     DateTime              @db.Date
+  sex           Sex
+  branchId      Int
+  /// Illustration key from the web kit (ui.md 2).
+  avatar        String
+  /// Child colour token key (ui.md 2).
+  colour        String
+  createdById   Int?
+  updatedById   Int?
+  createdAt     DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime              @updatedAt @db.Timestamptz(3)
+  branch        Branch                @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  createdBy     User?                 @relation("ChildCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy     User?                 @relation("ChildUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  guardians     GuardianChild[]
+  allergies     Allergy[]
+  chronic       ChronicCondition[]
+  foodsTried    FoodTried[]
+  visits        Visit[]
+  vaccinePlan   ChildVaccinePlan[]
+  vaccineDoses  VaccineDose[]
+  doseOverrides VaccineDateOverride[]
+
+  @@index([branchId])
+  @@index([createdById])
+  @@index([updatedById])
+}
+
+enum Sex {
+  FEMALE
+  MALE
+}
+
+/// kind: link
+/// A guardian sees only the children linked here (roles.md 3).
+model GuardianChild {
+  guardianId   Int
+  childId      Int
+  relationship Relationship
+  guardian     User         @relation(fields: [guardianId], references: [id], onDelete: Cascade)
+  child        Child        @relation(fields: [childId], references: [id], onDelete: Cascade)
+
+  @@id([guardianId, childId])
+  @@index([childId])
+}
+
+enum Relationship {
+  MOTHER
+  FATHER
+  GRANDPARENT
+  OTHER
+}
+
+/// An exact medicine or a food allergen (medicines.md 6). Food is a pick-list code or "other" text.
+// SQL-only check Allergy_target_check: (kind = 'MEDICINE' AND "medicineId" IS NOT NULL AND "foodCode" IS NULL AND "otherFood" IS NULL) OR (kind = 'FOOD' AND "medicineId" IS NULL AND num_nonnulls("foodCode", "otherFood") = 1)
+model Allergy {
+  id          Int         @id @default(autoincrement())
+  childId     Int
+  kind        AllergyKind
+  medicineId  Int?
+  foodCode    String?
+  otherFood   String?
+  createdById Int?
+  createdAt   DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime    @updatedAt @db.Timestamptz(3)
+  child       Child       @relation(fields: [childId], references: [id], onDelete: Cascade)
+  medicine    Medicine?   @relation(fields: [medicineId], references: [id], onDelete: Restrict)
+  createdBy   User?       @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([childId])
+  @@index([medicineId])
+  @@index([createdById])
+}
+
+enum AllergyKind {
+  MEDICINE
+  FOOD
+}
+
+/// For example diabetes or bronchial asthma (medicines.md 7).
+model ChronicCondition {
+  id          Int      @id @default(autoincrement())
+  childId     Int
+  name        String
+  createdById Int?
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+  child       Child    @relation(fields: [childId], references: [id], onDelete: Cascade)
+  createdBy   User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([childId])
+  @@index([createdById])
+}
+
+/// First-foods checklist ticked by a guardian (medicines.md 8). Food codes are a fixed list in packages/shared.
+model FoodTried {
+  childId   Int
+  foodCode  String
+  triedOn   DateTime @db.Date
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  child     Child    @relation(fields: [childId], references: [id], onDelete: Cascade)
+
+  @@id([childId, foodCode])
+}
+
+model MedicineGroup {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique
+  createdAt DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime   @updatedAt @db.Timestamptz(3)
+  medicines Medicine[]
+}
+
+/// The doctor's own medicines list (medicines.md 2). Doses in milligrams.
+// SQL-only check Medicine_doses_check: "dosePerKgMg" > 0 AND "maxSingleDoseMg" > 0 AND "maxDailyDoseMg" > 0
+model Medicine {
+  id                Int                @id @default(autoincrement())
+  genericName       String
+  /// As written on the box; never translated (visits.md 9).
+  tradeName         String
+  /// For example "250 mg / 5 ml".
+  strength          String
+  groupId           Int
+  dosePerKgMg       Decimal?           @db.Decimal(10, 3)
+  maxSingleDoseMg   Decimal?           @db.Decimal(10, 3)
+  maxDailyDoseMg    Decimal?           @db.Decimal(10, 3)
+  createdAt         DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime           @updatedAt @db.Timestamptz(3)
+  group             MedicineGroup      @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  allergies         Allergy[]
+  prescriptionItems PrescriptionItem[]
+
+  @@unique([tradeName, strength])
+  @@index([groupId])
+}
+
+/// Priced per branch through VisitFee, for example consultation or urgent (finance.md 2).
+model VisitType {
+  id        Int        @id @default(autoincrement())
+  nameAr    String
+  nameEn    String
+  createdAt DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime   @updatedAt @db.Timestamptz(3)
+  fees      VisitFee[]
+  visits    Visit[]
+}
+
+/// Opened by the receptionist when the child arrives (visits.md 1); the doctor marks new or follow-up.
+// SQL-only check Visit_weight_check: "weightGrams" > 0 AND "weightGrams" < 200000
+model Visit {
+  id           Int            @id @default(autoincrement())
+  childId      Int
+  branchId     Int
+  visitTypeId  Int
+  /// Null until the doctor marks it (visits.md 3).
+  kind         VisitKind?
+  openedAt     DateTime       @default(now()) @db.Timestamptz(3)
+  openedById   Int?
+  /// Today's weight, for dosing (medicines.md 5). Other measurements wait for the growth ruling.
+  weightGrams  Int?
+  /// Follow-up date the doctor sets on a paid visit; drives the follow-up reminder.
+  followUpOn   DateTime?      @db.Date
+  createdAt    DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime       @updatedAt @db.Timestamptz(3)
+  child        Child          @relation(fields: [childId], references: [id], onDelete: Restrict)
+  branch       Branch         @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  visitType    VisitType      @relation(fields: [visitTypeId], references: [id], onDelete: Restrict)
+  openedBy     User?          @relation(fields: [openedById], references: [id], onDelete: SetNull)
+  comments     VisitComment[]
+  documents    Document[]
+  vaccineDoses VaccineDose[]
+  bill         Bill?
+
+  @@index([childId, openedAt])
+  @@index([branchId, openedAt])
+  @@index([visitTypeId])
+  @@index([openedById])
+}
+
+enum VisitKind {
+  NEW
+  FOLLOW_UP
+}
+
+/// Doctor-only or shared with guardians; editable for 24 hours, then locked (visits.md 4-5). A later fix is a
+/// new comment pointing at the one it corrects. Doctor-only may become shared, never the reverse (service rule).
+model VisitComment {
+  id          Int                    @id @default(autoincrement())
+  visitId     Int
+  body        String
+  visibility  CommentVisibility
+  correctsId  Int?
+  authorId    Int?
+  createdAt   DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime               @updatedAt @db.Timestamptz(3)
+  visit       Visit                  @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  corrects    VisitComment?          @relation("CommentCorrection", fields: [correctsId], references: [id], onDelete: Restrict)
+  corrections VisitComment[]         @relation("CommentCorrection")
+  author      User?                  @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  revisions   VisitCommentRevision[]
+
+  @@index([visitId])
+  @@index([correctsId])
+  @@index([authorId])
+}
+
+enum CommentVisibility {
+  DOCTOR_ONLY
+  SHARED
+}
+
+/// kind: append-only
+/// The text and visibility before each edit: every change keeps who and when (visits.md 5).
+model VisitCommentRevision {
+  id         Int               @id @default(autoincrement())
+  commentId  Int
+  body       String
+  visibility CommentVisibility
+  editedById Int?
+  createdAt  DateTime          @default(now()) @db.Timestamptz(3)
+  comment    VisitComment      @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  editedBy   User?             @relation(fields: [editedById], references: [id], onDelete: SetNull)
+
+  @@index([commentId])
+  @@index([editedById])
+}
+
+/// Prescription or school report from a visit. Its number is the id; the issue date is createdAt in the clinic
+/// time zone. Editable for 24 hours; later a new document replaces it and the old one is "replaced" (visits.md 7).
+// SQL-only check Document_report_text_check: (kind = 'SCHOOL_REPORT') = ("reportText" IS NOT NULL)
+model Document {
+  id         Int                @id @default(autoincrement())
+  visitId    Int
+  kind       DocumentKind
+  language   Language
+  /// School report body; a prescription's lines are PrescriptionItem rows.
+  reportText String?
+  /// General instructions printed under the lines.
+  notes      String?
+  replacesId Int?               @unique
+  authorId   Int?
+  createdAt  DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime           @updatedAt @db.Timestamptz(3)
+  visit      Visit              @relation(fields: [visitId], references: [id], onDelete: Restrict)
+  replaces   Document?          @relation("DocumentReplacement", fields: [replacesId], references: [id], onDelete: Restrict)
+  replacedBy Document?          @relation("DocumentReplacement")
+  author     User?              @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  items      PrescriptionItem[]
+
+  @@index([visitId])
+  @@index([authorId])
+}
+
+enum DocumentKind {
+  PRESCRIPTION
+  SCHOOL_REPORT
+}
+
+/// One medicine on a prescription. The suggested dose and the warnings are doctor-only (visits.md 6); an
+/// acknowledged warning keeps when (who is the document's author), per DECISIONS.md 15.
+// SQL-only check PrescriptionItem_doses_check: "doseMg" > 0 AND "suggestedDoseMg" > 0
+model PrescriptionItem {
+  id              Int       @id @default(autoincrement())
+  documentId      Int
+  position        Int
+  medicineId      Int
+  doseMg          Decimal?  @db.Decimal(10, 3)
+  suggestedDoseMg Decimal?  @db.Decimal(10, 3)
+  /// Printed in the document's language, for example "5 ml every 8 hours for 5 days".
+  instructions    String
+  maxDoseAckAt    DateTime? @db.Timestamptz(3)
+  allergyAckAt    DateTime? @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @db.Timestamptz(3)
+  document        Document  @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  medicine        Medicine  @relation(fields: [medicineId], references: [id], onDelete: Restrict)
+
+  @@unique([documentId, position])
+  @@index([medicineId])
+}
+
+model Disease {
+  id        Int              @id @default(autoincrement())
+  /// Stable key, for example "measles".
+  code      String           @unique
+  nameAr    String
+  nameEn    String
+  createdAt DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime         @updatedAt @db.Timestamptz(3)
+  products  ProductDisease[]
+}
+
+/// A vaccine brand. A combination product counts as a dose for each disease it covers (vaccinations.md 1).
+model VaccineProduct {
+  id            Int                   @id @default(autoincrement())
+  name          String                @unique
+  programme     VaccineProgramme
+  parentNoteAr  String
+  parentNoteEn  String
+  createdAt     DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime              @updatedAt @db.Timestamptz(3)
+  diseases      ProductDisease[]
+  doseRules     DoseRule[]
+  childPlans    ChildVaccinePlan[]
+  doses         VaccineDose[]
+  prices        VaccinePrice[]
+  dateOverrides VaccineDateOverride[]
+}
+
+enum VaccineProgramme {
+  GOVERNMENT
+  PRIVATE
+}
+
+/// kind: link
+model ProductDisease {
+  productId Int
+  diseaseId Int
+  product   VaccineProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  disease   Disease        @relation(fields: [diseaseId], references: [id], onDelete: Restrict)
+
+  @@id([productId, diseaseId])
+  @@index([diseaseId])
+}
+
+/// One dose of a product (vaccinations.md 2). Ages and gaps in days. A dose past its maximum age is skipped.
+// SQL-only check DoseRule_ages_check: "doseNumber" >= 1 AND "minAgeDays" >= 0 AND "minAgeDays" <= "recommendedAgeDays" AND "recommendedAgeDays" <= "maxAgeDays" AND "minGapDays" >= 0
+model DoseRule {
+  id                 Int            @id @default(autoincrement())
+  productId          Int
+  doseNumber         Int
+  recommendedAgeDays Int
+  minAgeDays         Int
+  /// Since the previous dose of the same product; null for the first dose.
+  minGapDays         Int?
+  maxAgeDays         Int?
+  createdAt          DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime       @updatedAt @db.Timestamptz(3)
+  product            VaccineProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, doseNumber])
+}
+
+/// kind: link
+/// The products the doctor ticked for a child; the timeline is built from these (vaccinations.md 3).
+model ChildVaccinePlan {
+  childId   Int
+  productId Int
+  child     Child          @relation(fields: [childId], references: [id], onDelete: Cascade)
+  product   VaccineProduct @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@id([childId, productId])
+  @@index([productId])
+}
+
+/// A dose given at the clinic (always verified, with its visit) or reported by a guardian, which counts for
+/// reminders at once and waits for the doctor to verify, correct or reject it (vaccinations.md 5).
+// SQL-only check VaccineDose_source_check: source = 'GUARDIAN' OR (status = 'VERIFIED' AND "visitId" IS NOT NULL)
+// SQL-only check VaccineDose_dose_number_check: "doseNumber" >= 1
+// SQL-only index VaccineDose_one_live_dose_key: UNIQUE ("childId", "productId", "doseNumber") WHERE status <> 'REJECTED'
+model VaccineDose {
+  id           Int            @id @default(autoincrement())
+  childId      Int
+  productId    Int
+  doseNumber   Int
+  givenOn      DateTime       @db.Date
+  source       DoseSource
+  status       DoseStatus
+  visitId      Int?
+  recordedById Int?
+  verifiedById Int?
+  verifiedAt   DateTime?      @db.Timestamptz(3)
+  createdAt    DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime       @updatedAt @db.Timestamptz(3)
+  child        Child          @relation(fields: [childId], references: [id], onDelete: Restrict)
+  product      VaccineProduct @relation(fields: [productId], references: [id], onDelete: Restrict)
+  visit        Visit?         @relation(fields: [visitId], references: [id], onDelete: Restrict)
+  recordedBy   User?          @relation("DoseRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
+  verifiedBy   User?          @relation("DoseVerifiedBy", fields: [verifiedById], references: [id], onDelete: SetNull)
+  billLine     BillLine?
+
+  @@index([childId, productId])
+  @@index([productId])
+  @@index([visitId])
+  @@index([recordedById])
+  @@index([verifiedById])
+}
+
+enum DoseSource {
+  CLINIC
+  GUARDIAN
+}
+
+enum DoseStatus {
+  REPORTED
+  VERIFIED
+  REJECTED
+}
+
+/// The doctor's override of one calculated due date (vaccinations.md 3).
+model VaccineDateOverride {
+  childId    Int
+  productId  Int
+  doseNumber Int
+  dueOn      DateTime       @db.Date
+  setById    Int?
+  createdAt  DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime       @updatedAt @db.Timestamptz(3)
+  child      Child          @relation(fields: [childId], references: [id], onDelete: Cascade)
+  product    VaccineProduct @relation(fields: [productId], references: [id], onDelete: Restrict)
+  setBy      User?          @relation(fields: [setById], references: [id], onDelete: SetNull)
+
+  @@id([childId, productId, doseNumber])
+  @@index([productId])
+  @@index([setById])
+}
+
+/// Fee per visit type per branch; only the doctor sets it (finance.md 2).
+// SQL-only check VisitFee_amount_check: "amountPiastres" >= 0
+model VisitFee {
+  branchId       Int
+  visitTypeId    Int
+  amountPiastres Int
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @db.Timestamptz(3)
+  branch         Branch    @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  visitType      VisitType @relation(fields: [visitTypeId], references: [id], onDelete: Cascade)
+
+  @@id([branchId, visitTypeId])
+  @@index([visitTypeId])
+}
+
+/// Price of a private vaccine per branch (finance.md 3). Government vaccines use the branch service fee.
+// SQL-only check VaccinePrice_amount_check: "amountPiastres" >= 0
+model VaccinePrice {
+  branchId       Int
+  productId      Int
+  amountPiastres Int
+  createdAt      DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime       @updatedAt @db.Timestamptz(3)
+  branch         Branch         @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  product        VaccineProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([branchId, productId])
+  @@index([productId])
+}
+
+/// One bill per visit: fee line plus vaccine lines (finance.md 3-4). A discount needs a reason.
+// SQL-only check Bill_discount_check: "discountPiastres" >= 0 AND ("discountPiastres" = 0 OR btrim(coalesce("discountReason", '')) <> '')
+model Bill {
+  id               Int        @id @default(autoincrement())
+  visitId          Int        @unique
+  discountPiastres Int        @default(0)
+  discountReason   String?
+  collectedAt      DateTime?  @db.Timestamptz(3)
+  collectedById    Int?
+  createdAt        DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime   @updatedAt @db.Timestamptz(3)
+  visit            Visit      @relation(fields: [visitId], references: [id], onDelete: Restrict)
+  collectedBy      User?      @relation(fields: [collectedById], references: [id], onDelete: SetNull)
+  lines            BillLine[]
+
+  @@index([collectedById])
+  @@index([collectedAt])
+}
+
+/// A free follow-up has a fee line of 0, so the bill still shows why (finance.md 1).
+// SQL-only check BillLine_kind_check: "amountPiastres" >= 0 AND (kind = 'VACCINE') = ("vaccineDoseId" IS NOT NULL)
+model BillLine {
+  id             Int          @id @default(autoincrement())
+  billId         Int
+  kind           BillLineKind
+  vaccineDoseId  Int?         @unique
+  amountPiastres Int
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime     @updatedAt @db.Timestamptz(3)
+  bill           Bill         @relation(fields: [billId], references: [id], onDelete: Cascade)
+  vaccineDose    VaccineDose? @relation(fields: [vaccineDoseId], references: [id], onDelete: Restrict)
+
+  @@index([billId])
+}
+
+enum BillLineKind {
+  VISIT_FEE
+  VACCINE
+}
+
+/// Editable by the doctor (finance.md 5).
+model ExpenseCategory {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @db.Timestamptz(3)
+  expenses  Expense[]
+}
+
+/// Recorded by the doctor or the receptionist; the receptionist never sees totals (finance.md 4-5).
+// SQL-only check Expense_amount_check: "amountPiastres" > 0
+model Expense {
+  id             Int             @id @default(autoincrement())
+  spentOn        DateTime        @db.Date
+  branchId       Int
+  categoryId     Int
+  amountPiastres Int
+  note           String?
+  createdById    Int?
+  createdAt      DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime        @updatedAt @db.Timestamptz(3)
+  branch         Branch          @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  category       ExpenseCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  createdBy      User?           @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([branchId, spentOn])
+  @@index([categoryId])
+  @@index([createdById])
 }

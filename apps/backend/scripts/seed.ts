@@ -7,9 +7,12 @@ import { assertLocalDatabase } from "./local-db-guard.ts";
 /** Shared by every seeded account that has a password. Fake, local only. */
 const SEED_PASSWORD = "seed-password-local-only";
 
-// One account per role once roles exist (<role>@seed.pedo.test). Until then: one active account, one pending invite.
-const ACTIVE = [{ email: "staff@seed.pedo.test", name: "Seed Staff" }];
-const PENDING = [{ email: "invited@seed.pedo.test", name: "Seed Invitee" }];
+// One staff account per role, and one pending invite. Guardians and clinic demo data come with plan F4.
+const ACTIVE = [
+  { email: "doctor@seed.pedo.test", name: "Seed Doctor", role: "DOCTOR" },
+  { email: "reception@seed.pedo.test", name: "Seed Receptionist", role: "RECEPTIONIST" },
+] as const;
+const PENDING = [{ email: "invited@seed.pedo.test", name: "Seed Invitee", role: "RECEPTIONIST" }] as const;
 
 async function main(): Promise<void> {
   const url = assertLocalDatabase(process.env.DATABASE_URL);
