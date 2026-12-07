@@ -1,6 +1,6 @@
 # UI direction rulings
 
-Status: Ruled on 2026-12-06 · Owner: Karen
+Status: Ruled on 2026-12-06, direction confirmed on 2026-12-07 · Owner: Karen
 
 ## Rulings
 
@@ -34,6 +34,11 @@ Status: Ruled on 2026-12-06 · Owner: Karen
 10. **Allergies for guardians** show as a calm amber card with plain wording ("Ali is allergic to penicillin.
     Always tell the doctor or pharmacist."), never red. Staff keep the strong red banner.
 11. **Milestones** (first smile, first steps) are postponed to the backlog until the clinic has sponsors.
+12. **Chosen direction: Option A, "Storybook & stickers"** (decided 2026-12-07). Karen compared it with B ("Calm &
+    premium") and C ("Bold & colorful") and chose A without waiting for the doctor's opinion. Guardian screens
+    follow A in English and Arabic (right-to-left). B and C stay in the mock-ups only as references. If the
+    doctor later wants another direction, colours, fonts and spacing are design tokens, so the change is mostly
+    a token swap plus new artwork (see `apps/web/CLAUDE.md`).
 
 Brief: Karen's UI brief of 2026-12-06. Mock-ups (private canvas, fake data): "Clinic app UI directions", page
 "Mother app, engaging".
