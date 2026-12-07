@@ -20,7 +20,7 @@ export const authRouter = Router();
 authRouter.post("/auth/login", loginLimit, async (req, res) => {
   const body = parseOr400(loginRequestSchema, req.body);
   await runDueJobs();
-  ok<Session>(res, await login(body.email, body.password));
+  ok<Session>(res, await login(body.login, body.password));
 });
 
 authRouter.post("/auth/refresh", refreshLimit, async (req, res) => {

@@ -9,7 +9,7 @@ beforeEach(resetDb);
 after(disconnectDb);
 
 test("the database refuses an email that is not lowercase", async () => {
-  await assert.rejects(db().user.create({ data: { email: "Mixed@Example.test", name: "x" } }));
+  await assert.rejects(db().user.create({ data: { email: "Mixed@Example.test", name: "x", role: "DOCTOR" } }));
 });
 
 test("the session time zone is UTC", async () => {
@@ -27,7 +27,7 @@ test("only one instance wins a scheduler lease, and a released lease waits for i
 });
 
 test("the sweep deletes expired token rows only", async () => {
-  const user = await db().user.create({ data: { email: "sweep@example.test", name: "x" } });
+  const user = await db().user.create({ data: { email: "sweep@example.test", name: "x", role: "DOCTOR" } });
   const past = new Date(Date.now() - 1000);
   const future = new Date(Date.now() + 60_000);
   await db().inviteToken.createMany({

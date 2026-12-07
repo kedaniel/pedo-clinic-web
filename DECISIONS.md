@@ -48,3 +48,22 @@ a new entry that supersedes it.
 17. **Fake demo data may be loaded into preview databases** (2026-12-07, Karen), by a manual GitHub workflow
     only, never into production. The mother's screens come before the staff screens that would create her data,
     so preview testing needs it. Seeds still refuse any other non-local database; production stays untouched.
+18. **The whole clinic schema lands in plan F1, before its screens** (2026-12-07). The mother's screens and the
+    preview demo data read tables (visits, documents, vaccines) that only the later staff screens write, and one
+    reviewed ERD avoids reshaping tables plan by plan. Convention 12 still holds per column: nothing is stored
+    that no ruled plan reads, so reminder tables and growth measurements wait for their plans.
+    Money is whole piastres in `Int` columns ending in `Piastres` (no float rounding, no `Decimal` for sums).
+    Vaccine ages and gaps are whole days, so the catch-up engine never guesses month lengths. A document's
+    number is its id. `User.role` is one value per person; a second role for one person is not ruled.
+19. **One pull request per roadmap chunk, not per plan** (2026-12-07, Karen: "I don't want to create so many
+    PRs"). The foundation (F1 to F5) is one PR, then one each for the mother, the doctor and the receptionist.
+    Commits stay one concern each, so the history still reads plan by plan. Supersedes "one PR per plan".
+20. **Roles live on the User row and are read on every request**, not from the token (auth.md 9). The capability
+    table is shared data (`packages/shared/src/permissions.ts`) so the web and mobile apps hide what a role cannot
+    do; a guardian's scope (her own children) lives in the query (`apps/backend/src/lib/permissions/scope.ts`).
+21. **Guardian codes are 10 Crockford base32 characters** (50 bits), shown as XXXXX-XXXXX, stored as digests,
+    typed forgivingly (case, dashes, O/0, I/L/1). Invitation codes last 7 days, reset codes 24 hours (a WhatsApp
+    message may be read late). A number that belongs to staff or to a closed account cannot be invited.
+22. **Demo data reaches a preview database only through Neon's API**: the workflow finds the branch
+    `preview/<git branch>` that the Vercel integration creates, refuses Neon's default branch, and the script
+    refuses a host equal to the default branch's. No production secret is needed to load demo data.

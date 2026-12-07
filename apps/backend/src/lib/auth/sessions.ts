@@ -39,10 +39,18 @@ async function issueSession(tx: Tx, userId: number, now: Date, keepId?: number):
   };
 }
 
-export async function login(email: string, password: string, now = new Date()): Promise<Session> {
-  const user = await db().user.findUnique({ where: { email }, select: { id: true, passwordHash: true } });
+/** Staff by email, guardians by mobile number (docs/rules/roles.md 6-7). A closed account cannot sign in. */
+export async function login(
+  id: { email: string } | { phone: string },
+  password: string,
+  now = new Date(),
+): Promise<Session> {
+  const select = { id: true, passwordHash: true, closedAt: true } as const;
+  const user = await db().user.findUnique({ where: id, select });
   const valid = await verifyPassword(password, user?.passwordHash ?? null);
-  if (!user || !valid) throw new ApiError(ErrorCode.INVALID_CREDENTIALS, "Wrong email or password.");
+  if (!user || !valid || user.closedAt) {
+    throw new ApiError(ErrorCode.INVALID_CREDENTIALS, "Wrong sign-in details or password.");
+  }
   return db().$transaction((tx) => issueSession(tx, user.id, now));
 }
 

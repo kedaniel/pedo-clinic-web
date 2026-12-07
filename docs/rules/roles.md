@@ -36,4 +36,5 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
 
 ## Checked by
 
-- not yet (plan F2 adds the permission-matrix test)
+- `apps/backend/tests/unit/permission-matrix.test.ts` (the capability table, row by row) and
+  `apps/backend/tests/integration/guardians.test.ts` (invitation, sign-in, reset, closing, scope)

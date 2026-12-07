@@ -1,6 +1,806 @@
 {
   "columns": [
     {
+      "table_name": "Allergy",
+      "column_name": "childId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Allergy",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "Allergy",
+      "column_name": "createdById",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Allergy",
+      "column_name": "foodCode",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Allergy",
+      "column_name": "id",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('\"Allergy_id_seq\"'::regclass)"
+    },
+    {
+      "table_name": "Allergy",
+      "column_name": "kind",
+      "data_type": "USER-DEFINED",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Allergy",
+      "column_name": "medicineId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Allergy",
+      "column_name": "otherFood",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Allergy",
+      "column_name": "updatedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Bill",
+      "column_name": "collectedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Bill",
+      "column_name": "collectedById",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Bill",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "Bill",
+      "column_name": "discountPiastres",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "0"
+    },
+    {
+      "table_name": "Bill",
+      "column_name": "discountReason",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Bill",
+      "column_name": "id",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('\"Bill_id_seq\"'::regclass)"
+    },
+    {
+      "table_name": "Bill",
+      "column_name": "updatedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Bill",
+      "column_name": "visitId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "BillLine",
+      "column_name": "amountPiastres",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "BillLine",
+      "column_name": "billId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "BillLine",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "BillLine",
+      "column_name": "id",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('\"BillLine_id_seq\"'::regclass)"
+    },
+    {
+      "table_name": "BillLine",
+      "column_name": "kind",
+      "data_type": "USER-DEFINED",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "BillLine",
+      "column_name": "updatedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "BillLine",
+      "column_name": "vaccineDoseId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Branch",
+      "column_name": "addressAr",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Branch",
+      "column_name": "addressEn",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Branch",
+      "column_name": "code",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Branch",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "Branch",
+      "column_name": "governmentVaccineFeePiastres",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "0"
+    },
+    {
+      "table_name": "Branch",
+      "column_name": "id",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('\"Branch_id_seq\"'::regclass)"
+    },
+    {
+      "table_name": "Branch",
+      "column_name": "nameAr",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Branch",
+      "column_name": "nameEn",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Branch",
+      "column_name": "updatedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Branch",
+      "column_name": "whatsappPhone",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Child",
+      "column_name": "avatar",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Child",
+      "column_name": "birthDate",
+      "data_type": "date",
+      "datetime_precision": 0,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Child",
+      "column_name": "branchId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Child",
+      "column_name": "colour",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Child",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "Child",
+      "column_name": "createdById",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Child",
+      "column_name": "id",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('\"Child_id_seq\"'::regclass)"
+    },
+    {
+      "table_name": "Child",
+      "column_name": "nameAr",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Child",
+      "column_name": "nameEn",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Child",
+      "column_name": "sex",
+      "data_type": "USER-DEFINED",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Child",
+      "column_name": "updatedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Child",
+      "column_name": "updatedById",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "ChildVaccinePlan",
+      "column_name": "childId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "ChildVaccinePlan",
+      "column_name": "productId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "ChronicCondition",
+      "column_name": "childId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "ChronicCondition",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "ChronicCondition",
+      "column_name": "createdById",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "ChronicCondition",
+      "column_name": "id",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('\"ChronicCondition_id_seq\"'::regclass)"
+    },
+    {
+      "table_name": "ChronicCondition",
+      "column_name": "name",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "ChronicCondition",
+      "column_name": "updatedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Disease",
+      "column_name": "code",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Disease",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "Disease",
+      "column_name": "id",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('\"Disease_id_seq\"'::regclass)"
+    },
+    {
+      "table_name": "Disease",
+      "column_name": "nameAr",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Disease",
+      "column_name": "nameEn",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Disease",
+      "column_name": "updatedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Document",
+      "column_name": "authorId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Document",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "Document",
+      "column_name": "id",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('\"Document_id_seq\"'::regclass)"
+    },
+    {
+      "table_name": "Document",
+      "column_name": "kind",
+      "data_type": "USER-DEFINED",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Document",
+      "column_name": "language",
+      "data_type": "USER-DEFINED",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Document",
+      "column_name": "notes",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Document",
+      "column_name": "replacesId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Document",
+      "column_name": "reportText",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Document",
+      "column_name": "updatedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Document",
+      "column_name": "visitId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "DoseRule",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "DoseRule",
+      "column_name": "doseNumber",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "DoseRule",
+      "column_name": "id",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('\"DoseRule_id_seq\"'::regclass)"
+    },
+    {
+      "table_name": "DoseRule",
+      "column_name": "maxAgeDays",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "DoseRule",
+      "column_name": "minAgeDays",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "DoseRule",
+      "column_name": "minGapDays",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "DoseRule",
+      "column_name": "productId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "DoseRule",
+      "column_name": "recommendedAgeDays",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "DoseRule",
+      "column_name": "updatedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Expense",
+      "column_name": "amountPiastres",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Expense",
+      "column_name": "branchId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Expense",
+      "column_name": "categoryId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Expense",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "Expense",
+      "column_name": "createdById",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Expense",
+      "column_name": "id",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('\"Expense_id_seq\"'::regclass)"
+    },
+    {
+      "table_name": "Expense",
+      "column_name": "note",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Expense",
+      "column_name": "spentOn",
+      "data_type": "date",
+      "datetime_precision": 0,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Expense",
+      "column_name": "updatedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "ExpenseCategory",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "ExpenseCategory",
+      "column_name": "id",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('\"ExpenseCategory_id_seq\"'::regclass)"
+    },
+    {
+      "table_name": "ExpenseCategory",
+      "column_name": "name",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "ExpenseCategory",
+      "column_name": "updatedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "FoodTried",
+      "column_name": "childId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "FoodTried",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "FoodTried",
+      "column_name": "foodCode",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "FoodTried",
+      "column_name": "triedOn",
+      "data_type": "date",
+      "datetime_precision": 0,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "FoodTried",
+      "column_name": "updatedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "GuardianChild",
+      "column_name": "childId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "GuardianChild",
+      "column_name": "guardianId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "GuardianChild",
+      "column_name": "relationship",
+      "data_type": "USER-DEFINED",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
       "table_name": "InviteToken",
       "column_name": "createdAt",
       "data_type": "timestamp with time zone",
@@ -41,6 +841,118 @@
       "column_default": null
     },
     {
+      "table_name": "Medicine",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "Medicine",
+      "column_name": "dosePerKgMg",
+      "data_type": "numeric",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Medicine",
+      "column_name": "genericName",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Medicine",
+      "column_name": "groupId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Medicine",
+      "column_name": "id",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('\"Medicine_id_seq\"'::regclass)"
+    },
+    {
+      "table_name": "Medicine",
+      "column_name": "maxDailyDoseMg",
+      "data_type": "numeric",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Medicine",
+      "column_name": "maxSingleDoseMg",
+      "data_type": "numeric",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Medicine",
+      "column_name": "strength",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Medicine",
+      "column_name": "tradeName",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Medicine",
+      "column_name": "updatedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "MedicineGroup",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "MedicineGroup",
+      "column_name": "id",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('\"MedicineGroup_id_seq\"'::regclass)"
+    },
+    {
+      "table_name": "MedicineGroup",
+      "column_name": "name",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "MedicineGroup",
+      "column_name": "updatedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
       "table_name": "PasswordResetToken",
       "column_name": "createdAt",
       "data_type": "timestamp with time zone",
@@ -75,6 +987,110 @@
     {
       "table_name": "PasswordResetToken",
       "column_name": "userId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "PrescriptionItem",
+      "column_name": "allergyAckAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "PrescriptionItem",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "PrescriptionItem",
+      "column_name": "documentId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "PrescriptionItem",
+      "column_name": "doseMg",
+      "data_type": "numeric",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "PrescriptionItem",
+      "column_name": "id",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('\"PrescriptionItem_id_seq\"'::regclass)"
+    },
+    {
+      "table_name": "PrescriptionItem",
+      "column_name": "instructions",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "PrescriptionItem",
+      "column_name": "maxDoseAckAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "PrescriptionItem",
+      "column_name": "medicineId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "PrescriptionItem",
+      "column_name": "position",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "PrescriptionItem",
+      "column_name": "suggestedDoseMg",
+      "data_type": "numeric",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "PrescriptionItem",
+      "column_name": "updatedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "ProductDisease",
+      "column_name": "diseaseId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "ProductDisease",
+      "column_name": "productId",
       "data_type": "integer",
       "datetime_precision": null,
       "is_nullable": "NO",
@@ -186,6 +1202,14 @@
     },
     {
       "table_name": "User",
+      "column_name": "closedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "User",
       "column_name": "createdAt",
       "data_type": "timestamp with time zone",
       "datetime_precision": 3,
@@ -197,7 +1221,7 @@
       "column_name": "email",
       "data_type": "text",
       "datetime_precision": null,
-      "is_nullable": "NO",
+      "is_nullable": "YES",
       "column_default": null
     },
     {
@@ -207,6 +1231,14 @@
       "datetime_precision": null,
       "is_nullable": "NO",
       "column_default": "nextval('\"User_id_seq\"'::regclass)"
+    },
+    {
+      "table_name": "User",
+      "column_name": "language",
+      "data_type": "USER-DEFINED",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "'AR'::\"Language\""
     },
     {
       "table_name": "User",
@@ -226,6 +1258,22 @@
     },
     {
       "table_name": "User",
+      "column_name": "phone",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "User",
+      "column_name": "role",
+      "data_type": "USER-DEFINED",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "User",
       "column_name": "sessionsValidFrom",
       "data_type": "timestamp with time zone",
       "datetime_precision": 3,
@@ -239,9 +1287,780 @@
       "datetime_precision": 3,
       "is_nullable": "NO",
       "column_default": null
+    },
+    {
+      "table_name": "VaccineDateOverride",
+      "column_name": "childId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VaccineDateOverride",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "VaccineDateOverride",
+      "column_name": "doseNumber",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VaccineDateOverride",
+      "column_name": "dueOn",
+      "data_type": "date",
+      "datetime_precision": 0,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VaccineDateOverride",
+      "column_name": "productId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VaccineDateOverride",
+      "column_name": "setById",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "VaccineDateOverride",
+      "column_name": "updatedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VaccineDose",
+      "column_name": "childId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VaccineDose",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "VaccineDose",
+      "column_name": "doseNumber",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VaccineDose",
+      "column_name": "givenOn",
+      "data_type": "date",
+      "datetime_precision": 0,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VaccineDose",
+      "column_name": "id",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('\"VaccineDose_id_seq\"'::regclass)"
+    },
+    {
+      "table_name": "VaccineDose",
+      "column_name": "productId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VaccineDose",
+      "column_name": "recordedById",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "VaccineDose",
+      "column_name": "source",
+      "data_type": "USER-DEFINED",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VaccineDose",
+      "column_name": "status",
+      "data_type": "USER-DEFINED",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VaccineDose",
+      "column_name": "updatedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VaccineDose",
+      "column_name": "verifiedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "VaccineDose",
+      "column_name": "verifiedById",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "VaccineDose",
+      "column_name": "visitId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "VaccinePrice",
+      "column_name": "amountPiastres",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VaccinePrice",
+      "column_name": "branchId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VaccinePrice",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "VaccinePrice",
+      "column_name": "productId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VaccinePrice",
+      "column_name": "updatedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VaccineProduct",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "VaccineProduct",
+      "column_name": "id",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('\"VaccineProduct_id_seq\"'::regclass)"
+    },
+    {
+      "table_name": "VaccineProduct",
+      "column_name": "name",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VaccineProduct",
+      "column_name": "parentNoteAr",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VaccineProduct",
+      "column_name": "parentNoteEn",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VaccineProduct",
+      "column_name": "programme",
+      "data_type": "USER-DEFINED",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VaccineProduct",
+      "column_name": "updatedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Visit",
+      "column_name": "branchId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Visit",
+      "column_name": "childId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Visit",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "Visit",
+      "column_name": "followUpOn",
+      "data_type": "date",
+      "datetime_precision": 0,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Visit",
+      "column_name": "id",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('\"Visit_id_seq\"'::regclass)"
+    },
+    {
+      "table_name": "Visit",
+      "column_name": "kind",
+      "data_type": "USER-DEFINED",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Visit",
+      "column_name": "openedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "Visit",
+      "column_name": "openedById",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Visit",
+      "column_name": "updatedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Visit",
+      "column_name": "visitTypeId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Visit",
+      "column_name": "weightGrams",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "VisitComment",
+      "column_name": "authorId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "VisitComment",
+      "column_name": "body",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VisitComment",
+      "column_name": "correctsId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "VisitComment",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "VisitComment",
+      "column_name": "id",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('\"VisitComment_id_seq\"'::regclass)"
+    },
+    {
+      "table_name": "VisitComment",
+      "column_name": "updatedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VisitComment",
+      "column_name": "visibility",
+      "data_type": "USER-DEFINED",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VisitComment",
+      "column_name": "visitId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VisitCommentRevision",
+      "column_name": "body",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VisitCommentRevision",
+      "column_name": "commentId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VisitCommentRevision",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "VisitCommentRevision",
+      "column_name": "editedById",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "VisitCommentRevision",
+      "column_name": "id",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('\"VisitCommentRevision_id_seq\"'::regclass)"
+    },
+    {
+      "table_name": "VisitCommentRevision",
+      "column_name": "visibility",
+      "data_type": "USER-DEFINED",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VisitFee",
+      "column_name": "amountPiastres",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VisitFee",
+      "column_name": "branchId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VisitFee",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "VisitFee",
+      "column_name": "updatedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VisitFee",
+      "column_name": "visitTypeId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VisitType",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "VisitType",
+      "column_name": "id",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('\"VisitType_id_seq\"'::regclass)"
+    },
+    {
+      "table_name": "VisitType",
+      "column_name": "nameAr",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VisitType",
+      "column_name": "nameEn",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "VisitType",
+      "column_name": "updatedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
     }
   ],
   "constraints": [
+    {
+      "table_name": "\"Allergy\"",
+      "conname": "Allergy_childId_fkey",
+      "definition": "FOREIGN KEY (\"childId\") REFERENCES \"Child\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+    },
+    {
+      "table_name": "\"Allergy\"",
+      "conname": "Allergy_createdById_fkey",
+      "definition": "FOREIGN KEY (\"createdById\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE SET NULL"
+    },
+    {
+      "table_name": "\"Allergy\"",
+      "conname": "Allergy_medicineId_fkey",
+      "definition": "FOREIGN KEY (\"medicineId\") REFERENCES \"Medicine\"(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "\"Allergy\"",
+      "conname": "Allergy_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"Allergy\"",
+      "conname": "Allergy_target_check",
+      "definition": "CHECK ((((kind = 'MEDICINE'::\"AllergyKind\") AND (\"medicineId\" IS NOT NULL) AND (\"foodCode\" IS NULL) AND (\"otherFood\" IS NULL)) OR ((kind = 'FOOD'::\"AllergyKind\") AND (\"medicineId\" IS NULL) AND (num_nonnulls(\"foodCode\", \"otherFood\") = 1))))"
+    },
+    {
+      "table_name": "\"Bill\"",
+      "conname": "Bill_collectedById_fkey",
+      "definition": "FOREIGN KEY (\"collectedById\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE SET NULL"
+    },
+    {
+      "table_name": "\"Bill\"",
+      "conname": "Bill_discount_check",
+      "definition": "CHECK (((\"discountPiastres\" >= 0) AND ((\"discountPiastres\" = 0) OR (btrim(COALESCE(\"discountReason\", ''::text)) <> ''::text))))"
+    },
+    {
+      "table_name": "\"Bill\"",
+      "conname": "Bill_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"Bill\"",
+      "conname": "Bill_visitId_fkey",
+      "definition": "FOREIGN KEY (\"visitId\") REFERENCES \"Visit\"(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "\"BillLine\"",
+      "conname": "BillLine_billId_fkey",
+      "definition": "FOREIGN KEY (\"billId\") REFERENCES \"Bill\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+    },
+    {
+      "table_name": "\"BillLine\"",
+      "conname": "BillLine_kind_check",
+      "definition": "CHECK (((\"amountPiastres\" >= 0) AND ((kind = 'VACCINE'::\"BillLineKind\") = (\"vaccineDoseId\" IS NOT NULL))))"
+    },
+    {
+      "table_name": "\"BillLine\"",
+      "conname": "BillLine_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"BillLine\"",
+      "conname": "BillLine_vaccineDoseId_fkey",
+      "definition": "FOREIGN KEY (\"vaccineDoseId\") REFERENCES \"VaccineDose\"(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "\"Branch\"",
+      "conname": "Branch_government_fee_check",
+      "definition": "CHECK ((\"governmentVaccineFeePiastres\" >= 0))"
+    },
+    {
+      "table_name": "\"Branch\"",
+      "conname": "Branch_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"Branch\"",
+      "conname": "Branch_whatsapp_format_check",
+      "definition": "CHECK ((\"whatsappPhone\" ~ '^\\+[1-9][0-9]{7,14}$'::text))"
+    },
+    {
+      "table_name": "\"Child\"",
+      "conname": "Child_branchId_fkey",
+      "definition": "FOREIGN KEY (\"branchId\") REFERENCES \"Branch\"(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "\"Child\"",
+      "conname": "Child_createdById_fkey",
+      "definition": "FOREIGN KEY (\"createdById\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE SET NULL"
+    },
+    {
+      "table_name": "\"Child\"",
+      "conname": "Child_name_ar_check",
+      "definition": "CHECK ((btrim(\"nameAr\") <> ''::text))"
+    },
+    {
+      "table_name": "\"Child\"",
+      "conname": "Child_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"Child\"",
+      "conname": "Child_updatedById_fkey",
+      "definition": "FOREIGN KEY (\"updatedById\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE SET NULL"
+    },
+    {
+      "table_name": "\"ChildVaccinePlan\"",
+      "conname": "ChildVaccinePlan_childId_fkey",
+      "definition": "FOREIGN KEY (\"childId\") REFERENCES \"Child\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+    },
+    {
+      "table_name": "\"ChildVaccinePlan\"",
+      "conname": "ChildVaccinePlan_pkey",
+      "definition": "PRIMARY KEY (\"childId\", \"productId\")"
+    },
+    {
+      "table_name": "\"ChildVaccinePlan\"",
+      "conname": "ChildVaccinePlan_productId_fkey",
+      "definition": "FOREIGN KEY (\"productId\") REFERENCES \"VaccineProduct\"(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "\"ChronicCondition\"",
+      "conname": "ChronicCondition_childId_fkey",
+      "definition": "FOREIGN KEY (\"childId\") REFERENCES \"Child\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+    },
+    {
+      "table_name": "\"ChronicCondition\"",
+      "conname": "ChronicCondition_createdById_fkey",
+      "definition": "FOREIGN KEY (\"createdById\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE SET NULL"
+    },
+    {
+      "table_name": "\"ChronicCondition\"",
+      "conname": "ChronicCondition_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"Disease\"",
+      "conname": "Disease_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"Document\"",
+      "conname": "Document_authorId_fkey",
+      "definition": "FOREIGN KEY (\"authorId\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE SET NULL"
+    },
+    {
+      "table_name": "\"Document\"",
+      "conname": "Document_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"Document\"",
+      "conname": "Document_replacesId_fkey",
+      "definition": "FOREIGN KEY (\"replacesId\") REFERENCES \"Document\"(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "\"Document\"",
+      "conname": "Document_report_text_check",
+      "definition": "CHECK (((kind = 'SCHOOL_REPORT'::\"DocumentKind\") = (\"reportText\" IS NOT NULL)))"
+    },
+    {
+      "table_name": "\"Document\"",
+      "conname": "Document_visitId_fkey",
+      "definition": "FOREIGN KEY (\"visitId\") REFERENCES \"Visit\"(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "\"DoseRule\"",
+      "conname": "DoseRule_ages_check",
+      "definition": "CHECK (((\"doseNumber\" >= 1) AND (\"minAgeDays\" >= 0) AND (\"minAgeDays\" <= \"recommendedAgeDays\") AND (\"recommendedAgeDays\" <= \"maxAgeDays\") AND (\"minGapDays\" >= 0)))"
+    },
+    {
+      "table_name": "\"DoseRule\"",
+      "conname": "DoseRule_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"DoseRule\"",
+      "conname": "DoseRule_productId_fkey",
+      "definition": "FOREIGN KEY (\"productId\") REFERENCES \"VaccineProduct\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+    },
+    {
+      "table_name": "\"Expense\"",
+      "conname": "Expense_amount_check",
+      "definition": "CHECK ((\"amountPiastres\" > 0))"
+    },
+    {
+      "table_name": "\"Expense\"",
+      "conname": "Expense_branchId_fkey",
+      "definition": "FOREIGN KEY (\"branchId\") REFERENCES \"Branch\"(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "\"Expense\"",
+      "conname": "Expense_categoryId_fkey",
+      "definition": "FOREIGN KEY (\"categoryId\") REFERENCES \"ExpenseCategory\"(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "\"Expense\"",
+      "conname": "Expense_createdById_fkey",
+      "definition": "FOREIGN KEY (\"createdById\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE SET NULL"
+    },
+    {
+      "table_name": "\"Expense\"",
+      "conname": "Expense_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"ExpenseCategory\"",
+      "conname": "ExpenseCategory_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"FoodTried\"",
+      "conname": "FoodTried_childId_fkey",
+      "definition": "FOREIGN KEY (\"childId\") REFERENCES \"Child\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+    },
+    {
+      "table_name": "\"FoodTried\"",
+      "conname": "FoodTried_pkey",
+      "definition": "PRIMARY KEY (\"childId\", \"foodCode\")"
+    },
+    {
+      "table_name": "\"GuardianChild\"",
+      "conname": "GuardianChild_childId_fkey",
+      "definition": "FOREIGN KEY (\"childId\") REFERENCES \"Child\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+    },
+    {
+      "table_name": "\"GuardianChild\"",
+      "conname": "GuardianChild_guardianId_fkey",
+      "definition": "FOREIGN KEY (\"guardianId\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+    },
+    {
+      "table_name": "\"GuardianChild\"",
+      "conname": "GuardianChild_pkey",
+      "definition": "PRIMARY KEY (\"guardianId\", \"childId\")"
+    },
     {
       "table_name": "\"InviteToken\"",
       "conname": "InviteToken_pkey",
@@ -253,6 +2072,26 @@
       "definition": "FOREIGN KEY (\"userId\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
     },
     {
+      "table_name": "\"Medicine\"",
+      "conname": "Medicine_doses_check",
+      "definition": "CHECK (((\"dosePerKgMg\" > (0)::numeric) AND (\"maxSingleDoseMg\" > (0)::numeric) AND (\"maxDailyDoseMg\" > (0)::numeric)))"
+    },
+    {
+      "table_name": "\"Medicine\"",
+      "conname": "Medicine_groupId_fkey",
+      "definition": "FOREIGN KEY (\"groupId\") REFERENCES \"MedicineGroup\"(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "\"Medicine\"",
+      "conname": "Medicine_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"MedicineGroup\"",
+      "conname": "MedicineGroup_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
       "table_name": "\"PasswordResetToken\"",
       "conname": "PasswordResetToken_pkey",
       "definition": "PRIMARY KEY (id)"
@@ -261,6 +2100,41 @@
       "table_name": "\"PasswordResetToken\"",
       "conname": "PasswordResetToken_userId_fkey",
       "definition": "FOREIGN KEY (\"userId\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+    },
+    {
+      "table_name": "\"PrescriptionItem\"",
+      "conname": "PrescriptionItem_documentId_fkey",
+      "definition": "FOREIGN KEY (\"documentId\") REFERENCES \"Document\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+    },
+    {
+      "table_name": "\"PrescriptionItem\"",
+      "conname": "PrescriptionItem_doses_check",
+      "definition": "CHECK (((\"doseMg\" > (0)::numeric) AND (\"suggestedDoseMg\" > (0)::numeric)))"
+    },
+    {
+      "table_name": "\"PrescriptionItem\"",
+      "conname": "PrescriptionItem_medicineId_fkey",
+      "definition": "FOREIGN KEY (\"medicineId\") REFERENCES \"Medicine\"(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "\"PrescriptionItem\"",
+      "conname": "PrescriptionItem_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"ProductDisease\"",
+      "conname": "ProductDisease_diseaseId_fkey",
+      "definition": "FOREIGN KEY (\"diseaseId\") REFERENCES \"Disease\"(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "\"ProductDisease\"",
+      "conname": "ProductDisease_pkey",
+      "definition": "PRIMARY KEY (\"productId\", \"diseaseId\")"
+    },
+    {
+      "table_name": "\"ProductDisease\"",
+      "conname": "ProductDisease_productId_fkey",
+      "definition": "FOREIGN KEY (\"productId\") REFERENCES \"VaccineProduct\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
     },
     {
       "table_name": "\"RateLimitHit\"",
@@ -294,7 +2168,192 @@
     },
     {
       "table_name": "\"User\"",
+      "conname": "User_phone_format_check",
+      "definition": "CHECK ((phone ~ '^\\+[1-9][0-9]{7,14}$'::text))"
+    },
+    {
+      "table_name": "\"User\"",
       "conname": "User_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"User\"",
+      "conname": "User_sign_in_check",
+      "definition": "CHECK ((((role = 'GUARDIAN'::\"Role\") AND (phone IS NOT NULL)) OR ((role <> 'GUARDIAN'::\"Role\") AND (email IS NOT NULL))))"
+    },
+    {
+      "table_name": "\"VaccineDateOverride\"",
+      "conname": "VaccineDateOverride_childId_fkey",
+      "definition": "FOREIGN KEY (\"childId\") REFERENCES \"Child\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+    },
+    {
+      "table_name": "\"VaccineDateOverride\"",
+      "conname": "VaccineDateOverride_pkey",
+      "definition": "PRIMARY KEY (\"childId\", \"productId\", \"doseNumber\")"
+    },
+    {
+      "table_name": "\"VaccineDateOverride\"",
+      "conname": "VaccineDateOverride_productId_fkey",
+      "definition": "FOREIGN KEY (\"productId\") REFERENCES \"VaccineProduct\"(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "\"VaccineDateOverride\"",
+      "conname": "VaccineDateOverride_setById_fkey",
+      "definition": "FOREIGN KEY (\"setById\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE SET NULL"
+    },
+    {
+      "table_name": "\"VaccineDose\"",
+      "conname": "VaccineDose_childId_fkey",
+      "definition": "FOREIGN KEY (\"childId\") REFERENCES \"Child\"(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "\"VaccineDose\"",
+      "conname": "VaccineDose_dose_number_check",
+      "definition": "CHECK ((\"doseNumber\" >= 1))"
+    },
+    {
+      "table_name": "\"VaccineDose\"",
+      "conname": "VaccineDose_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"VaccineDose\"",
+      "conname": "VaccineDose_productId_fkey",
+      "definition": "FOREIGN KEY (\"productId\") REFERENCES \"VaccineProduct\"(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "\"VaccineDose\"",
+      "conname": "VaccineDose_recordedById_fkey",
+      "definition": "FOREIGN KEY (\"recordedById\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE SET NULL"
+    },
+    {
+      "table_name": "\"VaccineDose\"",
+      "conname": "VaccineDose_source_check",
+      "definition": "CHECK (((source = 'GUARDIAN'::\"DoseSource\") OR ((status = 'VERIFIED'::\"DoseStatus\") AND (\"visitId\" IS NOT NULL))))"
+    },
+    {
+      "table_name": "\"VaccineDose\"",
+      "conname": "VaccineDose_verifiedById_fkey",
+      "definition": "FOREIGN KEY (\"verifiedById\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE SET NULL"
+    },
+    {
+      "table_name": "\"VaccineDose\"",
+      "conname": "VaccineDose_visitId_fkey",
+      "definition": "FOREIGN KEY (\"visitId\") REFERENCES \"Visit\"(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "\"VaccinePrice\"",
+      "conname": "VaccinePrice_amount_check",
+      "definition": "CHECK ((\"amountPiastres\" >= 0))"
+    },
+    {
+      "table_name": "\"VaccinePrice\"",
+      "conname": "VaccinePrice_branchId_fkey",
+      "definition": "FOREIGN KEY (\"branchId\") REFERENCES \"Branch\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+    },
+    {
+      "table_name": "\"VaccinePrice\"",
+      "conname": "VaccinePrice_pkey",
+      "definition": "PRIMARY KEY (\"branchId\", \"productId\")"
+    },
+    {
+      "table_name": "\"VaccinePrice\"",
+      "conname": "VaccinePrice_productId_fkey",
+      "definition": "FOREIGN KEY (\"productId\") REFERENCES \"VaccineProduct\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+    },
+    {
+      "table_name": "\"VaccineProduct\"",
+      "conname": "VaccineProduct_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"Visit\"",
+      "conname": "Visit_branchId_fkey",
+      "definition": "FOREIGN KEY (\"branchId\") REFERENCES \"Branch\"(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "\"Visit\"",
+      "conname": "Visit_childId_fkey",
+      "definition": "FOREIGN KEY (\"childId\") REFERENCES \"Child\"(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "\"Visit\"",
+      "conname": "Visit_openedById_fkey",
+      "definition": "FOREIGN KEY (\"openedById\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE SET NULL"
+    },
+    {
+      "table_name": "\"Visit\"",
+      "conname": "Visit_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"Visit\"",
+      "conname": "Visit_visitTypeId_fkey",
+      "definition": "FOREIGN KEY (\"visitTypeId\") REFERENCES \"VisitType\"(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "\"Visit\"",
+      "conname": "Visit_weight_check",
+      "definition": "CHECK (((\"weightGrams\" > 0) AND (\"weightGrams\" < 200000)))"
+    },
+    {
+      "table_name": "\"VisitComment\"",
+      "conname": "VisitComment_authorId_fkey",
+      "definition": "FOREIGN KEY (\"authorId\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE SET NULL"
+    },
+    {
+      "table_name": "\"VisitComment\"",
+      "conname": "VisitComment_correctsId_fkey",
+      "definition": "FOREIGN KEY (\"correctsId\") REFERENCES \"VisitComment\"(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "\"VisitComment\"",
+      "conname": "VisitComment_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"VisitComment\"",
+      "conname": "VisitComment_visitId_fkey",
+      "definition": "FOREIGN KEY (\"visitId\") REFERENCES \"Visit\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+    },
+    {
+      "table_name": "\"VisitCommentRevision\"",
+      "conname": "VisitCommentRevision_commentId_fkey",
+      "definition": "FOREIGN KEY (\"commentId\") REFERENCES \"VisitComment\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+    },
+    {
+      "table_name": "\"VisitCommentRevision\"",
+      "conname": "VisitCommentRevision_editedById_fkey",
+      "definition": "FOREIGN KEY (\"editedById\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE SET NULL"
+    },
+    {
+      "table_name": "\"VisitCommentRevision\"",
+      "conname": "VisitCommentRevision_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"VisitFee\"",
+      "conname": "VisitFee_amount_check",
+      "definition": "CHECK ((\"amountPiastres\" >= 0))"
+    },
+    {
+      "table_name": "\"VisitFee\"",
+      "conname": "VisitFee_branchId_fkey",
+      "definition": "FOREIGN KEY (\"branchId\") REFERENCES \"Branch\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+    },
+    {
+      "table_name": "\"VisitFee\"",
+      "conname": "VisitFee_pkey",
+      "definition": "PRIMARY KEY (\"branchId\", \"visitTypeId\")"
+    },
+    {
+      "table_name": "\"VisitFee\"",
+      "conname": "VisitFee_visitTypeId_fkey",
+      "definition": "FOREIGN KEY (\"visitTypeId\") REFERENCES \"VisitType\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
+    },
+    {
+      "table_name": "\"VisitType\"",
+      "conname": "VisitType_pkey",
       "definition": "PRIMARY KEY (id)"
     },
     {
@@ -304,6 +2363,201 @@
     }
   ],
   "indexes": [
+    {
+      "tablename": "Allergy",
+      "indexname": "Allergy_childId_idx",
+      "indexdef": "CREATE INDEX \"Allergy_childId_idx\" ON public.\"Allergy\" USING btree (\"childId\")"
+    },
+    {
+      "tablename": "Allergy",
+      "indexname": "Allergy_createdById_idx",
+      "indexdef": "CREATE INDEX \"Allergy_createdById_idx\" ON public.\"Allergy\" USING btree (\"createdById\")"
+    },
+    {
+      "tablename": "Allergy",
+      "indexname": "Allergy_medicineId_idx",
+      "indexdef": "CREATE INDEX \"Allergy_medicineId_idx\" ON public.\"Allergy\" USING btree (\"medicineId\")"
+    },
+    {
+      "tablename": "Allergy",
+      "indexname": "Allergy_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"Allergy_pkey\" ON public.\"Allergy\" USING btree (id)"
+    },
+    {
+      "tablename": "Bill",
+      "indexname": "Bill_collectedAt_idx",
+      "indexdef": "CREATE INDEX \"Bill_collectedAt_idx\" ON public.\"Bill\" USING btree (\"collectedAt\")"
+    },
+    {
+      "tablename": "Bill",
+      "indexname": "Bill_collectedById_idx",
+      "indexdef": "CREATE INDEX \"Bill_collectedById_idx\" ON public.\"Bill\" USING btree (\"collectedById\")"
+    },
+    {
+      "tablename": "Bill",
+      "indexname": "Bill_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"Bill_pkey\" ON public.\"Bill\" USING btree (id)"
+    },
+    {
+      "tablename": "Bill",
+      "indexname": "Bill_visitId_key",
+      "indexdef": "CREATE UNIQUE INDEX \"Bill_visitId_key\" ON public.\"Bill\" USING btree (\"visitId\")"
+    },
+    {
+      "tablename": "BillLine",
+      "indexname": "BillLine_billId_idx",
+      "indexdef": "CREATE INDEX \"BillLine_billId_idx\" ON public.\"BillLine\" USING btree (\"billId\")"
+    },
+    {
+      "tablename": "BillLine",
+      "indexname": "BillLine_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"BillLine_pkey\" ON public.\"BillLine\" USING btree (id)"
+    },
+    {
+      "tablename": "BillLine",
+      "indexname": "BillLine_vaccineDoseId_key",
+      "indexdef": "CREATE UNIQUE INDEX \"BillLine_vaccineDoseId_key\" ON public.\"BillLine\" USING btree (\"vaccineDoseId\")"
+    },
+    {
+      "tablename": "Branch",
+      "indexname": "Branch_code_key",
+      "indexdef": "CREATE UNIQUE INDEX \"Branch_code_key\" ON public.\"Branch\" USING btree (code)"
+    },
+    {
+      "tablename": "Branch",
+      "indexname": "Branch_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"Branch_pkey\" ON public.\"Branch\" USING btree (id)"
+    },
+    {
+      "tablename": "Child",
+      "indexname": "Child_branchId_idx",
+      "indexdef": "CREATE INDEX \"Child_branchId_idx\" ON public.\"Child\" USING btree (\"branchId\")"
+    },
+    {
+      "tablename": "Child",
+      "indexname": "Child_createdById_idx",
+      "indexdef": "CREATE INDEX \"Child_createdById_idx\" ON public.\"Child\" USING btree (\"createdById\")"
+    },
+    {
+      "tablename": "Child",
+      "indexname": "Child_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"Child_pkey\" ON public.\"Child\" USING btree (id)"
+    },
+    {
+      "tablename": "Child",
+      "indexname": "Child_updatedById_idx",
+      "indexdef": "CREATE INDEX \"Child_updatedById_idx\" ON public.\"Child\" USING btree (\"updatedById\")"
+    },
+    {
+      "tablename": "ChildVaccinePlan",
+      "indexname": "ChildVaccinePlan_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"ChildVaccinePlan_pkey\" ON public.\"ChildVaccinePlan\" USING btree (\"childId\", \"productId\")"
+    },
+    {
+      "tablename": "ChildVaccinePlan",
+      "indexname": "ChildVaccinePlan_productId_idx",
+      "indexdef": "CREATE INDEX \"ChildVaccinePlan_productId_idx\" ON public.\"ChildVaccinePlan\" USING btree (\"productId\")"
+    },
+    {
+      "tablename": "ChronicCondition",
+      "indexname": "ChronicCondition_childId_idx",
+      "indexdef": "CREATE INDEX \"ChronicCondition_childId_idx\" ON public.\"ChronicCondition\" USING btree (\"childId\")"
+    },
+    {
+      "tablename": "ChronicCondition",
+      "indexname": "ChronicCondition_createdById_idx",
+      "indexdef": "CREATE INDEX \"ChronicCondition_createdById_idx\" ON public.\"ChronicCondition\" USING btree (\"createdById\")"
+    },
+    {
+      "tablename": "ChronicCondition",
+      "indexname": "ChronicCondition_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"ChronicCondition_pkey\" ON public.\"ChronicCondition\" USING btree (id)"
+    },
+    {
+      "tablename": "Disease",
+      "indexname": "Disease_code_key",
+      "indexdef": "CREATE UNIQUE INDEX \"Disease_code_key\" ON public.\"Disease\" USING btree (code)"
+    },
+    {
+      "tablename": "Disease",
+      "indexname": "Disease_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"Disease_pkey\" ON public.\"Disease\" USING btree (id)"
+    },
+    {
+      "tablename": "Document",
+      "indexname": "Document_authorId_idx",
+      "indexdef": "CREATE INDEX \"Document_authorId_idx\" ON public.\"Document\" USING btree (\"authorId\")"
+    },
+    {
+      "tablename": "Document",
+      "indexname": "Document_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"Document_pkey\" ON public.\"Document\" USING btree (id)"
+    },
+    {
+      "tablename": "Document",
+      "indexname": "Document_replacesId_key",
+      "indexdef": "CREATE UNIQUE INDEX \"Document_replacesId_key\" ON public.\"Document\" USING btree (\"replacesId\")"
+    },
+    {
+      "tablename": "Document",
+      "indexname": "Document_visitId_idx",
+      "indexdef": "CREATE INDEX \"Document_visitId_idx\" ON public.\"Document\" USING btree (\"visitId\")"
+    },
+    {
+      "tablename": "DoseRule",
+      "indexname": "DoseRule_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"DoseRule_pkey\" ON public.\"DoseRule\" USING btree (id)"
+    },
+    {
+      "tablename": "DoseRule",
+      "indexname": "DoseRule_productId_doseNumber_key",
+      "indexdef": "CREATE UNIQUE INDEX \"DoseRule_productId_doseNumber_key\" ON public.\"DoseRule\" USING btree (\"productId\", \"doseNumber\")"
+    },
+    {
+      "tablename": "Expense",
+      "indexname": "Expense_branchId_spentOn_idx",
+      "indexdef": "CREATE INDEX \"Expense_branchId_spentOn_idx\" ON public.\"Expense\" USING btree (\"branchId\", \"spentOn\")"
+    },
+    {
+      "tablename": "Expense",
+      "indexname": "Expense_categoryId_idx",
+      "indexdef": "CREATE INDEX \"Expense_categoryId_idx\" ON public.\"Expense\" USING btree (\"categoryId\")"
+    },
+    {
+      "tablename": "Expense",
+      "indexname": "Expense_createdById_idx",
+      "indexdef": "CREATE INDEX \"Expense_createdById_idx\" ON public.\"Expense\" USING btree (\"createdById\")"
+    },
+    {
+      "tablename": "Expense",
+      "indexname": "Expense_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"Expense_pkey\" ON public.\"Expense\" USING btree (id)"
+    },
+    {
+      "tablename": "ExpenseCategory",
+      "indexname": "ExpenseCategory_name_key",
+      "indexdef": "CREATE UNIQUE INDEX \"ExpenseCategory_name_key\" ON public.\"ExpenseCategory\" USING btree (name)"
+    },
+    {
+      "tablename": "ExpenseCategory",
+      "indexname": "ExpenseCategory_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"ExpenseCategory_pkey\" ON public.\"ExpenseCategory\" USING btree (id)"
+    },
+    {
+      "tablename": "FoodTried",
+      "indexname": "FoodTried_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"FoodTried_pkey\" ON public.\"FoodTried\" USING btree (\"childId\", \"foodCode\")"
+    },
+    {
+      "tablename": "GuardianChild",
+      "indexname": "GuardianChild_childId_idx",
+      "indexdef": "CREATE INDEX \"GuardianChild_childId_idx\" ON public.\"GuardianChild\" USING btree (\"childId\")"
+    },
+    {
+      "tablename": "GuardianChild",
+      "indexname": "GuardianChild_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"GuardianChild_pkey\" ON public.\"GuardianChild\" USING btree (\"guardianId\", \"childId\")"
+    },
     {
       "tablename": "InviteToken",
       "indexname": "InviteToken_expiresAt_idx",
@@ -325,6 +2579,31 @@
       "indexdef": "CREATE INDEX \"InviteToken_userId_idx\" ON public.\"InviteToken\" USING btree (\"userId\")"
     },
     {
+      "tablename": "Medicine",
+      "indexname": "Medicine_groupId_idx",
+      "indexdef": "CREATE INDEX \"Medicine_groupId_idx\" ON public.\"Medicine\" USING btree (\"groupId\")"
+    },
+    {
+      "tablename": "Medicine",
+      "indexname": "Medicine_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"Medicine_pkey\" ON public.\"Medicine\" USING btree (id)"
+    },
+    {
+      "tablename": "Medicine",
+      "indexname": "Medicine_tradeName_strength_key",
+      "indexdef": "CREATE UNIQUE INDEX \"Medicine_tradeName_strength_key\" ON public.\"Medicine\" USING btree (\"tradeName\", strength)"
+    },
+    {
+      "tablename": "MedicineGroup",
+      "indexname": "MedicineGroup_name_key",
+      "indexdef": "CREATE UNIQUE INDEX \"MedicineGroup_name_key\" ON public.\"MedicineGroup\" USING btree (name)"
+    },
+    {
+      "tablename": "MedicineGroup",
+      "indexname": "MedicineGroup_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"MedicineGroup_pkey\" ON public.\"MedicineGroup\" USING btree (id)"
+    },
+    {
       "tablename": "PasswordResetToken",
       "indexname": "PasswordResetToken_expiresAt_idx",
       "indexdef": "CREATE INDEX \"PasswordResetToken_expiresAt_idx\" ON public.\"PasswordResetToken\" USING btree (\"expiresAt\")"
@@ -343,6 +2622,31 @@
       "tablename": "PasswordResetToken",
       "indexname": "PasswordResetToken_userId_idx",
       "indexdef": "CREATE INDEX \"PasswordResetToken_userId_idx\" ON public.\"PasswordResetToken\" USING btree (\"userId\")"
+    },
+    {
+      "tablename": "PrescriptionItem",
+      "indexname": "PrescriptionItem_documentId_position_key",
+      "indexdef": "CREATE UNIQUE INDEX \"PrescriptionItem_documentId_position_key\" ON public.\"PrescriptionItem\" USING btree (\"documentId\", \"position\")"
+    },
+    {
+      "tablename": "PrescriptionItem",
+      "indexname": "PrescriptionItem_medicineId_idx",
+      "indexdef": "CREATE INDEX \"PrescriptionItem_medicineId_idx\" ON public.\"PrescriptionItem\" USING btree (\"medicineId\")"
+    },
+    {
+      "tablename": "PrescriptionItem",
+      "indexname": "PrescriptionItem_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"PrescriptionItem_pkey\" ON public.\"PrescriptionItem\" USING btree (id)"
+    },
+    {
+      "tablename": "ProductDisease",
+      "indexname": "ProductDisease_diseaseId_idx",
+      "indexdef": "CREATE INDEX \"ProductDisease_diseaseId_idx\" ON public.\"ProductDisease\" USING btree (\"diseaseId\")"
+    },
+    {
+      "tablename": "ProductDisease",
+      "indexname": "ProductDisease_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"ProductDisease_pkey\" ON public.\"ProductDisease\" USING btree (\"productId\", \"diseaseId\")"
     },
     {
       "tablename": "RateLimitHit",
@@ -386,8 +2690,158 @@
     },
     {
       "tablename": "User",
+      "indexname": "User_phone_key",
+      "indexdef": "CREATE UNIQUE INDEX \"User_phone_key\" ON public.\"User\" USING btree (phone)"
+    },
+    {
+      "tablename": "User",
       "indexname": "User_pkey",
       "indexdef": "CREATE UNIQUE INDEX \"User_pkey\" ON public.\"User\" USING btree (id)"
+    },
+    {
+      "tablename": "VaccineDateOverride",
+      "indexname": "VaccineDateOverride_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"VaccineDateOverride_pkey\" ON public.\"VaccineDateOverride\" USING btree (\"childId\", \"productId\", \"doseNumber\")"
+    },
+    {
+      "tablename": "VaccineDateOverride",
+      "indexname": "VaccineDateOverride_productId_idx",
+      "indexdef": "CREATE INDEX \"VaccineDateOverride_productId_idx\" ON public.\"VaccineDateOverride\" USING btree (\"productId\")"
+    },
+    {
+      "tablename": "VaccineDateOverride",
+      "indexname": "VaccineDateOverride_setById_idx",
+      "indexdef": "CREATE INDEX \"VaccineDateOverride_setById_idx\" ON public.\"VaccineDateOverride\" USING btree (\"setById\")"
+    },
+    {
+      "tablename": "VaccineDose",
+      "indexname": "VaccineDose_childId_productId_idx",
+      "indexdef": "CREATE INDEX \"VaccineDose_childId_productId_idx\" ON public.\"VaccineDose\" USING btree (\"childId\", \"productId\")"
+    },
+    {
+      "tablename": "VaccineDose",
+      "indexname": "VaccineDose_one_live_dose_key",
+      "indexdef": "CREATE UNIQUE INDEX \"VaccineDose_one_live_dose_key\" ON public.\"VaccineDose\" USING btree (\"childId\", \"productId\", \"doseNumber\") WHERE (status <> 'REJECTED'::\"DoseStatus\")"
+    },
+    {
+      "tablename": "VaccineDose",
+      "indexname": "VaccineDose_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"VaccineDose_pkey\" ON public.\"VaccineDose\" USING btree (id)"
+    },
+    {
+      "tablename": "VaccineDose",
+      "indexname": "VaccineDose_productId_idx",
+      "indexdef": "CREATE INDEX \"VaccineDose_productId_idx\" ON public.\"VaccineDose\" USING btree (\"productId\")"
+    },
+    {
+      "tablename": "VaccineDose",
+      "indexname": "VaccineDose_recordedById_idx",
+      "indexdef": "CREATE INDEX \"VaccineDose_recordedById_idx\" ON public.\"VaccineDose\" USING btree (\"recordedById\")"
+    },
+    {
+      "tablename": "VaccineDose",
+      "indexname": "VaccineDose_verifiedById_idx",
+      "indexdef": "CREATE INDEX \"VaccineDose_verifiedById_idx\" ON public.\"VaccineDose\" USING btree (\"verifiedById\")"
+    },
+    {
+      "tablename": "VaccineDose",
+      "indexname": "VaccineDose_visitId_idx",
+      "indexdef": "CREATE INDEX \"VaccineDose_visitId_idx\" ON public.\"VaccineDose\" USING btree (\"visitId\")"
+    },
+    {
+      "tablename": "VaccinePrice",
+      "indexname": "VaccinePrice_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"VaccinePrice_pkey\" ON public.\"VaccinePrice\" USING btree (\"branchId\", \"productId\")"
+    },
+    {
+      "tablename": "VaccinePrice",
+      "indexname": "VaccinePrice_productId_idx",
+      "indexdef": "CREATE INDEX \"VaccinePrice_productId_idx\" ON public.\"VaccinePrice\" USING btree (\"productId\")"
+    },
+    {
+      "tablename": "VaccineProduct",
+      "indexname": "VaccineProduct_name_key",
+      "indexdef": "CREATE UNIQUE INDEX \"VaccineProduct_name_key\" ON public.\"VaccineProduct\" USING btree (name)"
+    },
+    {
+      "tablename": "VaccineProduct",
+      "indexname": "VaccineProduct_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"VaccineProduct_pkey\" ON public.\"VaccineProduct\" USING btree (id)"
+    },
+    {
+      "tablename": "Visit",
+      "indexname": "Visit_branchId_openedAt_idx",
+      "indexdef": "CREATE INDEX \"Visit_branchId_openedAt_idx\" ON public.\"Visit\" USING btree (\"branchId\", \"openedAt\")"
+    },
+    {
+      "tablename": "Visit",
+      "indexname": "Visit_childId_openedAt_idx",
+      "indexdef": "CREATE INDEX \"Visit_childId_openedAt_idx\" ON public.\"Visit\" USING btree (\"childId\", \"openedAt\")"
+    },
+    {
+      "tablename": "Visit",
+      "indexname": "Visit_openedById_idx",
+      "indexdef": "CREATE INDEX \"Visit_openedById_idx\" ON public.\"Visit\" USING btree (\"openedById\")"
+    },
+    {
+      "tablename": "Visit",
+      "indexname": "Visit_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"Visit_pkey\" ON public.\"Visit\" USING btree (id)"
+    },
+    {
+      "tablename": "Visit",
+      "indexname": "Visit_visitTypeId_idx",
+      "indexdef": "CREATE INDEX \"Visit_visitTypeId_idx\" ON public.\"Visit\" USING btree (\"visitTypeId\")"
+    },
+    {
+      "tablename": "VisitComment",
+      "indexname": "VisitComment_authorId_idx",
+      "indexdef": "CREATE INDEX \"VisitComment_authorId_idx\" ON public.\"VisitComment\" USING btree (\"authorId\")"
+    },
+    {
+      "tablename": "VisitComment",
+      "indexname": "VisitComment_correctsId_idx",
+      "indexdef": "CREATE INDEX \"VisitComment_correctsId_idx\" ON public.\"VisitComment\" USING btree (\"correctsId\")"
+    },
+    {
+      "tablename": "VisitComment",
+      "indexname": "VisitComment_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"VisitComment_pkey\" ON public.\"VisitComment\" USING btree (id)"
+    },
+    {
+      "tablename": "VisitComment",
+      "indexname": "VisitComment_visitId_idx",
+      "indexdef": "CREATE INDEX \"VisitComment_visitId_idx\" ON public.\"VisitComment\" USING btree (\"visitId\")"
+    },
+    {
+      "tablename": "VisitCommentRevision",
+      "indexname": "VisitCommentRevision_commentId_idx",
+      "indexdef": "CREATE INDEX \"VisitCommentRevision_commentId_idx\" ON public.\"VisitCommentRevision\" USING btree (\"commentId\")"
+    },
+    {
+      "tablename": "VisitCommentRevision",
+      "indexname": "VisitCommentRevision_editedById_idx",
+      "indexdef": "CREATE INDEX \"VisitCommentRevision_editedById_idx\" ON public.\"VisitCommentRevision\" USING btree (\"editedById\")"
+    },
+    {
+      "tablename": "VisitCommentRevision",
+      "indexname": "VisitCommentRevision_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"VisitCommentRevision_pkey\" ON public.\"VisitCommentRevision\" USING btree (id)"
+    },
+    {
+      "tablename": "VisitFee",
+      "indexname": "VisitFee_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"VisitFee_pkey\" ON public.\"VisitFee\" USING btree (\"branchId\", \"visitTypeId\")"
+    },
+    {
+      "tablename": "VisitFee",
+      "indexname": "VisitFee_visitTypeId_idx",
+      "indexdef": "CREATE INDEX \"VisitFee_visitTypeId_idx\" ON public.\"VisitFee\" USING btree (\"visitTypeId\")"
+    },
+    {
+      "tablename": "VisitType",
+      "indexname": "VisitType_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"VisitType_pkey\" ON public.\"VisitType\" USING btree (id)"
     }
   ]
 }

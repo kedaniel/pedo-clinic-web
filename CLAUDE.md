@@ -22,7 +22,7 @@ Per-app detail: `apps/backend/CLAUDE.md`, `apps/web/CLAUDE.md`. Owner rulings: `
 | `pnpm check`                                                      | everything CI runs: format, size, docs, dead exports, encoding, hooks, lint, typecheck, build, unit tests |
 | `pnpm test:integration`                                           | backend integration tests on a **throwaway local** Postgres (`DATABASE_URL`)                              |
 | `pnpm --filter @pedo/backend dev` / `pnpm --filter @pedo/web dev` | run the API (port 4000) / web (port 5173)                                                                 |
-| `pnpm --filter @pedo/backend db:seed`                             | fake users into a local database                                                                          |
+| `pnpm --filter @pedo/backend db:seed`                             | fake demo data (staff, branches, three families) into a local database                                    |
 | `pnpm --filter @pedo/backend db:cycle`                            | apply, roll back and reapply every migration (local only)                                                 |
 | `pnpm --filter @pedo/backend db:erd`                              | regenerate `docs/database/erd.md`                                                                         |
 
@@ -45,7 +45,7 @@ After a failure, re-run only what failed; run `pnpm check` at the end of a unit 
 
 - Commit author is set in repo-local git config to Karen's account `kedaniel`
   (`71507244+kedaniel@users.noreply.github.com`); Vercel Hobby only deploys commits by the project owner.
-- One plan per pull request, branched from `main`, never stacked. Never push to `main`; never force-push.
+- One pull request per roadmap chunk (`DECISIONS.md` 19), branched from `main`, never stacked. Never push to `main`; never force-push.
 - Conventional commits (`feat|fix|refactor|test|docs|chore|ci|perf|build|revert(scope): ...`), one concern
   each, with a body that says **why**, what was left out, and how it was verified.
 - PRs follow `.github/pull_request_template.md` (definition of done).

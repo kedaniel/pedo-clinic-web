@@ -1,0 +1,50 @@
+// Who may do what (docs/rules/roles.md, finance.md, visits.md, vaccinations.md). Pure data, so the web and
+// mobile apps hide what a role cannot do, and the API gates each route with the same table.
+// A guardian's capabilities hold only for the children linked to her: that scope lives in each query.
+
+export const ROLES = ["DOCTOR", "RECEPTIONIST", "GUARDIAN"] as const;
+export type Role = (typeof ROLES)[number];
+
+const D = "DOCTOR";
+const R = "RECEPTIONIST";
+const G = "GUARDIAN";
+
+/** Every capability with the roles that hold it. The permission-matrix test pins this table. */
+export const CAPABILITIES = {
+  /** Find a child and see name, age, branch and guardians. Guardians: own children only. */
+  "child.read": [D, R, G],
+  "child.register": [R],
+  "child.editProfile": [D],
+  "guardian.invite": [R],
+  "guardian.sendResetCode": [R],
+  "guardian.close": [R],
+  /** Allergies, chronic diseases, first foods. Guardians see their own children's, read only. */
+  "medical.read": [D, G],
+  "medical.write": [D],
+  "foods.tick": [G],
+  "visit.open": [R],
+  "visit.readClinical": [D],
+  "visit.writeClinical": [D],
+  /** Shared comments and final documents of a guardian's own children. */
+  "visit.readShared": [G],
+  "medicine.manage": [D],
+  "vaccine.manageProducts": [D],
+  "vaccine.planChild": [D],
+  "vaccine.verifyDose": [D],
+  "vaccine.readTimeline": [D, G],
+  "vaccine.reportDose": [G],
+  "price.set": [D],
+  "branch.settings": [D],
+  /** The bill of the visit she checks out, with a discount and reason; never totals. */
+  "bill.collect": [R],
+  "expense.record": [D, R],
+  "expense.manageCategories": [D],
+  "finance.report": [D],
+  "reminder.dailyList": [R],
+} as const satisfies Record<string, readonly Role[]>;
+
+export type Capability = keyof typeof CAPABILITIES;
+
+export function can(role: Role, capability: Capability): boolean {
+  return (CAPABILITIES[capability] as readonly Role[]).includes(role);
+}

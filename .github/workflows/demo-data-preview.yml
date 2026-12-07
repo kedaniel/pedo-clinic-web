@@ -1,0 +1,60 @@
+name: Load demo data into a preview database
+
+# Loads FAKE demo data into the Neon preview branch of one git branch (DECISIONS.md 17), so the mother's screens
+# can be tried before the staff screens exist. Never production: the workflow refuses Neon's default branch, and
+# the script refuses a host equal to it. Run by hand from the Actions tab.
+# Needs the repository secret NEON_API_KEY and the repository variable NEON_PROJECT_ID. Optional variables:
+# NEON_DATABASE_NAME (default neondb), NEON_ROLE_NAME (default neondb_owner). Prints only hosts, never URLs.
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Git branch whose preview database gets the demo data
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  demo-data:
+    runs-on: ubuntu-latest
+    env:
+      GIT_BRANCH: ${{ inputs.branch }}
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+      NEON_DATABASE_NAME: ${{ vars.NEON_DATABASE_NAME || 'neondb' }}
+      NEON_ROLE_NAME: ${{ vars.NEON_ROLE_NAME || 'neondb_owner' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Find the preview database (refuses the default branch)
+        run: |
+          set -euo pipefail
+          api="https://console.neon.tech/api/v2/projects/${NEON_PROJECT_ID}"
+          auth="Authorization: Bearer ${NEON_API_KEY}"
+          branch=$(curl -fsS -H "$auth" "$api/branches" | jq -c --arg n "preview/${GIT_BRANCH}" '.branches[] | select(.name == $n)')
+          if [ -z "$branch" ]; then echo "No Neon branch preview/${GIT_BRANCH}. Open the Vercel preview first."; exit 1; fi
+          if [ "$(echo "$branch" | jq -r '.default // false')" = "true" ]; then echo "Refusing the default branch."; exit 1; fi
+          id=$(echo "$branch" | jq -r '.id')
+          q="database_name=${NEON_DATABASE_NAME}&role_name=${NEON_ROLE_NAME}"
+          target=$(curl -fsS -H "$auth" "$api/connection_uri?$q&branch_id=$id" | jq -r '.uri')
+          production=$(curl -fsS -H "$auth" "$api/connection_uri?$q" | jq -r '.uri')
+          echo "::add-mask::$target"
+          echo "DATABASE_URL=$target" >> "$GITHUB_ENV"
+          echo "DIRECT_DATABASE_URL=$target" >> "$GITHUB_ENV"
+          echo "PRODUCTION_DATABASE_HOST=$(node -e 'console.log(new URL(process.argv[1]).hostname)' "$production")" >> "$GITHUB_ENV"
+          echo "Target host: $(node -e 'console.log(new URL(process.argv[1]).hostname)' "$target")"
+      - name: Apply migrations to the preview database
+        run: pnpm --filter @pedo/backend db:migrate:deploy
+      - name: Load demo data
+        run: |
+          export JWT_SECRET="$(openssl rand -hex 32)"
+          DEMO_TARGET=preview pnpm --filter @pedo/backend db:seed | tee -a "$GITHUB_STEP_SUMMARY"

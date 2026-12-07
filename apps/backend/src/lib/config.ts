@@ -28,6 +28,8 @@ type Config = {
     refreshGraceDays: number;
     inviteTtlDays: number;
     resetTtlMinutes: number;
+    /** A typed reset code travels by WhatsApp and may be read later than an emailed link. */
+    resetCodeTtlHours: number;
     bcryptCost: number;
   };
 };
@@ -67,6 +69,7 @@ export function config(): Config {
       refreshGraceDays: 7,
       inviteTtlDays: 7,
       resetTtlMinutes: 60,
+      resetCodeTtlHours: 24,
       bcryptCost: env.NODE_ENV === "test" ? 4 : 12,
     },
   };
