@@ -16,7 +16,7 @@ export type { Capability, Role } from "./permissions.ts";
 export { CODE_ALPHABET, CODE_LENGTH, formatCode } from "./codes.ts";
 // The pure rules in ./rules/ are exported here by the first screen or route that uses them (check:dead).
 export { addDays, dayInZone } from "./rules/days.ts";
-export { FOODS, FOOD_CODES } from "./foods.ts";
+export { FOODS } from "./foods.ts";
 export type { FoodCode } from "./foods.ts";
 export {
   childProfileSchema,

@@ -5,12 +5,18 @@ design tokens as data. Read `docs/rules/` for the feature before building its sc
 
 ## Layering
 
-- `src/pages/` thin pages; feature code later in `src/features/<feature>/` (kebab-case).
+- `src/features/<feature>/` screens by feature (kebab-case); the guardian app is `src/features/guardian/`.
+  `src/pages/` holds only the kit catalogue. Routes are hash routes (`src/features/guardian/routes.ts`).
 - `src/design/` the kit: domain-free. It may not import `src/api/`, `src/hooks/`, features or pages (lint).
 - `src/hooks/` the only data path: each hook wraps `apiGet`/`apiSend` from `src/api/client.ts` with a
   shared Zod schema from `@pedo/shared`. Pages, features and the kit may not import the client (lint).
   Query keys are hierarchical factories in `src/hooks/query-keys.ts`.
-- A screen's model or state machine is a pure function, tested apart. Business rules shared with mobile go
+- Session: `src/api/session.ts` (refresh token in localStorage, `DECISIONS.md` 23); the client refreshes once on
+  401 and retries.
+- Words: `src/i18n/messages.ts` holds English and Arabic (every key in both, tested); `useLang()` gives `t`.
+  `<html lang dir>` follows the language, Arabic right to left by default. Use logical classes (`ms-`, `ps-`,
+  `start-`), never left or right. The kit has no words of its own: screens pass translated labels.
+- A screen's model or state machine is a pure function, tested apart (`*.test.ts` beside it, run by `pnpm test`). Business rules shared with mobile go
   to `packages/shared`.
 - `src/config.ts` is the only reader of `import.meta.env`. Only `VITE_*` keys reach the browser: no secrets.
 

@@ -10,7 +10,7 @@
     "tokens": "node scripts/gen-tokens.ts",
     "lint": "eslint src scripts",
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"scripts/**/*.test.ts\""
+    "test": "node --conditions=source --test \"scripts/**/*.test.ts\" \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@pedo/shared": "workspace:*",

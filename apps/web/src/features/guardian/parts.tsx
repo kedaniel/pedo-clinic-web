@@ -1,0 +1,50 @@
+// Small pieces every guardian screen shares: the page frame, loading and error states.
+import type { ReactNode } from "react";
+import { Button } from "../../design/button.tsx";
+import { Callout, Skeleton } from "../../design/card.tsx";
+import { useLang } from "../../i18n/i18n.ts";
+
+export function Page({ title, back, children }: { title?: ReactNode; back?: string; children: ReactNode }) {
+  const { t } = useLang();
+  return (
+    <div className="grid gap-5">
+      {back ? (
+        <a href={back} className="no-print min-h-11 font-bold text-primary">
+          <span aria-hidden="true" className="inline-block rtl:rotate-180">
+            ←
+          </span>{" "}
+          {t("common.back")}
+        </a>
+      ) : null}
+      {title ? <h1 className="text-2xl font-black">{title}</h1> : null}
+      {children}
+    </div>
+  );
+}
+
+/** Loading, failed or ready: every async boundary shows a skeleton and a kind retry. */
+export function Async<T>({
+  query,
+  children,
+}: {
+  query: { data: T | undefined; isError: boolean; refetch: () => unknown };
+  children: (data: T) => ReactNode;
+}) {
+  const { t } = useLang();
+  if (query.data !== undefined) return <>{children(query.data)}</>;
+  if (query.isError) {
+    return (
+      <div className="grid gap-3">
+        <Callout>{t("common.error")}</Callout>
+        <Button variant="secondary" onClick={() => void query.refetch()}>
+          {t("common.retry")}
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <div role="status" aria-label={t("common.loading")}>
+      <Skeleton />
+    </div>
+  );
+}
