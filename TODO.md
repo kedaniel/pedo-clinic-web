@@ -21,7 +21,10 @@ Each item says why it waits. Remove it when done, in the same PR.
 
 ## Deferred engineering (add with the first feature that needs it)
 
-- Reminder send log and push subscriptions: plan A5, once the push and email choices are made.
+- **Browser push and email reminders** (plan A5): need `web-push` and `nodemailer`, dependencies for Karen to
+  approve. Then the send log and push subscriptions. The in-app due-soon list is done.
+- Sticker reveal and sticker book (ui.md 4): after plan B5 records real doses.
+- Refresh request timeout (15 s) in `apps/web/src/api/client.ts`; today a hung refresh waits for the browser.
 - Length and head circumference at visits: with the growth ruling (plan D3).
 
 - Receptionist routes for inviting guardians, reset codes and closing accounts: plan C1 (services exist in
@@ -30,7 +33,6 @@ Each item says why it waits. Remove it when done, in the same PR.
 - Dev user switcher (sign in as any seed account locally; must never turn on in production).
 - Playwright screenshot sweep at 360, 768 and 1280 px, light and dark, on demand in CI.
 - OpenAPI document generated from the shared Zod schemas.
-- Web sign-in flow: token storage, refresh with a 15 s timeout, sign out only on an explicit rejection.
 - `refactor` skill adapted from space-v2, and `ui-sweep` for web.
 - Component tests for the web kit (needs a DOM test dependency).
 - Opt-in error reporting (Sentry free tier, off until a DSN is set).

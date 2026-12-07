@@ -67,3 +67,15 @@ a new entry that supersedes it.
 22. **Demo data reaches a preview database only through Neon's API**: the workflow finds the branch
     `preview/<git branch>` that the Vercel integration creates, refuses Neon's default branch, and the script
     refuses a host equal to the default branch's. No production secret is needed to load demo data.
+23. **The web app keeps the refresh token in localStorage** (plan A1). The API and the web are two Vercel
+    projects on different domains, so a cookie would be third-party and blocked by phone browsers. The access
+    token stays in memory for 15 minutes; one signed-in device per person and rotation with grace still hold.
+    The trade-off is exposure to injected scripts, so the app loads no third-party script and no font service.
+24. **Accepting an invitation or reset code signs the person in** (plan A1): the code already proves who she is,
+    and asking for her mobile number straight after is one more step to get wrong.
+25. **Fonts are self-hosted files, not a package** (plan A1): Nunito and Baloo Bhaijaan 2 (SIL Open Font
+    Licence, licences beside them in `apps/web/public/fonts/`), copied once from Fontsource. No request leaves for
+    a font service and no dependency is added.
+26. **The language on her device wins at sign-in** and is saved on the account (plan A1), so choosing English on
+    the sign-in screen is not undone by an older saved choice. Documents print in the account language by
+    default (visits.md 9). The due-soon window is 7 days (`DUE_SOON_DAYS`).
