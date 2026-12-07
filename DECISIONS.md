@@ -80,3 +80,9 @@ a new entry that supersedes it.
 26. **The language on her device wins at sign-in** and is saved on the account (plan A1), so choosing English on
     the sign-in screen is not undone by an older saved choice. Documents print in the account language by
     default (visits.md 9). The due-soon window is 7 days (`DUE_SOON_DAYS`).
+27. **Push and email reminders** (plan A5; Karen approved `web-push` and `nodemailer` on 2026-12-07). A guardian
+    turns each on in Me. Items due within 3 days, or overdue by up to 14 days, go out once per item and
+    channel (logged in `ReminderSent`, swept after 60 days), only between 9:00 and 21:00 clinic time. A free
+    scheduled GitHub workflow calls `POST /jobs/run` once a day with a shared token, because Vercel Hobby has no
+    cron; reminders never run inside a sign-in request. Email is any SMTP account (`SMTP_URL`), so a Gmail app
+    password costs nothing. Each channel is off until its settings exist.

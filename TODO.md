@@ -16,13 +16,17 @@ Each item says why it waits. Remove it when done, in the same PR.
 - **[KAREN] Vercel and database accounts**: create the backend and web Vercel projects (Hobby) and a free
   Postgres (Neon or Prisma Postgres), set env vars, then do the week-one hello-world deploy. The shared-package
   runtime risk is handled by decision 12 in `DECISIONS.md`.
-- **Email transport** for invite and password-reset links (Gmail SMTP app password needs `nodemailer`, a
-  dependency to approve). Until then there is no reset-request route, and invites exist only via seed/tests.
+- **[KAREN] Reminder settings** (plan A5): in the API's Vercel project set `WEB_PUSH_PUBLIC_KEY`,
+  `WEB_PUSH_PRIVATE_KEY`, `WEB_PUSH_SUBJECT`, `SMTP_URL`, `EMAIL_FROM` and `JOBS_TOKEN` (see
+  `apps/backend/.env.example`), redeploy; in GitHub add the secret `JOBS_TOKEN` and the variable `API_URL`.
+  Until then each channel says "not available yet" and the daily workflow skips.
 
 ## Deferred engineering (add with the first feature that needs it)
 
-- **Browser push and email reminders** (plan A5): need `web-push` and `nodemailer`, dependencies for Karen to
-  approve. Then the send log and push subscriptions. The in-app due-soon list is done.
+- Emailed password-reset link for guardians who gave an email (roles.md 6): the email sender exists now
+  (`apps/backend/src/lib/reminders/channels.ts`); the request route and screen are still to do.
+- GitHub pauses scheduled workflows after 60 days without repository activity: if reminders stop, re-enable
+  "Daily jobs" in the Actions tab.
 - Sticker reveal and sticker book (ui.md 4): after plan B5 records real doses.
 - Refresh request timeout (15 s) in `apps/web/src/api/client.ts`; today a hung refresh waits for the browser.
 - Length and head circumference at visits: with the growth ruling (plan D3).

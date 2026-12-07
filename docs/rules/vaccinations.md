@@ -33,5 +33,6 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
 
 ## Checked by
 
+- `apps/backend/tests/integration/reminders.test.ts`, `apps/backend/tests/unit/reminders.test.ts` (rulings 7-8)
 - `packages/shared/src/rules/vaccines.test.ts` (per product; counting a combination dose per disease waits for
   the real schedule, plan B5)
