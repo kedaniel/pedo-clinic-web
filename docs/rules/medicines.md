@@ -30,4 +30,4 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
 
 ## Checked by
 
-- not yet (the dose calculation goes in `packages/shared` with unit tests)
+- `packages/shared/src/rules/dose.test.ts` and `packages/shared/src/rules/age.test.ts`

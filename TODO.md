@@ -11,6 +11,8 @@ Each item says why it waits. Remove it when done, in the same PR.
 - **Medicines list**: Karen checks for a free, openly licensed list; otherwise the doctor's spreadsheet of his
   50 to 100 most prescribed medicines (blocks plan B3).
 - **Education booklet content** by age stage (the template comes first, plan A6).
+- **[KAREN] Demo data on previews**: add the repository secret `NEON_API_KEY` (Neon console, Account settings,
+  API keys) and the repository variable `NEON_PROJECT_ID`, then run "Load demo data into a preview database".
 - **[KAREN] Vercel and database accounts**: create the backend and web Vercel projects (Hobby) and a free
   Postgres (Neon or Prisma Postgres), set env vars, then do the week-one hello-world deploy. The shared-package
   runtime risk is handled by decision 12 in `DECISIONS.md`.
@@ -22,7 +24,9 @@ Each item says why it waits. Remove it when done, in the same PR.
 - Reminder send log and push subscriptions: plan A5, once the push and email choices are made.
 - Length and head circumference at visits: with the growth ruling (plan D3).
 
-- Invite-creation route, gated by a role.
+- Receptionist routes for inviting guardians, reset codes and closing accounts: plan C1 (services exist in
+  `apps/backend/src/lib/accounts/guardians.ts`).
+- Staff invite route (a second doctor or receptionist): not ruled yet; the demo data creates staff today.
 - Dev user switcher (sign in as any seed account locally; must never turn on in production).
 - Playwright screenshot sweep at 360, 768 and 1280 px, light and dark, on demand in CI.
 - OpenAPI document generated from the shared Zod schemas.

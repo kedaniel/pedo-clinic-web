@@ -33,4 +33,5 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
 
 ## Checked by
 
-- not yet (the catch-up engine goes in `packages/shared` with unit tests)
+- `packages/shared/src/rules/vaccines.test.ts` (per product; counting a combination dose per disease waits for
+  the real schedule, plan B5)

@@ -2,8 +2,8 @@
 
 Rulings: `docs/rules/` (2026-12-06). Requirements: `docs/requirements/business-requirements.md`.
 Order agreed with Karen on 2026-12-07 (`DECISIONS.md` 16): one shared foundation, then the mother, the doctor
-and the receptionist, so each chunk can be tested on its own. Each plan gets its own file and pull request when
-it starts, branched from `main`. Each chunk ends with a test checklist Karen runs on the preview site. Mobile
+and the receptionist, so each chunk can be tested on its own. Each chunk gets one plan file and one pull request
+(`DECISIONS.md` 19), branched from `main`. Each chunk ends with a test checklist Karen runs on the preview site. Mobile
 (Expo) follows the web on the same API.
 
 ## 0. Shared foundation

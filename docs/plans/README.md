@@ -1,6 +1,7 @@
 # Plans
 
-Numbered plans, **one pull request per plan, branched from `main`** (never stacked). Update the plan as the
+Numbered plans, **one pull request per roadmap chunk** (foundation, mother, doctor, receptionist; `DECISIONS.md`
+19), branched from `main`, never stacked. Update the plan as the
 work goes; at the end it records what was done, what was skipped and why.
 
 Steps marked `[KAREN]` are for Karen only (production database, deploy, merge, accounts). No agent takes them.
@@ -9,4 +10,4 @@ Steps marked `[KAREN]` are for Karen only (production database, deploy, merge, a
 | ---------------------------------- | --------- |
 | `docs/plans/plan-00-foundation.md` | Done      |
 | `docs/plans/roadmap.md`            | Agreed    |
-| `docs/plans/plan-f1-data-model.md` | In review |
+| `docs/plans/plan-f-foundation.md`  | In review |

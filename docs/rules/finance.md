@@ -27,4 +27,5 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
 
 ## Checked by
 
-- not yet
+- `packages/shared/src/rules/follow-up.test.ts` (the free window); database CHECKs in
+  `apps/backend/tests/integration/clinic-schema.test.ts`
