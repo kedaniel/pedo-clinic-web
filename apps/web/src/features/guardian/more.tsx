@@ -47,7 +47,9 @@ function Guide({ startMonths }: { startMonths: number }) {
   const stage = STAGES.find((s) => s.id === stageId) ?? stageFor(startMonths);
   const chosen = useRef<HTMLButtonElement>(null);
   // Opens on the child's stage: bring its chip into view once.
-  useEffect(() => chosen.current?.scrollIntoView({ block: "nearest", inline: "center" }), []);
+  useEffect(() => {
+    chosen.current?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, []);
   return (
     <Page title={t("guide.title")}>
       <p className="text-text-muted">{t("guide.intro")}</p>
