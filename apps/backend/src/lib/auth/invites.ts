@@ -1,11 +1,12 @@
 // Invite-only sign-up. An invite creates the User with no password; accepting it sets the password.
-import { ErrorCode } from "@pedo/shared";
+import { ErrorCode, type Session } from "@pedo/shared";
 import type { Role } from "../../generated/prisma/client.ts";
 import { config } from "../config.ts";
 import { db } from "../db.ts";
 import { ApiError } from "../http/api-error.ts";
 import { randomToken, sha256 } from "./crypto.ts";
 import { hashPassword } from "./passwords.ts";
+import { issueSession } from "./sessions.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -37,13 +38,22 @@ export async function createInvite(
   return token;
 }
 
-/** Sets the password and spends the invite. The person then signs in normally. */
-export async function acceptInvite(token: string, password: string, now = new Date()): Promise<void> {
+/**
+ * Sets the password, spends the invite and signs the person in: a mother joining by code never has to type
+ * her mobile number (plan A1). A closed account's invite is refused like an unknown one.
+ */
+export async function acceptInvite(token: string, password: string, now = new Date()): Promise<Session> {
   const passwordHash = await hashPassword(password);
-  await db().$transaction(async (tx) => {
-    const invite = await tx.inviteToken.findUnique({ where: { tokenHash: sha256(token) } });
-    if (!invite || invite.expiresAt <= now) throw new ApiError(ErrorCode.INVALID_INVITE, "This invite is not valid.");
+  return db().$transaction(async (tx) => {
+    const invite = await tx.inviteToken.findUnique({
+      where: { tokenHash: sha256(token) },
+      select: { id: true, userId: true, expiresAt: true, user: { select: { closedAt: true } } },
+    });
+    if (!invite || invite.expiresAt <= now || invite.user.closedAt) {
+      throw new ApiError(ErrorCode.INVALID_INVITE, "This invite is not valid.");
+    }
     await tx.inviteToken.delete({ where: { id: invite.id } });
     await tx.user.update({ where: { id: invite.userId }, data: { passwordHash, sessionsValidFrom: now } });
+    return issueSession(tx, invite.userId, now);
   });
 }
