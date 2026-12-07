@@ -8,6 +8,11 @@ const envSchema = z.object({
   PORT: z.preprocess(emptyAsUnset, z.coerce.number().int().positive().default(4000)),
   /** Pooled connection string at runtime (serverless). Migrations use DIRECT_DATABASE_URL via prisma.config.ts. */
   DATABASE_URL: z.preprocess(emptyAsUnset, z.url()),
+  /**
+   * The database a Vercel preview uses instead of DATABASE_URL (DECISIONS.md 29): a Neon preview branch with fake
+   * demo data. A preview without it refuses to start, so a preview can never read or write production.
+   */
+  PREVIEW_DATABASE_URL: z.preprocess(emptyAsUnset, z.url().optional()),
   JWT_SECRET: z.preprocess(emptyAsUnset, z.string().min(32)),
   /** Comma-separated list of web origins allowed by CORS. */
   CORS_ORIGINS: z.preprocess(emptyAsUnset, z.string().default("http://localhost:5173")),
@@ -83,13 +88,24 @@ export function previewWebOrigin(vercelEnv: string | undefined, branchUrl: strin
   return match ? `https://pedo-clinic-web-${match[1]}` : null;
 }
 
+/** Production and local runs use DATABASE_URL; a Vercel preview only ever uses PREVIEW_DATABASE_URL. */
+export function databaseUrlFor(env: {
+  VERCEL_ENV?: string;
+  DATABASE_URL: string;
+  PREVIEW_DATABASE_URL?: string;
+}): string {
+  if (env.VERCEL_ENV !== "preview") return env.DATABASE_URL;
+  if (!env.PREVIEW_DATABASE_URL) throw new Error("A preview needs PREVIEW_DATABASE_URL; it never uses production.");
+  return env.PREVIEW_DATABASE_URL;
+}
+
 export function config(): Config {
   if (cached) return cached;
   const env = envSchema.parse(process.env);
   cached = {
     env: env.NODE_ENV,
     port: env.PORT,
-    databaseUrl: env.DATABASE_URL,
+    databaseUrl: databaseUrlFor(env),
     jwtSecret: new TextEncoder().encode(env.JWT_SECRET),
     corsOrigins: [
       ...parseOrigins(env.CORS_ORIGINS),

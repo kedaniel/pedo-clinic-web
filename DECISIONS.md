@@ -91,3 +91,9 @@ a new entry that supersedes it.
     CORS (`previewWebOrigin` in `apps/backend/src/lib/config.ts`). One shared `VITE_API_URL` sent previews to the
     production API, which has no demo data. Vercel Authentication stays on for website previews but must be off
     for the API project, because a cross-origin request cannot carry the Vercel login.
+29. **A preview API uses only `PREVIEW_DATABASE_URL`** (2026-12-08), the pooled connection string of the Neon
+    preview branch that holds the fake demo data, set in Vercel for Preview. Without it a preview refuses to
+    start (`databaseUrlFor` in `apps/backend/src/lib/config.ts`). The Vercel-Neon link for the API project broke
+    ("Store project connection not found"), so the per-preview branch was never injected and the preview read
+    the production database through `DATABASE_URL`. Relying on the integration alone made that failure silent;
+    this makes it loud. All previews share the one demo branch, which is enough until the staff screens exist.
