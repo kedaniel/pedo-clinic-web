@@ -11,6 +11,10 @@ const envSchema = z.object({
   JWT_SECRET: z.preprocess(emptyAsUnset, z.string().min(32)),
   /** Comma-separated list of web origins allowed by CORS. */
   CORS_ORIGINS: z.preprocess(emptyAsUnset, z.string().default("http://localhost:5173")),
+  /** Set by Vercel on every deployment ("production", "preview", "development"). */
+  VERCEL_ENV: z.preprocess(emptyAsUnset, z.string().optional()),
+  /** Set by Vercel: this deployment's branch URL, without https://. */
+  VERCEL_BRANCH_URL: z.preprocess(emptyAsUnset, z.string().optional()),
   /** The one clinic time zone. Applied on the server; clients only format. */
   CLINIC_TIME_ZONE: z.preprocess(emptyAsUnset, z.string().default("Africa/Cairo")),
   /** Browser push (plan A5). Generate once with `npx web-push generate-vapid-keys`. All three or none. */
@@ -69,6 +73,16 @@ export function parseOrigins(raw: string): string[] {
     .filter(Boolean);
 }
 
+/**
+ * On a Vercel preview, the website preview of the same branch is allowed too (DECISIONS.md 28):
+ * pedo-clinic-api-git-<branch>-<team>.vercel.app allows https://pedo-clinic-web-git-<branch>-<team>.vercel.app.
+ */
+export function previewWebOrigin(vercelEnv: string | undefined, branchUrl: string | undefined): string | null {
+  if (vercelEnv !== "preview" || !branchUrl) return null;
+  const match = /^pedo-clinic-api-(git-[a-z0-9-]+\.vercel\.app)$/.exec(branchUrl);
+  return match ? `https://pedo-clinic-web-${match[1]}` : null;
+}
+
 export function config(): Config {
   if (cached) return cached;
   const env = envSchema.parse(process.env);
@@ -77,7 +91,10 @@ export function config(): Config {
     port: env.PORT,
     databaseUrl: env.DATABASE_URL,
     jwtSecret: new TextEncoder().encode(env.JWT_SECRET),
-    corsOrigins: parseOrigins(env.CORS_ORIGINS),
+    corsOrigins: [
+      ...parseOrigins(env.CORS_ORIGINS),
+      ...[previewWebOrigin(env.VERCEL_ENV, env.VERCEL_BRANCH_URL)].filter((o): o is string => o !== null),
+    ],
     clinicTimeZone: env.CLINIC_TIME_ZONE,
     webPush:
       env.WEB_PUSH_PUBLIC_KEY && env.WEB_PUSH_PRIVATE_KEY && env.WEB_PUSH_SUBJECT
