@@ -44,4 +44,4 @@ Brief: Karen's UI brief of 2026-12-06. Mock-ups (private canvas, fake data): "Cl
 
 ## Checked by
 
-- not yet (plan 01 sets the tokens; screens follow each plan)
+- not yet (plan F1 sets the tokens; screens follow each plan)

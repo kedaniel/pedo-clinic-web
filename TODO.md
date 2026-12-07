@@ -5,12 +5,12 @@ Each item says why it waits. Remove it when done, in the same PR.
 ## Waiting on Karen
 
 - **Questions for the doctor**: growth standard (WHO or CDC), ages and whether guardians see percentiles
-  (blocks plan 10); record retention period after the last visit; the newborn jaundice chart tool.
+  (blocks plan D3); record retention period after the last visit; the newborn jaundice chart tool.
 - **Vaccination schedule data** with minimum ages and minimum gaps per dose, and the products the clinic offers
-  (blocks plan 07).
+  (blocks plan B5; A4 uses a fake schedule).
 - **Medicines list**: Karen checks for a free, openly licensed list; otherwise the doctor's spreadsheet of his
-  50 to 100 most prescribed medicines (blocks plan 05).
-- **Education booklet content** by age stage (the template comes first, plan 09).
+  50 to 100 most prescribed medicines (blocks plan B3).
+- **Education booklet content** by age stage (the template comes first, plan A6).
 - **[KAREN] Vercel and database accounts**: create the backend and web Vercel projects (Hobby) and a free
   Postgres (Neon or Prisma Postgres), set env vars, then do the week-one hello-world deploy. The shared-package
   runtime risk is handled by decision 12 in `DECISIONS.md`.
