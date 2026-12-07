@@ -51,6 +51,8 @@ model User {
   name               String
   /// Screen language; also the default print language for a guardian's children.
   language           Language               @default(AR)
+  /// Opt-in email reminders (vaccinations.md 7); sent only when email is set too.
+  emailReminders     Boolean                @default(false)
   /// Null until the invite is accepted.
   passwordHash       String?
   /// Access tokens issued before this instant are refused (logout-all, password change or reset).
@@ -76,6 +78,8 @@ model User {
   doseOverrides      VaccineDateOverride[]
   billsCollected     Bill[]
   expenses           Expense[]
+  pushSubscriptions  PushSubscription[]
+  remindersSent      ReminderSent[]
 }
 
 enum Role {
@@ -157,8 +161,8 @@ model SchedulerLease {
 
 // ---------------------------------------------------------------------------
 // Clinic (plan F1). Money is whole piastres (1 EGP = 100) in Int columns ending in Piastres.
-// Vaccine ages and gaps are whole days. Reminders have no table: due dates are computed from the dose rules
-// and Visit.followUpOn; the send log and push subscriptions come with the reminders plan (A5).
+// Vaccine ages and gaps are whole days. Due dates are computed from the dose rules and Visit.followUpOn, never
+// stored; reminders keep only the push subscriptions and a log of what was sent (plan A5).
 // ---------------------------------------------------------------------------
 
 /// A clinic branch. Its names and address print on the letterhead (visits.md 8).
@@ -213,6 +217,7 @@ model Child {
   vaccinePlan   ChildVaccinePlan[]
   vaccineDoses  VaccineDose[]
   doseOverrides VaccineDateOverride[]
+  reminders     ReminderSent[]
 
   @@index([branchId])
   @@index([createdById])
@@ -707,4 +712,47 @@ model Expense {
   @@index([branchId, spentOn])
   @@index([categoryId])
   @@index([createdById])
+}
+
+// ---------------------------------------------------------------------------
+// Reminders (plan A5, vaccinations.md 7-8)
+// ---------------------------------------------------------------------------
+
+/// kind: append-only
+/// A browser that opted in to push reminders. Deleted when she turns them off or the push service says it is gone.
+model PushSubscription {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  /// The push service URL; unique per browser.
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// kind: append-only
+/// One row per reminder sent, so each due item reaches each channel once. Rows older than 60 days are swept.
+model ReminderSent {
+  id        Int             @id @default(autoincrement())
+  userId    Int
+  childId   Int
+  /// "VACCINE:<productId>:<doseNumber>" or "FOLLOW_UP".
+  itemKey   String
+  dueOn     DateTime        @db.Date
+  channel   ReminderChannel
+  createdAt DateTime        @default(now()) @db.Timestamptz(3)
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  child     Child           @relation(fields: [childId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, childId, itemKey, dueOn, channel])
+  @@index([childId])
+  @@index([createdAt])
+}
+
+enum ReminderChannel {
+  PUSH
+  EMAIL
 }

@@ -11,6 +11,7 @@ erDiagram
     String phone UK "nullable"
     String name
     Language language
+    Boolean emailReminders
     String passwordHash "nullable"
     DateTime sessionsValidFrom
     DateTime closedAt "nullable"
@@ -298,6 +299,23 @@ erDiagram
     DateTime createdAt
     DateTime updatedAt
   }
+  PushSubscription {
+    Int id PK
+    Int userId FK
+    String endpoint UK
+    String p256dh
+    String auth
+    DateTime createdAt
+  }
+  ReminderSent {
+    Int id PK
+    Int userId FK
+    Int childId FK
+    String itemKey
+    DateTime dueOn
+    ReminderChannel channel
+    DateTime createdAt
+  }
   Child ||--o{ User : "childrenCreated"
   Child ||--o{ User : "childrenUpdated"
   VaccineDose ||--o{ User : "dosesRecorded"
@@ -357,4 +375,7 @@ erDiagram
   Branch ||--o{ Expense : "branch"
   ExpenseCategory ||--o{ Expense : "category"
   User ||--o{ Expense : "createdBy"
+  User ||--o{ PushSubscription : "user"
+  User ||--o{ ReminderSent : "user"
+  Child ||--o{ ReminderSent : "child"
 ```
