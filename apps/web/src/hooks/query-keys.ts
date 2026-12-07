@@ -7,4 +7,6 @@ export const queryKeys = {
   vaccines: (id: number) => ["children", id, "vaccines"] as const,
   document: (id: number) => ["documents", id] as const,
   dueSoon: () => ["me", "due-soon"] as const,
+  reminders: () => ["me", "reminders"] as const,
+  pushState: () => ["me", "push-state"] as const,
 };

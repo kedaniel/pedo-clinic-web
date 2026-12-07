@@ -115,6 +115,21 @@ export const en = {
   "me.dark": "Dark",
   "me.signOut": "Sign out",
   "me.children": "My children",
+  "reminders.title": "Reminders",
+  "reminders.intro": "We remind you up to 3 days before a vaccine or follow-up visit.",
+  "reminders.push": "Notifications on this phone",
+  "reminders.turnOn": "Turn on",
+  "reminders.turnOff": "Turn off",
+  "reminders.isOn": "On for this phone.",
+  "reminders.unsupported":
+    "This browser can't show notifications. On iPhone, add the app to your Home Screen first (Share, then Add to Home Screen).",
+  "reminders.denied": "Notifications are blocked. Allow them for this site in your browser settings.",
+  "reminders.unavailable": "Not available yet. The clinic is setting it up.",
+  "reminders.email": "Email reminders",
+  "reminders.emailLabel": "Your email",
+  "reminders.emailOn": "Send me email reminders",
+  "reminders.emailTaken": "This email belongs to another account.",
+  "reminders.saved": "Saved.",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -233,4 +248,19 @@ export const ar: Record<MessageKey, string> = {
   "me.dark": "داكن",
   "me.signOut": "تسجيل الخروج",
   "me.children": "أطفالي",
+  "reminders.title": "التذكيرات",
+  "reminders.intro": "نذكّرك قبل التطعيم أو زيارة المتابعة بحتى ٣ أيام.",
+  "reminders.push": "إشعارات على هذا الموبايل",
+  "reminders.turnOn": "تشغيل",
+  "reminders.turnOff": "إيقاف",
+  "reminders.isOn": "مفعّلة على هذا الموبايل.",
+  "reminders.unsupported":
+    "هذا المتصفح لا يعرض الإشعارات. على الآيفون أضيفي التطبيق إلى الشاشة الرئيسية أولًا (مشاركة ثم إضافة إلى الشاشة الرئيسية).",
+  "reminders.denied": "الإشعارات محظورة. اسمحي بها لهذا الموقع من إعدادات المتصفح.",
+  "reminders.unavailable": "غير متاح بعد. العيادة تجهّزه.",
+  "reminders.email": "تذكيرات بالبريد الإلكتروني",
+  "reminders.emailLabel": "بريدك الإلكتروني",
+  "reminders.emailOn": "أرسلوا لي التذكيرات بالبريد",
+  "reminders.emailTaken": "هذا البريد مسجّل لحساب آخر.",
+  "reminders.saved": "تم الحفظ.",
 };

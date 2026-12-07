@@ -10,6 +10,7 @@ import { childName, useLang } from "../../i18n/i18n.ts";
 import { STAGES, stageFor } from "./guide.ts";
 import { monthsOld } from "./models.ts";
 import { Async, Page } from "./parts.tsx";
+import { RemindersCard } from "./reminders-card.tsx";
 import { useSelectedChild } from "./selected-child.ts";
 
 export function WelcomeScreen() {
@@ -106,6 +107,7 @@ export function MeScreen() {
           {session?.user.phone ?? session?.user.email}
         </p>
       </Card>
+      <RemindersCard />
       <Card title={t("me.language")}>
         <div className="flex gap-2">
           {(["ar", "en"] as const).map((l) => (
