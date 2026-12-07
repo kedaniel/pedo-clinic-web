@@ -48,3 +48,10 @@ a new entry that supersedes it.
 17. **Fake demo data may be loaded into preview databases** (2026-12-07, Karen), by a manual GitHub workflow
     only, never into production. The mother's screens come before the staff screens that would create her data,
     so preview testing needs it. Seeds still refuse any other non-local database; production stays untouched.
+18. **The whole clinic schema lands in plan F1, before its screens** (2026-12-07). The mother's screens and the
+    preview demo data read tables (visits, documents, vaccines) that only the later staff screens write, and one
+    reviewed ERD avoids reshaping tables plan by plan. Convention 12 still holds per column: nothing is stored
+    that no ruled plan reads, so reminder tables and growth measurements wait for their plans.
+    Money is whole piastres in `Int` columns ending in `Piastres` (no float rounding, no `Decimal` for sums).
+    Vaccine ages and gaps are whole days, so the catch-up engine never guesses month lengths. A document's
+    number is its id. `User.role` is one value per person; a second role for one person is not ruled.

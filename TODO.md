@@ -19,6 +19,9 @@ Each item says why it waits. Remove it when done, in the same PR.
 
 ## Deferred engineering (add with the first feature that needs it)
 
+- Reminder send log and push subscriptions: plan A5, once the push and email choices are made.
+- Length and head circumference at visits: with the growth ruling (plan D3).
+
 - Invite-creation route, gated by a role.
 - Dev user switcher (sign in as any seed account locally; must never turn on in production).
 - Playwright screenshot sweep at 360, 768 and 1280 px, light and dark, on demand in CI.
