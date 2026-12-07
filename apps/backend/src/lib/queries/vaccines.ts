@@ -79,16 +79,23 @@ export async function findVaccineTimeline(
 /** Vaccine doses due within the window or overdue, and follow-ups in the window, for all the caller's children. */
 export async function listDueSoon(auth: AuthContext, today: string): Promise<DueSoon> {
   const children = await loadChildVaccines(auth, null);
-  const items: DueSoon["items"] = [];
-  for (const child of children) {
-    for (const product of timelineOf(child, today, DUE_SOON_DAYS)) {
-      for (const dose of product.doses) {
-        if (dose.status !== "DUE" && dose.status !== "OVERDUE") continue;
-        const vaccine = { productId: product.id, name: product.name, doseNumber: dose.doseNumber };
-        items.push({ childId: child.id, kind: "VACCINE", on: dose.on, overdue: dose.status === "OVERDUE", vaccine });
-      }
-    }
-  }
+  const items: DueSoon["items"] = children.flatMap((child) =>
+    timelineOf(child, today, DUE_SOON_DAYS).flatMap((product) =>
+      product.doses.flatMap((dose) =>
+        dose.status === "DUE" || dose.status === "OVERDUE"
+          ? [
+              {
+                childId: child.id,
+                kind: "VACCINE" as const,
+                on: dose.on,
+                overdue: dose.status === "OVERDUE",
+                vaccine: { productId: product.id, name: product.name, doseNumber: dose.doseNumber },
+              },
+            ]
+          : [],
+      ),
+    ),
+  );
   const followUps = await db().visit.findMany({
     where: {
       child: childScope(auth),
