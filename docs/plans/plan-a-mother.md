@@ -17,7 +17,7 @@ Roadmap chunk 1 (`docs/plans/roadmap.md`), one pull request for the chunk (`DECI
 
 Shared: contracts in `packages/shared/src/guardian.ts`, the food list in `packages/shared/src/foods.ts`.
 Web foundation: session and refresh in `apps/web/src/api/`, Arabic and English with right to left in
-`apps/web/src/i18n/`, the Option A kit in `apps/web/src/design/`, self-hosted fonts in `apps/web/public/fonts/`.
+`apps/web/src/i18n/`, the Option A kit in `apps/web/src/design/`, fonts from Fontsource (`DECISIONS.md` 25).
 
 ## Checked by
 
