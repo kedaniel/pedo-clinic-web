@@ -33,3 +33,18 @@ a new entry that supersedes it.
     `source` export condition (`--conditions=source`, Vite `resolve.conditions`, TypeScript `customConditions`).
     The backend's `build` script compiles shared first. `vercel.json` sets `"framework": null` so Vercel serves
     `api/index.js` instead of auto-detecting Express.
+13. **Clinic requirements ruled** (2026-12-06, `grill-me`): one ruling file per feature in `docs/rules/`, the
+    order of work in `docs/plans/roadmap.md` (order superseded by 16). One doctor and one receptionist admin today, modelled as roles so
+    more can be added without a rewrite.
+14. **Guardians sign in with a mobile number**, staff with email (supersedes email-only sign-in for guardians).
+    Mothers in Egypt rely on WhatsApp more than email; invitation and reset codes travel by WhatsApp
+    click-to-chat from the clinic phone, which is free. Users therefore need a phone or an email, not always both.
+15. **Warnings, not blocks, for clinical safety checks** (dose maximums, allergy matches): the doctor's judgment
+    wins, and every override is recorded with who and when.
+16. **Work in chunks by role** (2026-12-07, Karen): shared foundation first (data model, permissions, sign-in,
+    demo data, pure rules), then the mother's screens, then the doctor's, then the receptionist's. Each chunk can
+    be tested on its own, and data model and roles still come before screens. The feature-by-feature order
+    (plans 01 to 10) was dropped because no role could be tested end to end until the last plan.
+17. **Fake demo data may be loaded into preview databases** (2026-12-07, Karen), by a manual GitHub workflow
+    only, never into production. The mother's screens come before the staff screens that would create her data,
+    so preview testing needs it. Seeds still refuse any other non-local database; production stays untouched.

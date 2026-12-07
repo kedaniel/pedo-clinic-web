@@ -1,0 +1,36 @@
+# Vaccinations and reminders rulings
+
+Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
+
+## Rulings
+
+1. Vaccines are stored as **products** (brands) linked to the **diseases** they protect against. A combination
+   product counts as a dose for each disease it covers. Each product is tagged **government programme** or
+   **private**.
+2. Each vaccine is entered as **rules per dose**: recommended age, minimum age, minimum gap since the previous
+   dose, maximum age (after which the dose is skipped).
+3. The doctor ticks which products a child will get; the app builds a **visit timeline** grouped by date, with
+   the child's age at each visit. After a missed dose the app **calculates the catch-up**; the doctor can
+   override any single date.
+4. The clinic gives **both government-programme and private vaccines** (prices in `docs/rules/finance.md`).
+5. A **guardian can record a dose given elsewhere.** It counts at once for reminders and shows as "reported by
+   guardian" until the doctor verifies, corrects or rejects it.
+6. Each vaccine has **parent notes in Arabic and English**. The schedule prints on A4 in either language, with
+   the invitation QR code (`docs/rules/roles.md`).
+7. **Reminders** (vaccine due, follow-up due): an in-app "due soon" list, opt-in browser push and email, plus a
+   daily receptionist list of what is due in 3 days with a one-tap WhatsApp button per guardian. The button
+   opens WhatsApp on the clinic phone with the message written; she presses send.
+8. Reminders carry no diagnosis or medical detail beyond the vaccine or follow-up date.
+
+## Deferred (and why)
+
+- Schedule content with minimum ages and gaps: Karen supplies it. Blocks the vaccination plan.
+- Photo of the vaccination card: needs file storage.
+
+## Out of scope
+
+- SMS and the paid WhatsApp Business API (zero budget).
+
+## Checked by
+
+- not yet (the catch-up engine goes in `packages/shared` with unit tests)

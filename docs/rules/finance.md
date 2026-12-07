@@ -1,0 +1,30 @@
+# Finance rulings
+
+Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
+
+## Rulings
+
+1. A **follow-up within 2 weeks** of a paid visit is free; after 2 weeks it is a full fee. Only paid visits set
+   a follow-up date (follow-ups do not chain).
+2. **Fees are per visit type per branch** (for example consultation 500, urgent 700 in one branch; another
+   branch has its own prices), configurable in the app. Only the doctor sets prices.
+3. **Vaccines are separate bill lines.** A private vaccine costs its price (set per vaccine per branch); a
+   government-programme vaccine is charged a service fee only (set per branch). A vaccine given at a free
+   follow-up is still charged.
+4. The **receptionist** sees the bill she collects and may give a discount with a reason; the discount and its
+   reason show in the doctor's report. She never sees totals.
+5. **Expenses**: the doctor and the receptionist record expenses (date, branch, category, amount, note).
+   Categories are editable by the doctor.
+6. The **doctor's report** shows income, expenses and net per branch, for a day, a month or any range.
+
+## Deferred (and why)
+
+- Vaccine stock tracking: a separate feature.
+
+## Out of scope
+
+- Payment gateways or online payment.
+
+## Checked by
+
+- not yet

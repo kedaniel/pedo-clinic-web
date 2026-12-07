@@ -4,8 +4,13 @@ Each item says why it waits. Remove it when done, in the same PR.
 
 ## Waiting on Karen
 
-- **Requirements session** with `grill-me`, then `docs/rules/roles.md` and the first entity rulings. Blocks
-  every clinic feature.
+- **Questions for the doctor**: growth standard (WHO or CDC), ages and whether guardians see percentiles
+  (blocks plan D3); record retention period after the last visit; the newborn jaundice chart tool.
+- **Vaccination schedule data** with minimum ages and minimum gaps per dose, and the products the clinic offers
+  (blocks plan B5; A4 uses a fake schedule).
+- **Medicines list**: Karen checks for a free, openly licensed list; otherwise the doctor's spreadsheet of his
+  50 to 100 most prescribed medicines (blocks plan B3).
+- **Education booklet content** by age stage (the template comes first, plan A6).
 - **[KAREN] Vercel and database accounts**: create the backend and web Vercel projects (Hobby) and a free
   Postgres (Neon or Prisma Postgres), set env vars, then do the week-one hello-world deploy. The shared-package
   runtime risk is handled by decision 12 in `DECISIONS.md`.
@@ -23,7 +28,19 @@ Each item says why it waits. Remove it when done, in the same PR.
 - Component tests for the web kit (needs a DOM test dependency).
 - Opt-in error reporting (Sentry free tier, off until a DSN is set).
 
+## Product backlog (ruled out of the first release)
+
+- Online booking into time slots; Google sign-in (linked to an invited account only); full admin scope;
+  online consultations; advertising policy.
+- Photo of the vaccination card and images in content (need file storage); vaccine stock; tip of the day.
+- Real child photos (need file storage); milestones tracker (first smile, first steps), postponed until the
+  clinic has sponsors.
+
 ## Rejected (and why)
 
 - **Shared database between environments or branches**: every branch and test run gets a throwaway database.
 - **Cookie-only sessions**: mobile would need a second auth path.
+- **Copying drugs.com or tiba-app.com data**: their terms do not allow it, and the repo is public.
+- **Receptionist-chosen guardian passwords**: staff would know every guardian's password.
+- **SMS and the paid WhatsApp Business API**: zero budget; WhatsApp click-to-chat from the clinic phone instead.
+- **Recipes, meal plans, quizzes, paid subscriptions** (seen in a similar app): outside the clinic's goal.
