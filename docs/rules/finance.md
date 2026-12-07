@@ -5,7 +5,7 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
 ## Rulings
 
 1. A **follow-up within 2 weeks** of a paid visit is free; after 2 weeks it is a full fee. Only paid visits set
-   a follow-up date (follow-ups do not chain).
+   a follow-up date (follow-ups do not chain). Day 14 after the paid visit is still free (Karen, 2026-12-07).
 2. **Fees are per visit type per branch** (for example consultation 500, urgent 700 in one branch; another
    branch has its own prices), configurable in the app. Only the doctor sets prices.
 3. **Vaccines are separate bill lines.** A private vaccine costs its price (set per vaccine per branch); a

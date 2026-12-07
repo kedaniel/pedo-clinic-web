@@ -73,7 +73,7 @@ no negative money.
 ## F5 Pure rules (`packages/shared/src/rules/`)
 
 - Calendar-day arithmetic and the clinic's today in its time zone; age in years, months and days.
-- Free follow-up window: day 14 after the paid visit is still free (assumed; "within 2 weeks").
+- Free follow-up window: day 14 after the paid visit is still free (confirmed by Karen).
 - Weight-based dose: needs a weight from the last 30 days, rounds to 0.1 mg, warns over the single or daily
   maximum, and matches allergies by medicine or group.
 - Vaccine timeline per product: given, due (within the reminder window), overdue, upcoming or skipped past the

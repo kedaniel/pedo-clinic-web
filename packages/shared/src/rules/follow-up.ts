@@ -4,7 +4,7 @@ import { addDays, daysBetween } from "./days.ts";
 
 const FREE_FOLLOW_UP_DAYS = 14;
 
-/** The last day a follow-up is free. Day 14 after the paid visit is still free (assumption, see plan F5). */
+/** The last day a follow-up is free: day 14 after the paid visit is still free (docs/rules/finance.md 1). */
 export function freeFollowUpUntil(paidVisitDay: string): string {
   return addDays(paidVisitDay, FREE_FOLLOW_UP_DAYS);
 }
