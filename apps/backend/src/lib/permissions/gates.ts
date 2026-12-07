@@ -1,7 +1,12 @@
-// Route gates. Clinic roles are not modelled yet (docs/rules/roles.md); every gate today is public or signed-in.
-// When roles arrive: pure predicates over claims here, database-backed row checks beside them, and each
-// route's row in ROUTE_GATES changes with it. tests/unit/permission-matrix.test.ts checks the table.
-type Gate = "public" | "signedIn";
+// Route gates. A gate is "public", "signedIn", or a capability from the shared table (packages/shared
+// permissions.ts), which the web and mobile apps read too. A guardian's capability covers only her own children:
+// that part lives in the query (scope.ts). tests/unit/permission-matrix.test.ts checks this file and the table.
+import type { RequestHandler } from "express";
+import { can, ErrorCode, type Capability } from "@pedo/shared";
+import { authOf, requireAuth } from "../auth/require-auth.ts";
+import { ApiError } from "../http/api-error.ts";
+
+type Gate = "public" | "signedIn" | Capability;
 
 /** Every route the API serves, with its gate. A route missing here fails the permission-matrix test. */
 export const ROUTE_GATES: Record<string, Gate> = {
@@ -14,3 +19,12 @@ export const ROUTE_GATES: Record<string, Gate> = {
   "POST /auth/password-reset/confirm": "public",
   "GET /me": "signedIn",
 };
+
+/** Signed in and holding the capability; otherwise 401 or 403 in the error envelope. */
+export function requireCapability(capability: Capability): RequestHandler[] {
+  const check: RequestHandler = (_req, res, next) => {
+    if (!can(authOf(res).role, capability)) throw new ApiError(ErrorCode.FORBIDDEN, "You cannot do this.");
+    next();
+  };
+  return [requireAuth, check];
+}

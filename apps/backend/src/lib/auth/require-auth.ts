@@ -1,23 +1,23 @@
 import type { RequestHandler, Response } from "express";
-import { ErrorCode } from "@pedo/shared";
+import { ErrorCode, type Role } from "@pedo/shared";
 import { ApiError } from "../http/api-error.ts";
-import { findSessionCutoff } from "../queries/users.ts";
+import { findSessionGate } from "../queries/users.ts";
 import { verifyAccessToken } from "./access-token.ts";
 import { isIssuedBeforeCutoff } from "./session-cutoff.ts";
 
-type AuthContext = { userId: number };
+export type AuthContext = { userId: number; role: Role };
 
-/** Gate for signed-in routes. Refuses tokens issued before User.sessionsValidFrom. */
+/** Gate for signed-in routes. Refuses closed accounts and tokens issued before User.sessionsValidFrom. */
 export const requireAuth: RequestHandler = async (req, res, next) => {
   const header = req.get("authorization") ?? "";
   const [scheme, token] = header.split(" ");
   if (scheme !== "Bearer" || !token) throw new ApiError(ErrorCode.UNAUTHENTICATED, "Sign in first.");
   const claims = await verifyAccessToken(token);
-  const user = await findSessionCutoff(claims.userId);
-  if (!user || isIssuedBeforeCutoff(claims.issuedAtMs, user.sessionsValidFrom)) {
+  const user = await findSessionGate(claims.userId);
+  if (!user || user.closedAt || isIssuedBeforeCutoff(claims.issuedAtMs, user.sessionsValidFrom)) {
     throw new ApiError(ErrorCode.UNAUTHENTICATED, "Session ended. Sign in again.");
   }
-  res.locals.auth = { userId: claims.userId } satisfies AuthContext;
+  res.locals.auth = { userId: claims.userId, role: user.role } satisfies AuthContext;
   next();
 };
 
