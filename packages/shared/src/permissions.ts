@@ -43,6 +43,8 @@ export const CAPABILITIES = {
   "reminder.dailyList": [R],
   /** Her own children's due-soon list (vaccines and follow-ups). */
   "reminder.dueSoon": [G],
+  /** Her reminder channels: push on her browsers, email (vaccinations.md 7). */
+  "reminder.settings": [G],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Capability = keyof typeof CAPABILITIES;

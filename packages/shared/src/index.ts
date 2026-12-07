@@ -41,3 +41,11 @@ export type {
 } from "./guardian.ts";
 export { ageOn } from "./rules/age.ts";
 export { vaccineTimeline } from "./rules/vaccines.ts";
+export {
+  emailRemindersRequestSchema,
+  pushEndpointRequestSchema,
+  pushSubscriptionRequestSchema,
+  REMINDER_DAYS_AHEAD,
+  reminderSettingsSchema,
+} from "./reminders.ts";
+export type { ReminderSettings } from "./reminders.ts";

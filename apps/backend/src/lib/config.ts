@@ -13,6 +13,16 @@ const envSchema = z.object({
   CORS_ORIGINS: z.preprocess(emptyAsUnset, z.string().default("http://localhost:5173")),
   /** The one clinic time zone. Applied on the server; clients only format. */
   CLINIC_TIME_ZONE: z.preprocess(emptyAsUnset, z.string().default("Africa/Cairo")),
+  /** Browser push (plan A5). Generate once with `npx web-push generate-vapid-keys`. All three or none. */
+  WEB_PUSH_PUBLIC_KEY: z.preprocess(emptyAsUnset, z.string().optional()),
+  WEB_PUSH_PRIVATE_KEY: z.preprocess(emptyAsUnset, z.string().optional()),
+  /** A contact for push services, for example mailto:clinic@example.com. */
+  WEB_PUSH_SUBJECT: z.preprocess(emptyAsUnset, z.string().optional()),
+  /** Email (plan A5): an SMTP URL such as smtps://user:app-password@smtp.gmail.com:465, and the From line. */
+  SMTP_URL: z.preprocess(emptyAsUnset, z.url().optional()),
+  EMAIL_FROM: z.preprocess(emptyAsUnset, z.string().optional()),
+  /** Lets the daily GitHub workflow run the scheduled jobs (POST /jobs/run). Unset: the route answers 404. */
+  JOBS_TOKEN: z.preprocess(emptyAsUnset, z.string().min(32).optional()),
 });
 
 type Config = {
@@ -22,6 +32,12 @@ type Config = {
   jwtSecret: Uint8Array;
   corsOrigins: string[];
   clinicTimeZone: string;
+  /** Null when not set up: that reminder channel is off and the app says so. */
+  webPush: { publicKey: string; privateKey: string; subject: string } | null;
+  email: { smtpUrl: string; from: string } | null;
+  jobsToken: string | null;
+  /** Where links in reminders point: the first web origin. */
+  webUrl: string;
   auth: {
     accessTokenTtlSeconds: number;
     refreshTokenTtlDays: number;
@@ -63,6 +79,13 @@ export function config(): Config {
     jwtSecret: new TextEncoder().encode(env.JWT_SECRET),
     corsOrigins: parseOrigins(env.CORS_ORIGINS),
     clinicTimeZone: env.CLINIC_TIME_ZONE,
+    webPush:
+      env.WEB_PUSH_PUBLIC_KEY && env.WEB_PUSH_PRIVATE_KEY && env.WEB_PUSH_SUBJECT
+        ? { publicKey: env.WEB_PUSH_PUBLIC_KEY, privateKey: env.WEB_PUSH_PRIVATE_KEY, subject: env.WEB_PUSH_SUBJECT }
+        : null,
+    email: env.SMTP_URL && env.EMAIL_FROM ? { smtpUrl: env.SMTP_URL, from: env.EMAIL_FROM } : null,
+    jobsToken: env.JOBS_TOKEN ?? null,
+    webUrl: parseOrigins(env.CORS_ORIGINS)[0] ?? "http://localhost:5173",
     auth: {
       accessTokenTtlSeconds: 15 * 60,
       refreshTokenTtlDays: 30,

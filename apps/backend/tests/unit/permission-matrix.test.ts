@@ -84,6 +84,7 @@ const EXPECTED: Record<string, string> = {
   "finance.report": "x . .",
   "reminder.dailyList": ". x .",
   "reminder.dueSoon": ". . x",
+  "reminder.settings": ". . x",
 };
 
 test("permission matrix matches the rulings, row by row", () => {
