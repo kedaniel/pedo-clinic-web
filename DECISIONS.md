@@ -86,3 +86,8 @@ a new entry that supersedes it.
     scheduled GitHub workflow calls `POST /jobs/run` once a day with a shared token, because Vercel Hobby has no
     cron; reminders never run inside a sign-in request. Email is any SMTP account (`SMTP_URL`), so a Gmail app
     password costs nothing. Each channel is off until its settings exist.
+28. **A branch preview of the website talks to the API preview of the same branch** (2026-12-07), found from its
+    own host name (`apps/web/src/preview-api.ts`), and that API preview allows exactly that website origin by
+    CORS (`previewWebOrigin` in `apps/backend/src/lib/config.ts`). One shared `VITE_API_URL` sent previews to the
+    production API, which has no demo data. Vercel Authentication stays on for website previews but must be off
+    for the API project, because a cross-origin request cannot carry the Vercel login.
