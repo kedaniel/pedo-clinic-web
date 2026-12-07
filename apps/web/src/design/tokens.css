@@ -16,40 +16,61 @@
   --color-on-danger: var(--c-on-danger);
   --color-success: var(--c-success);
   --color-focus: var(--c-focus);
-  --radius-control: 0.5rem;
-  --radius-card: 0.75rem;
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
+  --color-butter: var(--c-butter);
+  --color-peach: var(--c-peach);
+  --color-mint: var(--c-mint);
+  --color-sky: var(--c-sky);
+  --color-attention: var(--c-attention);
+  --color-on-attention: var(--c-on-attention);
+  --color-sticker: var(--c-sticker);
+  --radius-control: 9999px;
+  --radius-card: 1.5rem;
+  --font-sans: Nunito, "Baloo Bhaijaan 2", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
 }
 
 :root {
   color-scheme: light;
-  --c-bg: #F6F8F9;
+  --c-bg: #FFFAF3;
   --c-surface: #FFFFFF;
-  --c-surface-sunken: #EDF1F3;
-  --c-text: #13212B;
-  --c-text-muted: #4A5B68;
-  --c-border: #7A8B98;
-  --c-primary: #0B6E79;
+  --c-surface-sunken: #F3EBE1;
+  --c-text: #2A2420;
+  --c-text-muted: #5A4F47;
+  --c-border: #8C7B6B;
+  --c-primary: #1D6B52;
   --c-on-primary: #FFFFFF;
   --c-danger: #B42318;
   --c-on-danger: #FFFFFF;
   --c-success: #146C43;
-  --c-focus: #0B6E79;
+  --c-focus: #1D6B52;
+  --c-butter: #FFCF4A;
+  --c-peach: #FFD9C4;
+  --c-mint: #CDEEDD;
+  --c-sky: #D4ECFA;
+  --c-attention: #FFE7B3;
+  --c-on-attention: #5A3A00;
+  --c-sticker: #2F7FB5;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --c-bg: #0E1417;
-  --c-surface: #162026;
-  --c-surface-sunken: #0A0F12;
-  --c-text: #E8EEF1;
-  --c-text-muted: #A7B6C0;
-  --c-border: #6B7E8A;
-  --c-primary: #5CC8D2;
-  --c-on-primary: #04262A;
+  --c-bg: #1A1613;
+  --c-surface: #26201B;
+  --c-surface-sunken: #12100D;
+  --c-text: #F5EDE4;
+  --c-text-muted: #C9BBAE;
+  --c-border: #8A7A6C;
+  --c-primary: #6FCFA8;
+  --c-on-primary: #0B2A1F;
   --c-danger: #F38B80;
   --c-on-danger: #2B0603;
   --c-success: #6BD49B;
-  --c-focus: #5CC8D2;
+  --c-focus: #6FCFA8;
+  --c-butter: #6B5310;
+  --c-peach: #5A3A2C;
+  --c-mint: #22473A;
+  --c-sky: #1F3A4D;
+  --c-attention: #4A3510;
+  --c-on-attention: #FFE7B3;
+  --c-sticker: #7FC0EA;
 }
 

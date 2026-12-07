@@ -1,7 +1,69 @@
 @import "tailwindcss";
 @import "./design/tokens.css";
 
+/* Self-hosted fonts (OFL, licences beside them in public/fonts): Nunito for Latin, Baloo Bhaijaan 2 for Arabic.
+   No request leaves for a font service. */
+@font-face {
+  font-family: Nunito;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/nunito-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: Nunito;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/nunito-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: Nunito;
+  font-weight: 800;
+  font-display: swap;
+  src: url("/fonts/nunito-latin-800-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: Nunito;
+  font-weight: 900;
+  font-display: swap;
+  src: url("/fonts/nunito-latin-900-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Baloo Bhaijaan 2";
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/baloo-bhaijaan-2-arabic-500-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFC, U+200C-200E;
+}
+@font-face {
+  font-family: "Baloo Bhaijaan 2";
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/baloo-bhaijaan-2-arabic-700-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFC, U+200C-200E;
+}
+@font-face {
+  font-family: "Baloo Bhaijaan 2";
+  font-weight: 800 900;
+  font-display: swap;
+  src: url("/fonts/baloo-bhaijaan-2-arabic-800-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFC, U+200C-200E;
+}
+
+html {
+  font-size: 100%;
+}
+
+body {
+  font-weight: 500;
+}
+
 :focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
 }

@@ -30,6 +30,13 @@ const PAIRS: [string, string, number][] = [
   ["border", "surface", 3],
   ["border", "bg", 3],
   ["focus", "bg", 3],
+  ["text", "butter", 4.5],
+  ["text", "peach", 4.5],
+  ["text", "mint", 4.5],
+  ["text", "sky", 4.5],
+  ["text", "attention", 4.5],
+  ["on-attention", "attention", 4.5],
+  ["sticker", "surface", 3],
 ];
 
 for (const mode of ["light", "dark"] as const) {
