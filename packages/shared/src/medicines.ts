@@ -73,7 +73,7 @@ export type MedicineInput = z.infer<typeof medicineInputSchema>;
 
 /** Parses the import file: each good row becomes an input, each bad row an error with its line number. */
 export function parseMedicinesCsv(csv: string): { rows: MedicineInput[]; errors: { line: number; message: string }[] } {
-  const lines = csv.replace(/^﻿/, "").split(/\r?\n/);
+  const lines = csv.replace(/^\uFEFF/, "").split(/\r?\n/);
   const header = cells(lines[0] ?? "").map((h) => h.toLowerCase());
   if (MEDICINE_CSV_COLUMNS.some((c, i) => header[i] !== c)) {
     return { rows: [], errors: [{ line: 1, message: `The first row must be: ${MEDICINE_CSV_COLUMNS.join(",")}` }] };

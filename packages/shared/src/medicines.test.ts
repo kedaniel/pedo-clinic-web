@@ -6,7 +6,7 @@ const HEADER = "generic_name,trade_name,strength,group,dose_per_kg_mg,max_single
 
 test("the import reads good rows, quotes and blanks, and names bad lines", () => {
   const csv = [
-    `﻿${HEADER}`,
+    `\uFEFF${HEADER}`,
     'Paracetamol,Demo-Para,"120 mg, 5 ml",Analgesics,15,500,2000',
     "Cetirizine,Demo-Cetri,5 mg / 5 ml,Antihistamines,,,",
     ",Nameless,1 mg,X,1,1,1",
