@@ -67,6 +67,15 @@ export const recEn = {
   "calls.call": "Call",
   "mine.today": "What you recorded today",
   "mine.none": "Nothing recorded today.",
+  "parents.title": "A few details for {name}",
+  "parents.intro": "Add the parents' mobile numbers so the clinic can reach them. This takes a moment.",
+  "parents.phoneMOTHER": "Mother's mobile number",
+  "parents.phoneFATHER": "Father's mobile number",
+  "parents.notAvailable": "Not available",
+  "parents.bad": "Check the number, for example 0100 123 4567, or tick not available.",
+  "parents.staffTitle": "Parents' numbers",
+  "parents.missing": "Not entered yet",
+  "parents.invite": "Invite",
 } as const;
 
 export const recAr: Record<keyof typeof recEn, string> = {
@@ -136,4 +145,13 @@ export const recAr: Record<keyof typeof recEn, string> = {
   "calls.call": "اتصال",
   "mine.today": "ما سجّلتِه اليوم",
   "mine.none": "لم تسجلي شيئًا اليوم.",
+  "parents.title": "بيانات قليلة عن {name}",
+  "parents.intro": "أضيفي أرقام موبايل الوالدين حتى تتواصل معكم العيادة. يأخذ ذلك لحظة.",
+  "parents.phoneMOTHER": "رقم موبايل الأم",
+  "parents.phoneFATHER": "رقم موبايل الأب",
+  "parents.notAvailable": "غير متاح",
+  "parents.bad": "راجعي الرقم، مثل ٠١٠٠ ١٢٣ ٤٥٦٧، أو اختاري غير متاح.",
+  "parents.staffTitle": "أرقام الوالدين",
+  "parents.missing": "لم يُضف بعد",
+  "parents.invite": "دعوة",
 };

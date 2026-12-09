@@ -63,6 +63,7 @@ const EXPECTED: Record<string, string> = {
   "guardian.invite": ". x .",
   "guardian.sendResetCode": ". x .",
   "guardian.close": ". x .",
+  "parentPhones.set": ". . x",
   "medical.read": "x . x",
   "medical.write": "x . .",
   "foods.tick": ". . x",

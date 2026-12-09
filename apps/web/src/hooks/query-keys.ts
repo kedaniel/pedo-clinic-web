@@ -18,6 +18,7 @@ export const queryKeys = {
   desk: () => ["desk"] as const,
   bill: (visitId: number) => ["desk", "bill", visitId] as const,
   guardians: (childId: number) => ["children", childId, "guardians"] as const,
+  parentPhones: (childId: number) => ["children", childId, "parent-phones"] as const,
   callList: () => ["call-list"] as const,
   myExpenses: () => ["finance", "mine"] as const,
   finance: () => ["finance"] as const,

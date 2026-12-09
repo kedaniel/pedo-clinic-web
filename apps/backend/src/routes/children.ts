@@ -5,14 +5,18 @@ import {
   childProfileSchema,
   foodCodeSchema,
   foodTickRequestSchema,
+  parentPhonesSchema,
   reportDoseRequestSchema,
+  setParentPhonesRequestSchema,
   type ChildProfile,
   type ChildSummary,
+  type ParentPhones,
   type SharedVisits,
   type VaccineTimeline,
 } from "@pedo/shared";
 import { authOf } from "../lib/auth/require-auth.ts";
 import { tickFood, untickFood } from "../lib/children/foods.ts";
+import { readParentPhones, setParentPhones } from "../lib/children/parent-phones.ts";
 import { addAllergy, addChronic, removeAllergy, removeChronic } from "../lib/children/medical.ts";
 import { clinicToday } from "../lib/days.ts";
 import { idParam, notFound, parseOr400 } from "../lib/http/helpers.ts";
@@ -48,6 +52,16 @@ childrenRouter.put("/children/:id/foods/:foodCode", ...requireCapability("foods.
 
 childrenRouter.delete("/children/:id/foods/:foodCode", ...requireCapability("foods.tick"), async (req, res) => {
   await untickFood(authOf(res), idParam(req), parseOr400(foodCodeSchema, req.params.foodCode));
+  noContent(res);
+});
+
+childrenRouter.get("/children/:id/parent-phones", ...requireCapability("child.read"), async (req, res) => {
+  ok<ParentPhones>(res, parentPhonesSchema.parse(await readParentPhones(authOf(res), idParam(req))));
+});
+
+childrenRouter.put("/children/:id/parent-phones", ...requireCapability("parentPhones.set"), async (req, res) => {
+  const body = parseOr400(setParentPhonesRequestSchema, req.body);
+  await setParentPhones(authOf(res), idParam(req), body);
   noContent(res);
 });
 

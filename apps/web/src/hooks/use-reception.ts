@@ -53,7 +53,10 @@ export function useRegisterChild() {
 /** Inviting (or resending), reset codes and closing; each reloads the child's guardian list. */
 export function useGuardianEdit(childId: number) {
   const client = useQueryClient();
-  const refresh = () => void client.invalidateQueries({ queryKey: queryKeys.guardians(childId) });
+  const refresh = () => {
+    void client.invalidateQueries({ queryKey: queryKeys.guardians(childId) });
+    void client.invalidateQueries({ queryKey: queryKeys.parentPhones(childId) });
+  };
   return {
     invite: useMutation({
       mutationFn: (body: InviteRequest) => apiSend(codeResultSchema, "POST", `/children/${childId}/guardians`, body),

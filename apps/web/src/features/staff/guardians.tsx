@@ -7,6 +7,7 @@ import { Button, ButtonLink } from "../../design/button.tsx";
 import { Callout, Card, Pill } from "../../design/card.tsx";
 import { Field, SelectField } from "../../design/field.tsx";
 import { errorCodeOf } from "../../hooks/errors.ts";
+import { useParentPhones } from "../../hooks/use-parent-phones.ts";
 import { useGuardianEdit, useGuardians } from "../../hooks/use-reception.ts";
 import { useLang } from "../../i18n/i18n.ts";
 import { QrCode } from "../../design/qr.tsx";
@@ -65,6 +66,43 @@ function CloseControl({ childId, guardianId }: { childId: number; guardianId: nu
   );
 }
 
+/** The mother's and father's numbers a parent typed in the app (roles.md 9): call, WhatsApp, or invite them. */
+function ParentNumbers({ childId, onInvite }: { childId: number; onInvite: (p: InviteRequest) => void }) {
+  const { t } = useLang();
+  const query = useParentPhones(childId);
+  const others = (query.data?.parents ?? []).filter((p) => p.source !== "GUARDIAN");
+  if (others.length === 0) return null;
+  return (
+    <div className="grid gap-2">
+      <h3 className="font-extrabold">{t("parents.staffTitle")}</h3>
+      <ul className="grid gap-2">
+        {others.map((p) => (
+          <li
+            key={p.relationship}
+            className="flex flex-wrap items-center gap-2 rounded-card bg-surface-sunken px-4 py-3"
+          >
+            <span className="grid flex-1">
+              <span className="font-bold">{t(`guard.rel${p.relationship}`)}</span>
+              <span className="text-sm tabular-nums" dir="ltr">
+                {p.phone ?? t(p.source === "MISSING" ? "parents.missing" : "parents.notAvailable")}
+              </span>
+            </span>
+            {p.phone ? <ContactLinks phone={p.phone} /> : null}
+            {p.phone ? (
+              <Button
+                variant="secondary"
+                onClick={() => onInvite({ phone: p.phone ?? "", name: "", relationship: p.relationship })}
+              >
+                {t("parents.invite")}
+              </Button>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** Reach a guardian on her registered number: a WhatsApp chat or a phone call from the clinic phone. */
 function ContactLinks({ phone }: { phone: string }) {
   const { t } = useLang();
@@ -117,11 +155,15 @@ function GuardianRow({ childId, g, onSent }: { childId: number; g: Guardian; onS
   );
 }
 
-function InviteForm({ childId, onSent }: { childId: number; onSent: (s: Sent) => void }) {
+const EMPTY_INVITE: InviteRequest = { phone: "", name: "", relationship: "MOTHER" };
+
+type InviteProps = { childId: number; preset: InviteRequest; onSent: (s: Sent) => void };
+
+function InviteForm({ childId, preset, onSent }: InviteProps) {
   const { t } = useLang();
   const { invite } = useGuardianEdit(childId);
-  const empty: InviteRequest = { phone: "", name: "", relationship: "MOTHER" };
-  const [form, setForm] = useState(empty);
+  const empty = EMPTY_INVITE;
+  const [form, setForm] = useState(preset);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     invite.mutate(form, {
@@ -168,6 +210,7 @@ export function GuardiansCard({ childId }: { childId: number }) {
   const { t } = useLang();
   const query = useGuardians(childId);
   const [sent, setSent] = useState<Sent | null>(null);
+  const [preset, setPreset] = useState(EMPTY_INVITE);
   const guardians = query.data?.guardians ?? [];
   return (
     <Card title={t("guard.title")}>
@@ -179,7 +222,8 @@ export function GuardiansCard({ childId }: { childId: number }) {
             <GuardianRow key={g.id} childId={childId} g={g} onSent={setSent} />
           ))}
         </ul>
-        <InviteForm childId={childId} onSent={setSent} />
+        <ParentNumbers childId={childId} onInvite={setPreset} />
+        <InviteForm key={`${preset.relationship}${preset.phone}`} childId={childId} preset={preset} onSent={setSent} />
       </div>
     </Card>
   );

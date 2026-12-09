@@ -56,6 +56,8 @@ export const ROUTE_GATES: Record<string, Gate> = {
   "DELETE /expenses/:id": "finance.report",
   "GET /finance/report": "finance.report",
   "POST /children": "child.register",
+  "GET /children/:id/parent-phones": "child.read",
+  "PUT /children/:id/parent-phones": "parentPhones.set",
   "GET /children/:id/guardians": "guardian.invite",
   "POST /children/:id/guardians": "guardian.invite",
   "POST /guardians/:id/reset-code": "guardian.sendResetCode",

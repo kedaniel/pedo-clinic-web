@@ -116,7 +116,10 @@ export {
   deskSchema,
   inviteRequestSchema,
   myExpensesSchema,
+  parentPhonesSchema,
+  PARENTS,
   registerChildRequestSchema,
+  setParentPhonesRequestSchema,
 } from "./reception.ts";
 export type {
   Bill,
@@ -126,5 +129,7 @@ export type {
   Desk,
   InviteRequest,
   MyExpenses,
+  ParentPhones,
   RegisterChildRequest,
+  SetParentPhonesRequest,
 } from "./reception.ts";

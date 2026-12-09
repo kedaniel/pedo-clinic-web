@@ -33,6 +33,31 @@ export const inviteRequestSchema = z.object({
   relationship: z.enum(["MOTHER", "FATHER", "GRANDPARENT", "OTHER"]),
 });
 
+export const PARENTS = ["MOTHER", "FATHER"] as const;
+
+/**
+ * The mother's and father's numbers for a child (roles.md 9). GUARDIAN: that parent has an account here; ENTERED:
+ * a parent typed it in the app; NOT_AVAILABLE: a parent said there is none; MISSING: the app must still ask.
+ */
+export const parentPhonesSchema = z.object({
+  parents: z.array(
+    z.object({
+      relationship: z.enum(PARENTS),
+      phone: z.string().nullable(),
+      source: z.enum(["GUARDIAN", "ENTERED", "NOT_AVAILABLE", "MISSING"]),
+    }),
+  ),
+});
+
+/** A parent fills in the missing numbers; phone null means "not available". */
+export const setParentPhonesRequestSchema = z.object({
+  entries: z
+    .array(z.object({ relationship: z.enum(PARENTS), phone: phone.nullable() }))
+    .min(1)
+    .max(2)
+    .refine((e) => new Set(e.map((x) => x.relationship)).size === e.length, "Each parent once."),
+});
+
 /** The code goes out once by WhatsApp and is never stored in clear; null when she already has an account. */
 export const codeResultSchema = z.object({ guardianId: z.number(), code: z.string().nullable() });
 
@@ -144,6 +169,8 @@ export const callListSchema = z.object({
 export type RegisterChildRequest = z.infer<typeof registerChildRequestSchema>;
 export type InviteRequest = z.input<typeof inviteRequestSchema>;
 export type ChildGuardians = z.infer<typeof childGuardiansSchema>;
+export type ParentPhones = z.infer<typeof parentPhonesSchema>;
+export type SetParentPhonesRequest = z.infer<typeof setParentPhonesRequestSchema>;
 export type Desk = z.infer<typeof deskSchema>;
 export type Bill = z.infer<typeof billSchema>;
 export type CollectRequest = z.infer<typeof collectRequestSchema>;
