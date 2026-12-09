@@ -51,3 +51,13 @@ export {
 export type { ReminderSettings } from "./reminders.ts";
 export { addAllergyRequestSchema, addChronicRequestSchema, medicineOptionsSchema, queueSchema } from "./staff.ts";
 export type { AddAllergyRequest, MedicineOptions, Queue } from "./staff.ts";
+export {
+  addCommentRequestSchema,
+  childVisitsSchema,
+  EDIT_WINDOW_HOURS,
+  editCommentRequestSchema,
+  updateVisitRequestSchema,
+  visitDetailSchema,
+} from "./visits.ts";
+export type { AddCommentRequest, ChildVisits, EditCommentRequest, UpdateVisitRequest, VisitDetail } from "./visits.ts";
+export { freeFollowUpUntil, isFreeFollowUp, lastPaidVisitDay } from "./rules/follow-up.ts";

@@ -9,21 +9,21 @@ gap. The doctor signs in with email and password (roles.md 7) and gets the staff
 
 ## Steps
 
-| Step | What                                                                                                         | Rulings                     |
-| ---- | ------------------------------------------------------------------------------------------------------------ | --------------------------- |
-| B1   | Staff shell (top bar with branch pills, light and dark, English and Arabic). Today's queue across branches.   | roles 1, visits 1-2, ui 6   |
-|      | Find a child. Child profile: red allergy banner, add and remove allergies (medicine or food), chronic         | medicines 6-8               |
-|      | conditions, first foods the guardians ticked.                                                                |                             |
-| B2   | Visit screen: mark new or follow-up, today's weight, comments doctor-only or shared, edit for 24 hours with   | visits 3-5, finance 1       |
-|      | revisions kept, correction comments after that, share a doctor-only comment, follow-up date on a paid visit. |                             |
-| B3   | Medicines list (add, edit, groups), spreadsheet import (CSV), dose suggestion from today's weight, warnings   | medicines 1-6               |
-|      | over a maximum or on an allergy group match, each acknowledged and recorded.                                 |                             |
-| B4   | Prescription and school report: draft, edit for 24 hours, replace after that, number and issue date, print   | visits 6-9                  |
-|      | on A4 with the branch letterhead in Arabic or English.                                                       |                             |
-| B5   | Vaccine products and their diseases, dose rules entered in the app, a child's plan, timeline with catch-up,  | vaccinations 1-6            |
-|      | override one date, record a dose given here, verify, correct or reject a guardian's report, print schedule.  |                             |
-| B6   | Visit fees per type per branch, vaccine prices per branch, government-vaccine service fee, expenses and      | finance 1-6                 |
-|      | their categories, report of income, expenses and net per branch for a day, a month or a range.               |                             |
+| Step | What                                                                                                         | Rulings                   |
+| ---- | ------------------------------------------------------------------------------------------------------------ | ------------------------- |
+| B1   | Staff shell (top bar with branch pills, light and dark, English and Arabic). Today's queue across branches.  | roles 1, visits 1-2, ui 6 |
+|      | Find a child. Child profile: red allergy banner, add and remove allergies (medicine or food), chronic        | medicines 6-8             |
+|      | conditions, first foods the guardians ticked.                                                                |                           |
+| B2   | Visit screen: mark new or follow-up, today's weight, comments doctor-only or shared, edit for 24 hours with  | visits 3-5, finance 1     |
+|      | revisions kept, correction comments after that, share a doctor-only comment, follow-up date on a paid visit. |                           |
+| B3   | Medicines list (add, edit, groups), spreadsheet import (CSV), dose suggestion from today's weight, warnings  | medicines 1-6             |
+|      | over a maximum or on an allergy group match, each acknowledged and recorded.                                 |                           |
+| B4   | Prescription and school report: draft, edit for 24 hours, replace after that, number and issue date, print   | visits 6-9                |
+|      | on A4 with the branch letterhead in Arabic or English.                                                       |                           |
+| B5   | Vaccine products and their diseases, dose rules entered in the app, a child's plan, timeline with catch-up,  | vaccinations 1-6          |
+|      | override one date, record a dose given here, verify, correct or reject a guardian's report, print schedule.  |                           |
+| B6   | Visit fees per type per branch, vaccine prices per branch, government-vaccine service fee, expenses and      | finance 1-6               |
+|      | their categories, report of income, expenses and net per branch for a day, a month or a range.               |                           |
 
 ## Testing before the receptionist's screens exist
 

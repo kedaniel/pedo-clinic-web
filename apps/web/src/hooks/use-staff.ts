@@ -46,16 +46,16 @@ export function useMedicalEdit(childId: number) {
   return {
     addAllergy: useMutation({
       mutationFn: (body: AddAllergyRequest) => apiSend(created, "POST", `${base}/allergies`, body),
-      onSuccess: refresh,
+      onSuccess: () => void refresh(),
     }),
     addChronic: useMutation({
       mutationFn: (name: string) => apiSend(created, "POST", `${base}/chronic`, { name }),
-      onSuccess: refresh,
+      onSuccess: () => void refresh(),
     }),
     remove: useMutation({
       mutationFn: ({ what, id }: { what: "allergies" | "chronic"; id: number }) =>
         apiSend(z.undefined(), "DELETE", `${base}/${what}/${id}`),
-      onSuccess: refresh,
+      onSuccess: () => void refresh(),
     }),
   };
 }

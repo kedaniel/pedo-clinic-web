@@ -13,6 +13,7 @@ import { childName, formatDay, useLang } from "../../i18n/i18n.ts";
 import { ageText } from "../guardian/models.ts";
 import { Async, Page } from "../guardian/parts.tsx";
 import { AllergyForm } from "./allergy-form.tsx";
+import { VisitHistory } from "./history.tsx";
 import { AllergyBanner, allergyName } from "./parts.tsx";
 
 function Header({ child }: { child: ChildProfile }) {
@@ -149,7 +150,14 @@ export function StaffChildScreen({ id }: { id: number }) {
           <>
             <Header child={child} />
             <AllergyBanner allergies={child.allergies ?? []} />
-            {child.allergies === null ? <Card>{t("staff.notAllowed")}</Card> : <Medical child={child} />}
+            {child.allergies === null ? (
+              <Card>{t("staff.notAllowed")}</Card>
+            ) : (
+              <>
+                <VisitHistory childId={child.id} />
+                <Medical child={child} />
+              </>
+            )}
           </>
         )}
       </Async>

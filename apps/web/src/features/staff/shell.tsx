@@ -9,6 +9,7 @@ import { StaffChildScreen } from "./child.tsx";
 import { QueueScreen } from "./queue.tsx";
 import { parseStaffRoute, staffHref, type StaffRoute } from "./routes.ts";
 import { SearchScreen } from "./search.tsx";
+import { VisitScreen } from "./visit.tsx";
 
 function subscribeHash(cb: () => void): () => void {
   window.addEventListener("hashchange", cb);
@@ -17,6 +18,7 @@ function subscribeHash(cb: () => void): () => void {
 
 function screenOf(route: StaffRoute, role: Role, denied: ReactNode): ReactNode {
   if (route.name === "child") return <StaffChildScreen id={route.id} />;
+  if (route.name === "visit") return <VisitScreen id={route.id} />;
   if (route.name === "children") return <SearchScreen />;
   return can(role, "visit.readClinical") ? <QueueScreen /> : denied;
 }
@@ -31,7 +33,7 @@ export function StaffApp({ role }: { role: Role }) {
     ...(can(role, "visit.readClinical") ? [{ name: "queue", label: t("staff.queue") } as const] : []),
     { name: "children", label: t("staff.children") } as const,
   ];
-  const current = route.name === "child" ? "children" : route.name;
+  const current = route.name === "child" ? "children" : route.name === "visit" ? "queue" : route.name;
   return (
     <div className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-5 px-4 pt-3 pb-10">
       <header className="no-print flex flex-wrap items-center justify-between gap-3 border-b-2 border-surface-sunken pb-3">

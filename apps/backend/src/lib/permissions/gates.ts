@@ -39,6 +39,11 @@ export const ROUTE_GATES: Record<string, Gate> = {
   "DELETE /children/:id/chronic/:itemId": "medical.write",
   "GET /queue": "visit.readClinical",
   "GET /medicines": "medicine.manage",
+  "GET /children/:id/visits": "visit.readClinical",
+  "GET /visits/:id": "visit.readClinical",
+  "PATCH /visits/:id": "visit.writeClinical",
+  "POST /visits/:id/comments": "visit.writeClinical",
+  "PATCH /comments/:id": "visit.writeClinical",
 };
 
 /** Signed in and holding the capability; otherwise 401 or 403 in the error envelope. */

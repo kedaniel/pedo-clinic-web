@@ -51,7 +51,7 @@ function VisitRow({ visit, today }: { visit: Visit; today: string }) {
   return (
     <li>
       <a
-        href={staffHref({ name: "child", id: visit.child.id })}
+        href={staffHref({ name: "visit", id: visit.id })}
         className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface px-4 py-3 shadow-sm"
       >
         <ChildRow child={visit.child} today={today} />
