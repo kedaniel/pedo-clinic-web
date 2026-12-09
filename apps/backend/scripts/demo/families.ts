@@ -1,6 +1,6 @@
 // Three fake families with visits, documents, vaccines and bills, dated relative to today so ages and due dates
 // stay meaningful. Stands in for what the receptionist and the doctor would enter (roadmap F4).
-import { addDays } from "@pedo/shared";
+import { addDays, growthValueAt } from "@pedo/shared";
 import type { Prisma } from "../../src/generated/prisma/client.ts";
 import type { Catalogue } from "./catalogue.ts";
 
@@ -49,6 +49,14 @@ type VisitSeed = {
   followUpOn?: string;
 };
 
+/** Length and head a little above the WHO median for the child's age, so the demo growth chart has points. */
+async function measuresOf(tx: Tx, childId: number, on: string) {
+  const c = await tx.child.findUniqueOrThrow({ where: { id: childId }, select: { birthDate: true, sex: true } });
+  const age = Math.round((day(on).getTime() - c.birthDate.getTime()) / 86_400_000);
+  const mm = (cm: number | null) => (cm === null ? null : Math.round(cm * 10));
+  return { heightMm: mm(growthValueAt("height", c.sex, age, 0.4)), headMm: mm(growthValueAt("head", c.sex, age, 0.2)) };
+}
+
 /** A visit with a bill: the visit fee (0 for a free follow-up) plus a line per vaccine dose given. */
 async function visit(
   ctx: Ctx,
@@ -57,9 +65,8 @@ async function visit(
 ): Promise<number> {
   const { tx, cat, staff } = ctx;
   const branchId = cat.branches[v.branch]!;
-  const fee = await tx.visitFee.findUniqueOrThrow({
-    where: { branchId_visitTypeId: { branchId, visitTypeId: cat.visitTypes.consultation } },
-  });
+  const key = { branchId, visitTypeId: cat.visitTypes.consultation };
+  const fee = await tx.visitFee.findUniqueOrThrow({ where: { branchId_visitTypeId: key } });
   const row = await tx.visit.create({
     data: {
       childId: v.childId,
@@ -69,6 +76,7 @@ async function visit(
       openedAt: at(v.on),
       openedById: staff.receptionistId,
       weightGrams: v.weightGrams,
+      ...(await measuresOf(tx, v.childId, v.on)),
       followUpOn: v.followUpOn ? day(v.followUpOn) : null,
     },
   });

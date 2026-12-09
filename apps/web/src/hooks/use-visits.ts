@@ -31,6 +31,7 @@ export function useVisitEdit(visitId: number, childId: number) {
     await client.invalidateQueries({ queryKey: queryKeys.visit(visitId) });
     await client.invalidateQueries({ queryKey: queryKeys.queue() });
     await client.invalidateQueries({ queryKey: queryKeys.childVisits(childId) });
+    await client.invalidateQueries({ queryKey: queryKeys.growth(childId) });
   };
   return {
     update: useMutation({

@@ -5,11 +5,13 @@ import {
   childProfileSchema,
   foodCodeSchema,
   foodTickRequestSchema,
+  growthSchema,
   parentPhonesSchema,
   reportDoseRequestSchema,
   setParentPhonesRequestSchema,
   type ChildProfile,
   type ChildSummary,
+  type Growth,
   type ParentPhones,
   type SharedVisits,
   type VaccineTimeline,
@@ -23,6 +25,7 @@ import { idParam, notFound, parseOr400 } from "../lib/http/helpers.ts";
 import { noContent, ok } from "../lib/http/respond.ts";
 import { requireCapability } from "../lib/permissions/gates.ts";
 import { childInScope, findChildProfile, listChildren } from "../lib/queries/children.ts";
+import { findGrowth } from "../lib/queries/growth.ts";
 import { listSharedVisits } from "../lib/queries/shared-visits.ts";
 import { findVaccineTimeline } from "../lib/queries/vaccines.ts";
 import { reportDose } from "../lib/vaccines/report-dose.ts";
@@ -63,6 +66,12 @@ childrenRouter.put("/children/:id/parent-phones", ...requireCapability("parentPh
   const body = parseOr400(setParentPhonesRequestSchema, req.body);
   await setParentPhones(authOf(res), idParam(req), body);
   noContent(res);
+});
+
+childrenRouter.get("/children/:id/growth", ...requireCapability("growth.read"), async (req, res) => {
+  const growth = await findGrowth(authOf(res), idParam(req));
+  if (!growth) throw notFound("Child");
+  ok<Growth>(res, growthSchema.parse(growth));
 });
 
 childrenRouter.get("/children/:id/shared-visits", ...requireCapability("visit.readShared"), async (req, res) => {

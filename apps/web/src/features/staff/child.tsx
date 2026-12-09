@@ -1,6 +1,7 @@
 // A child's profile for the doctor (plan B1): the red allergy banner, allergies and long-term conditions he
 // records, the first foods the family ticked (medicines.md 6-8) and the vaccine plan (vaccinations.md 3-5).
 // The receptionist sees only the header, check-in and the guardians (plan C, roles.md 2).
+import { GrowthCard } from "../growth/growth-card.tsx";
 import { can, FOODS, type ChildProfile, type Role } from "@pedo/shared";
 import { useState, type FormEvent } from "react";
 import { Avatar } from "../../design/art.tsx";
@@ -150,6 +151,7 @@ function ClinicalPart({ child }: { child: ChildProfile }) {
     <>
       <AllergyBanner allergies={child.allergies ?? []} />
       <VisitHistory childId={child.id} />
+      <GrowthCard child={child} mode="doctor" />
       <Medical child={child} />
       <ChildVaccines childId={child.id} />
     </>

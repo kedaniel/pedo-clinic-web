@@ -1,4 +1,5 @@
 // The guardian app: routes, the sign-in gate, the top bar with the language switch, and bottom navigation.
+import { GrowthScreen } from "./growth.tsx";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { BottomNav, type NavItem } from "../../design/nav.tsx";
 import { useSession, useSetLanguage } from "../../hooks/use-session.ts";
@@ -18,37 +19,25 @@ function subscribeHash(cb: () => void): () => void {
   return () => window.removeEventListener("hashchange", cb);
 }
 
+const SCREENS: Record<Exclude<Route["name"], "document">, () => ReactNode> = {
+  "sign-in": () => <SignInScreen />,
+  join: () => <SetPasswordScreen kind="join" />,
+  reset: () => <SetPasswordScreen kind="reset" />,
+  welcome: () => <WelcomeScreen />,
+  profile: () => <ProfileScreen />,
+  book: () => <BookScreen />,
+  vaccines: () => <VaccinesScreen />,
+  "report-dose": () => <ReportDoseScreen />,
+  visits: () => <VisitsScreen />,
+  guide: () => <GuideScreen />,
+  growth: () => <GrowthScreen />,
+  me: () => <MeScreen />,
+  catalogue: () => <CataloguePage />,
+  home: () => <HomeScreen />,
+};
+
 function screenOf(route: Route): ReactNode {
-  switch (route.name) {
-    case "sign-in":
-      return <SignInScreen />;
-    case "join":
-      return <SetPasswordScreen kind="join" />;
-    case "reset":
-      return <SetPasswordScreen kind="reset" />;
-    case "welcome":
-      return <WelcomeScreen />;
-    case "profile":
-      return <ProfileScreen />;
-    case "book":
-      return <BookScreen />;
-    case "vaccines":
-      return <VaccinesScreen />;
-    case "report-dose":
-      return <ReportDoseScreen />;
-    case "visits":
-      return <VisitsScreen />;
-    case "document":
-      return <DocumentScreen id={route.id} />;
-    case "guide":
-      return <GuideScreen />;
-    case "me":
-      return <MeScreen />;
-    case "catalogue":
-      return <CataloguePage />;
-    case "home":
-      return <HomeScreen />;
-  }
+  return route.name === "document" ? <DocumentScreen id={route.id} /> : SCREENS[route.name]();
 }
 
 const TABS = [
@@ -64,6 +53,7 @@ const TAB_OF: Partial<Record<Route["name"], (typeof TABS)[number]["name"]>> = {
   profile: "home",
   book: "home",
   welcome: "home",
+  growth: "home",
   "report-dose": "vaccines",
   document: "visits",
 };

@@ -29,6 +29,8 @@ export async function findVisitDetail(id: number, now: Date, today: string): Pro
       openedAt: true,
       kind: true,
       weightGrams: true,
+      heightMm: true,
+      headMm: true,
       followUpOn: true,
       branch: named,
       visitType: named,

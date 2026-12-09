@@ -121,3 +121,8 @@ a new entry that supersedes it.
     and nobody should have to paste a password anywhere. Staff codes now use the guardians' short format so
     everyone joins through the same "I have an invitation code" screen. A bill is collected only after the
     doctor marks the visit new or follow-up, because the fee depends on it, and a collected bill is final.
+34. **WHO growth data is vendored as one JSON file, drawn with plain SVG** (2026-12-09). The tables come from the
+    WHO's own published files (its `anthro` and `anthroplus` repositories), so no chart or growth package is
+    added. The 0-5 year tables are daily; keeping every 7th day makes the file 80 KB and changes no line visibly.
+    Weight and BMI use the WHO's restricted z-score beyond ±3, as the WHO software does. Percentiles are worked
+    out in `packages/shared` so mobile gets the same numbers.

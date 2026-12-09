@@ -52,6 +52,8 @@ export async function updateVisit(id: number, body: UpdateVisitRequest, now: Dat
     data: {
       kind: body.kind,
       weightGrams: body.weightGrams,
+      heightMm: body.heightMm,
+      headMm: body.headMm,
       followUpOn: body.followUpOn === undefined ? undefined : body.followUpOn && dateOf(body.followUpOn),
     },
   });

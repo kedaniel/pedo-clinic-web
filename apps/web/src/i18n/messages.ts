@@ -3,6 +3,7 @@
 
 import { staffAr, staffEn } from "./staff-messages.ts";
 import { finAr, finEn } from "./finance-messages.ts";
+import { growthAr, growthEn } from "./growth-messages.ts";
 import { recAr, recEn } from "./reception-messages.ts";
 import { vaxAr, vaxEn } from "./vaccine-messages.ts";
 
@@ -139,6 +140,7 @@ export const en = {
   ...vaxEn,
   ...finEn,
   ...recEn,
+  ...growthEn,
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -276,4 +278,5 @@ export const ar: Record<MessageKey, string> = {
   ...vaxAr,
   ...finAr,
   ...recAr,
+  ...growthAr,
 };

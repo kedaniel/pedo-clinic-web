@@ -23,6 +23,8 @@ export const CAPABILITIES = {
   /** Allergies, chronic diseases, first foods. Guardians see their own children's, read only. */
   "medical.read": [D, G],
   "medical.write": [D],
+  /** Growth chart: the doctor sees percentiles, guardians see curves only (growth.md). */
+  "growth.read": [D, G],
   "foods.tick": [G],
   "visit.open": [R],
   "visit.readClinical": [D],

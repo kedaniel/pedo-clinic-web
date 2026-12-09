@@ -1,7 +1,6 @@
 // The doctor's visit screen (plan B2): the child with the red allergy banner, new visit or follow-up with the
 // free-window rule, today's weight, the follow-up date on a paid visit, and comments (visits.md 3-5).
 import { addDays, type VisitDetail } from "@pedo/shared";
-import { useState, type FormEvent } from "react";
 import { Button } from "../../design/button.tsx";
 import { Callout, Card } from "../../design/card.tsx";
 import { Field } from "../../design/field.tsx";
@@ -12,7 +11,8 @@ import { Async, Page } from "../guardian/parts.tsx";
 import { Comments } from "./comments.tsx";
 import { GiveVaccine } from "./give-vaccine.tsx";
 import { DocumentsCard } from "./documents.tsx";
-import { canSetFollowUp, feeOf, gramsOf, kgOf, type Fee } from "./models.ts";
+import { MeasurementsForm } from "./measurements.tsx";
+import { canSetFollowUp, feeOf, type Fee } from "./models.ts";
 import { AllergyBanner, ChildRow } from "./parts.tsx";
 import { staffHref } from "./routes.ts";
 
@@ -67,42 +67,6 @@ function KindPicker({ visit }: { visit: VisitDetail }) {
   );
 }
 
-function WeightForm({ visit }: { visit: VisitDetail }) {
-  const { lang, t } = useLang();
-  const { update } = useVisitEdit(visit.id, visit.childId);
-  const [typed, setTyped] = useState(visit.weightGrams ? kgOf(visit.weightGrams) : "");
-  const grams = gramsOf(typed);
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    if (grams) update.mutate({ weightGrams: grams });
-  };
-  const last = visit.lastWeight;
-  return (
-    <form onSubmit={submit} className="grid gap-2">
-      <Field
-        label={t("visit.weight")}
-        inputMode="decimal"
-        value={typed}
-        disabled={!visit.editable}
-        hint={
-          last
-            ? t("visit.lastWeight", { kg: kgOf(last.grams), day: formatDay(lang, last.on) })
-            : t("visit.noLastWeight")
-        }
-        onChange={(e) => setTyped(e.target.value)}
-      />
-      <Button
-        type="submit"
-        variant="secondary"
-        pending={update.isPending}
-        disabled={!visit.editable || !grams || grams === visit.weightGrams}
-      >
-        {t("common.save")}
-      </Button>
-    </form>
-  );
-}
-
 function FollowUpForm({ visit, fee }: { visit: VisitDetail; fee: Fee }) {
   const { t } = useLang();
   const { update } = useVisitEdit(visit.id, visit.childId);
@@ -148,7 +112,7 @@ function VisitBody({ visit }: { visit: VisitDetail }) {
           </div>
         </Card>
         <Card>
-          <WeightForm visit={visit} />
+          <MeasurementsForm visit={visit} />
         </Card>
       </div>
       <Comments visit={visit} />

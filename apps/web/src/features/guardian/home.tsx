@@ -81,6 +81,7 @@ function MonthCards({ child, today, t }: { child: ChildSummary; today: string; t
     { href: "#/guide", tone: "peach", title: t("guide.title"), sub: stage.label[lang] },
     { href: "#/vaccines", tone: "mint", title: t("nav.vaccines"), sub: t("vaccines.title", { name }) },
     { href: "#/profile", tone: "sky", title: t("profile.title", { name }), sub: t("profile.foods") },
+    { href: "#/growth", tone: "butter", title: t("growth.title"), sub: t("growth.parentCard", { name }) },
   ] as const;
   return (
     <section className="grid gap-3">
