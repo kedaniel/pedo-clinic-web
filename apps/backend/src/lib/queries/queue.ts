@@ -1,0 +1,37 @@
+// Today's queue: every visit opened on a clinic day, across all branches (roles.md 1). Staff only.
+import type { Queue } from "@pedo/shared";
+import { db } from "../db.ts";
+import { clinicDayRange, dayOf } from "../days.ts";
+
+export async function listQueue(day: string): Promise<Queue["visits"]> {
+  const { from, to } = clinicDayRange(day);
+  const rows = await db().visit.findMany({
+    where: { openedAt: { gte: from, lt: to } },
+    orderBy: { openedAt: "asc" },
+    take: 200,
+    select: {
+      id: true,
+      openedAt: true,
+      kind: true,
+      branch: { select: { id: true, nameAr: true, nameEn: true } },
+      visitType: { select: { nameAr: true, nameEn: true } },
+      child: {
+        select: {
+          id: true,
+          nameAr: true,
+          nameEn: true,
+          birthDate: true,
+          sex: true,
+          avatar: true,
+          colour: true,
+          _count: { select: { allergies: true } },
+        },
+      },
+    },
+  });
+  return rows.map(({ openedAt, child: { _count, birthDate, ...child }, ...visit }) => ({
+    ...visit,
+    openedAt: openedAt.toISOString(),
+    child: { ...child, birthDate: dayOf(birthDate), allergyCount: _count.allergies },
+  }));
+}

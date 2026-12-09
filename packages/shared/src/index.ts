@@ -49,3 +49,5 @@ export {
   reminderSettingsSchema,
 } from "./reminders.ts";
 export type { ReminderSettings } from "./reminders.ts";
+export { addAllergyRequestSchema, addChronicRequestSchema, medicineOptionsSchema, queueSchema } from "./staff.ts";
+export type { AddAllergyRequest, MedicineOptions, Queue } from "./staff.ts";

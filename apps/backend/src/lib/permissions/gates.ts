@@ -33,6 +33,12 @@ export const ROUTE_GATES: Record<string, Gate> = {
   "GET /children/:id/vaccines": "vaccine.readTimeline",
   "POST /children/:id/vaccine-reports": "vaccine.reportDose",
   "GET /documents/:id": "visit.readShared",
+  "POST /children/:id/allergies": "medical.write",
+  "DELETE /children/:id/allergies/:itemId": "medical.write",
+  "POST /children/:id/chronic": "medical.write",
+  "DELETE /children/:id/chronic/:itemId": "medical.write",
+  "GET /queue": "visit.readClinical",
+  "GET /medicines": "medicine.manage",
 };
 
 /** Signed in and holding the capability; otherwise 401 or 403 in the error envelope. */
