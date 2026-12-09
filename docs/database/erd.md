@@ -150,6 +150,8 @@ erDiagram
     DateTime openedAt
     Int openedById FK "nullable"
     Int weightGrams "nullable"
+    Int heightMm "nullable"
+    Int headMm "nullable"
     DateTime followUpOn "nullable"
     DateTime createdAt
     DateTime updatedAt
