@@ -14,7 +14,8 @@
     "db:migrate:deploy": "prisma migrate deploy",
     "db:cycle": "bash scripts/migration-cycle.sh",
     "db:erd": "node scripts/erd.ts",
-    "db:seed": "node --conditions=source --env-file-if-exists=.env scripts/demo-data.ts"
+    "db:seed": "node --conditions=source --env-file-if-exists=.env scripts/demo-data.ts",
+    "staff:create": "node --conditions=source scripts/create-staff.ts"
   },
   "dependencies": {
     "@pedo/shared": "workspace:*",
