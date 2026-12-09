@@ -2,9 +2,16 @@
 import { formatCode, normalizePhone } from "@pedo/shared";
 
 /** A WhatsApp click-to-chat link: opens the chat on the clinic phone with the message written; she presses send. */
-export function whatsappLink(phone: string, message: string): string {
+export function whatsappLink(phone: string, message?: string): string {
   const e164 = normalizePhone(phone) ?? phone;
-  return `https://wa.me/${e164.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
+  const chat = `https://wa.me/${e164.replace(/\D/g, "")}`;
+  return message ? `${chat}?text=${encodeURIComponent(message)}` : chat;
+}
+
+/** A phone call link to the guardian's registered number; on a phone it opens the dialler. */
+export function callLink(phone: string): string {
+  const e164 = normalizePhone(phone) ?? phone;
+  return `tel:${e164.replace(/[^\d+]/g, "")}`;
 }
 
 /** The invitation or reset message, in Arabic and English, with the code and where to use it (roles.md 5-6). */

@@ -9,7 +9,7 @@ import { Field, SelectField } from "../../design/field.tsx";
 import { errorCodeOf } from "../../hooks/errors.ts";
 import { useGuardianEdit, useGuardians } from "../../hooks/use-reception.ts";
 import { useLang } from "../../i18n/i18n.ts";
-import { codeMessage, whatsappLink } from "./reception-models.ts";
+import { callLink, codeMessage, whatsappLink } from "./reception-models.ts";
 
 type Guardian = ChildGuardians["guardians"][number];
 type Sent = { kind: "invite" | "reset"; phone: string; code: string };
@@ -59,6 +59,21 @@ function CloseControl({ childId, guardianId }: { childId: number; guardianId: nu
   );
 }
 
+/** Reach a guardian on her registered number: a WhatsApp chat or a phone call from the clinic phone. */
+function ContactLinks({ phone }: { phone: string }) {
+  const { t } = useLang();
+  return (
+    <>
+      <ButtonLink variant="secondary" href={whatsappLink(phone)} target="_blank" rel="noreferrer">
+        {t("calls.send")}
+      </ButtonLink>
+      <ButtonLink variant="secondary" href={callLink(phone)}>
+        {t("calls.call")}
+      </ButtonLink>
+    </>
+  );
+}
+
 function GuardianRow({ childId, g, onSent }: { childId: number; g: Guardian; onSent: (s: Sent) => void }) {
   const { t } = useLang();
   const { invite, reset } = useGuardianEdit(childId);
@@ -80,6 +95,7 @@ function GuardianRow({ childId, g, onSent }: { childId: number; g: Guardian; onS
         </span>
       </span>
       <Pill tone={STATUS_TONE[g.status]}>{t(`guard.status${g.status}`)}</Pill>
+      {g.status !== "CLOSED" ? <ContactLinks phone={g.phone} /> : null}
       {g.status === "INVITED" ? (
         <Button variant="secondary" disabled={invite.isPending} onClick={resend}>
           {t("guard.resend")}

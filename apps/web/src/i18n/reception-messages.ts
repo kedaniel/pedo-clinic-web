@@ -56,11 +56,13 @@ export const recEn = {
   "guard.taken": "This number belongs to another account.",
   "guard.badPhone": "Check the mobile number, for example 0100 123 4567.",
   "calls.title": "Call list",
-  "calls.hint": "Vaccines and follow-ups due in the next 3 days. Tap to open WhatsApp with the message written.",
+  "calls.hint":
+    "Vaccines and follow-ups due in the next 3 days. Tap WhatsApp to open the chat with the message written, or Call to phone her.",
   "calls.empty": "Nothing due in the next 3 days.",
   "calls.vaccine": "{name}, dose {n}",
   "calls.followUp": "Follow-up visit",
   "calls.send": "WhatsApp",
+  "calls.call": "Call",
   "mine.today": "What you recorded today",
   "mine.none": "Nothing recorded today.",
 } as const;
@@ -121,11 +123,13 @@ export const recAr: Record<keyof typeof recEn, string> = {
   "guard.taken": "هذا الرقم مسجل لحساب آخر.",
   "guard.badPhone": "راجعي رقم الموبايل، مثل ٠١٠٠ ١٢٣ ٤٥٦٧.",
   "calls.title": "قائمة الاتصال",
-  "calls.hint": "تطعيمات ومتابعات موعدها خلال ٣ أيام. اضغطي لفتح واتساب والرسالة مكتوبة.",
+  "calls.hint":
+    "تطعيمات ومتابعات موعدها خلال ٣ أيام. اضغطي واتساب لفتح المحادثة والرسالة مكتوبة، أو اتصال للاتصال بها.",
   "calls.empty": "لا شيء موعده خلال ٣ أيام.",
   "calls.vaccine": "{name}، الجرعة {n}",
   "calls.followUp": "زيارة متابعة",
   "calls.send": "واتساب",
+  "calls.call": "اتصال",
   "mine.today": "ما سجّلتِه اليوم",
   "mine.none": "لم تسجلي شيئًا اليوم.",
 };

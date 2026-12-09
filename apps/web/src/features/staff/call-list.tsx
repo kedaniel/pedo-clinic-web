@@ -6,7 +6,7 @@ import { Card } from "../../design/card.tsx";
 import { useCallList } from "../../hooks/use-reception.ts";
 import { childName, formatDay, useLang } from "../../i18n/i18n.ts";
 import { Async, Page } from "../guardian/parts.tsx";
-import { whatsappLink } from "./reception-models.ts";
+import { callLink, whatsappLink } from "./reception-models.ts";
 import { staffHref } from "./routes.ts";
 
 function Row({ item }: { item: CallList["items"][number] }) {
@@ -34,6 +34,9 @@ function Row({ item }: { item: CallList["items"][number] }) {
       </span>
       <ButtonLink href={whatsappLink(item.guardian.phone, item.message)} target="_blank" rel="noreferrer">
         {t("calls.send")}
+      </ButtonLink>
+      <ButtonLink variant="secondary" href={callLink(item.guardian.phone)}>
+        {t("calls.call")}
       </ButtonLink>
     </li>
   );
