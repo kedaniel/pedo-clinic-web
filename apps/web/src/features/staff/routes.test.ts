@@ -6,6 +6,7 @@ test("staff routes parse and print back; anything else is the queue", () => {
   for (const route of [
     { name: "queue" },
     { name: "children" },
+    { name: "vaccines" },
     { name: "child", id: 12 },
     { name: "visit", id: 7 },
   ] as const) {

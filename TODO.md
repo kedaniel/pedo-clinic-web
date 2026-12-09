@@ -6,8 +6,8 @@ Each item says why it waits. Remove it when done, in the same PR.
 
 - **Questions for the doctor**: growth standard (WHO or CDC), ages and whether guardians see percentiles
   (blocks plan D3); record retention period after the last visit; the newborn jaundice chart tool.
-- **Vaccination schedule data** with minimum ages and minimum gaps per dose, and the products the clinic offers
-  (blocks plan B5; A4 uses a fake schedule).
+- **Vaccination schedule data**: the clinic card (2026-12-09) gives recommended ages only. The doctor enters
+  minimum ages and gaps on the Vaccines screen (plan B5) before the clinic relies on catch-up dates.
 - **Medicines list**: Karen checks for a free, openly licensed list; otherwise the doctor's spreadsheet of his
   50 to 100 most prescribed medicines (blocks plan B3).
 - **Education booklet content** by age stage (the template comes first, plan A6).
@@ -27,7 +27,9 @@ Each item says why it waits. Remove it when done, in the same PR.
   (`apps/backend/src/lib/reminders/channels.ts`); the request route and screen are still to do.
 - GitHub pauses scheduled workflows after 60 days without repository activity: if reminders stop, re-enable
   "Daily jobs" in the Actions tab.
-- Sticker reveal and sticker book (ui.md 4): after plan B5 records real doses.
+- Sticker reveal and sticker book (ui.md 4): plan B5 now records real doses.
+- Printed vaccine schedule with the invitation QR code (vaccinations.md 6): after plan C1 issues invitation
+  codes; needs a QR library (Karen's approval).
 - Refresh request timeout (15 s) in `apps/web/src/api/client.ts`; today a hung refresh waits for the browser.
 - Length and head circumference at visits: with the growth ruling (plan D3).
 

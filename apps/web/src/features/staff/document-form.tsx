@@ -89,7 +89,7 @@ function LanguagePicker({ value, onChange }: { value: "AR" | "EN"; onChange: (v:
   );
 }
 
-function TextBox({
+export function TextBox({
   label,
   value,
   onChange,

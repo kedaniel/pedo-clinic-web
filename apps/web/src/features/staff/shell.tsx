@@ -11,6 +11,7 @@ import { PrintScreen } from "./print.tsx";
 import { QueueScreen } from "./queue.tsx";
 import { parseStaffRoute, staffHref, type StaffRoute } from "./routes.ts";
 import { SearchScreen } from "./search.tsx";
+import { VaccineCatalogueScreen } from "./vaccine-catalogue.tsx";
 import { VisitScreen } from "./visit.tsx";
 
 function subscribeHash(cb: () => void): () => void {
@@ -24,6 +25,7 @@ function screenOf(route: StaffRoute, role: Role, denied: ReactNode): ReactNode {
   if (route.name === "print") return <PrintScreen id={route.id} />;
   if (route.name === "children") return <SearchScreen />;
   if (route.name === "medicines") return can(role, "medicine.manage") ? <MedicinesScreen /> : denied;
+  if (route.name === "vaccines") return can(role, "vaccine.manageProducts") ? <VaccineCatalogueScreen /> : denied;
   return can(role, "visit.readClinical") ? <QueueScreen /> : denied;
 }
 
@@ -61,6 +63,7 @@ export function StaffApp({ role }: { role: Role }) {
     ...(can(role, "visit.readClinical") ? [{ name: "queue", label: t("staff.queue") } as const] : []),
     { name: "children", label: t("staff.children") } as const,
     ...(can(role, "medicine.manage") ? [{ name: "medicines", label: t("med.title") } as const] : []),
+    ...(can(role, "vaccine.manageProducts") ? [{ name: "vaccines", label: t("vax.title") } as const] : []),
   ];
   const current =
     route.name === "child" ? "children" : route.name === "visit" || route.name === "print" ? "queue" : route.name;

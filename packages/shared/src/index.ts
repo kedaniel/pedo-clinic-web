@@ -73,3 +73,14 @@ export type { ImportResult, Medicine, MedicineInput, MedicineList } from "./medi
 export { documentRequestSchema, visitDocumentsSchema } from "./documents.ts";
 export type { DocumentRequest, VisitDocuments } from "./documents.ts";
 export { checkDose, matchesAllergy, suggestDose } from "./rules/dose.ts";
+export {
+  childVaccinePlanSchema,
+  diseaseRequestSchema,
+  giveDoseRequestSchema,
+  overrideRequestSchema,
+  productRequestSchema,
+  reviewDoseRequestSchema,
+  vaccineCatalogueSchema,
+  vaccinePlanRequestSchema,
+} from "./vaccine-admin.ts";
+export type { ChildVaccinePlan, ProductRequest, VaccineCatalogue } from "./vaccine-admin.ts";

@@ -24,7 +24,9 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
 
 ## Deferred (and why)
 
-- Schedule content with minimum ages and gaps: Karen supplies it. Blocks the vaccination plan.
+- Schedule content with minimum ages and gaps: the doctor enters them in the app (plan B5); the clinic card
+  uploaded 2026-12-09 has recommended ages only.
+- Printed schedule with the QR code: waits for invitation codes (chunk C) and a QR dependency.
 - Photo of the vaccination card: needs file storage.
 
 ## Out of scope

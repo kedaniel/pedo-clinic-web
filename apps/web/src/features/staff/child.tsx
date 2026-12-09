@@ -1,5 +1,5 @@
 // A child's profile for the doctor (plan B1): the red allergy banner, allergies and long-term conditions he
-// records, and the first foods the family ticked (medicines.md 6-8).
+// records, the first foods the family ticked (medicines.md 6-8) and the vaccine plan (vaccinations.md 3-5).
 import { FOODS, type ChildProfile } from "@pedo/shared";
 import { useState, type FormEvent } from "react";
 import { Avatar } from "../../design/art.tsx";
@@ -13,6 +13,7 @@ import { childName, formatDay, useLang } from "../../i18n/i18n.ts";
 import { ageText } from "../guardian/models.ts";
 import { Async, Page } from "../guardian/parts.tsx";
 import { AllergyForm } from "./allergy-form.tsx";
+import { ChildVaccines } from "./child-vaccines.tsx";
 import { VisitHistory } from "./history.tsx";
 import { AllergyBanner, allergyName } from "./parts.tsx";
 
@@ -156,6 +157,7 @@ export function StaffChildScreen({ id }: { id: number }) {
               <>
                 <VisitHistory childId={child.id} />
                 <Medical child={child} />
+                <ChildVaccines childId={child.id} />
               </>
             )}
           </>

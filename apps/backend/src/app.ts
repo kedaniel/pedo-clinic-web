@@ -6,6 +6,7 @@ import { errorHandler, unknownRoute } from "./lib/http/error-handler.ts";
 import { authRouter } from "./routes/auth.ts";
 import { childrenRouter } from "./routes/children.ts";
 import { clinicRouter } from "./routes/clinic.ts";
+import { vaccinesRouter } from "./routes/vaccines.ts";
 import { visitsRouter } from "./routes/visits.ts";
 import { documentsRouter } from "./routes/documents.ts";
 import { healthRouter } from "./routes/health.ts";
@@ -22,6 +23,7 @@ export const ROUTERS = [
   jobsRouter,
   clinicRouter,
   visitsRouter,
+  vaccinesRouter,
 ];
 
 export function createApp(): Express {

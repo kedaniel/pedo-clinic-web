@@ -10,6 +10,7 @@ import { useVisit, useVisitEdit } from "../../hooks/use-visits.ts";
 import { formatDay, useLang } from "../../i18n/i18n.ts";
 import { Async, Page } from "../guardian/parts.tsx";
 import { Comments } from "./comments.tsx";
+import { GiveVaccine } from "./give-vaccine.tsx";
 import { DocumentsCard } from "./documents.tsx";
 import { canSetFollowUp, feeOf, gramsOf, kgOf, type Fee } from "./models.ts";
 import { AllergyBanner, ChildRow } from "./parts.tsx";
@@ -151,6 +152,7 @@ function VisitBody({ visit }: { visit: VisitDetail }) {
         </Card>
       </div>
       <Comments visit={visit} />
+      <GiveVaccine visit={visit} />
       <DocumentsCard visitId={visit.id} />
     </>
   );

@@ -4,6 +4,7 @@ export type StaffRoute =
   | { name: "queue" }
   | { name: "children" }
   | { name: "medicines" }
+  | { name: "vaccines" }
   | { name: "child"; id: number }
   | { name: "visit"; id: number }
   | { name: "print"; id: number };
@@ -16,6 +17,7 @@ export function parseStaffRoute(hash: string): StaffRoute {
   if (head === "print" && id && /^\d+$/.test(id)) return { name: "print", id: Number(id) };
   if (head === "children") return { name: "children" };
   if (head === "medicines") return { name: "medicines" };
+  if (head === "vaccines") return { name: "vaccines" };
   return { name: "queue" };
 }
 

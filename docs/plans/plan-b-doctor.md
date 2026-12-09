@@ -47,4 +47,7 @@ queue for that day without touching anything else. The demo doctor signs in as `
 
 ## Left out, and why
 
-- not yet
+- **Printed vaccine schedule with the invitation QR code** (vaccinations.md 6): needs a QR dependency (Karen's
+  approval) and invitation codes from the receptionist's screens (chunk C). Moved to `TODO.md`.
+- **Bill line for a dose given at a visit**: the dose is recorded in B5; the bill that charges it is opened by
+  the receptionist (chunk C) using the prices from B6.
