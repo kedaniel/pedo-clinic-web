@@ -1,6 +1,7 @@
 // Loads FAKE demo data: staff, branches, prices, medicines, a fake vaccine schedule and three families.
-// Local throwaway databases, or a preview database through .github/workflows/demo-data-preview.yml (DECISIONS.md
-// 17). Never production. Public repo: invented people only; the shared demo password is not a secret.
+// Local throwaway databases, a preview database through .github/workflows/demo-data-preview.yml (DECISIONS.md
+// 17), or production before launch through .github/workflows/demo-data-production.yml while it holds no real
+// account (DECISIONS.md 32). Public repo: invented people only; the shared demo password is not a secret.
 import { dayInZone, formatCode } from "@pedo/shared";
 import { inviteGuardian } from "../src/lib/accounts/guardians.ts";
 import { acceptInvite, createInvite } from "../src/lib/auth/invites.ts";
@@ -19,11 +20,26 @@ async function staffAccount(email: string, name: string, role: "DOCTOR" | "RECEP
   return (await db().user.findUniqueOrThrow({ where: { email }, select: { id: true } })).id;
 }
 
+/** Before launch, production may hold only demo accounts; one real account stops the loader (DECISIONS.md 32). */
+async function assertNoRealAccounts(): Promise<void> {
+  const real = await db().user.count({
+    where: {
+      OR: [
+        { role: { not: "GUARDIAN" }, NOT: { email: { endsWith: "@demo.pedo.test" } } },
+        { role: "GUARDIAN", NOT: { name: { startsWith: "Demo " } } },
+      ],
+    },
+  });
+  if (real > 0)
+    throw new Error(`Refusing: this database has ${real} real account(s). Demo data is for before launch only.`);
+}
+
 const today = () => dayInZone(new Date(), config().clinicTimeZone);
 
 async function main(): Promise<void> {
   const url = assertDemoTarget(process.env);
   console.log(`Loading demo data into ${url.hostname}${url.pathname}`);
+  if (process.env.DEMO_TARGET === "production-prelaunch") await assertNoRealAccounts();
   if ((await db().branch.count()) > 0) {
     const opened = await db().$transaction((tx) => openTodaysQueue(tx, clinicDayRange(today()).from, new Date()));
     console.log(`This database already has clinic data. Opened ${opened} visits in today's queue.`);

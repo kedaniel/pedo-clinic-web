@@ -2,6 +2,12 @@
 
 Each item says why it waits. Remove it when done, in the same PR.
 
+## Before launch (Karen decides the day)
+
+- **Remove the demo accounts and the switcher from the live site** (DECISIONS.md 32): set
+  `DEMO_ON_LIVE_BEFORE_LAUNCH` to false in `apps/web/src/config.ts`, and empty the production database of demo
+  data (a reviewed one-off step, Karen only), before any real family or staff account is created.
+
 ## Waiting on Karen
 
 - **Questions for the doctor**: growth standard (WHO or CDC), ages and whether guardians see percentiles

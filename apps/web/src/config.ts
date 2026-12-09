@@ -8,8 +8,16 @@ export const API_URL: string =
   "http://localhost:4000";
 
 /**
- * The demo profile switcher (DECISIONS.md 30) shows only on a Vercel preview build or on this computer, where the
- * database holds the fake demo accounts. A production build never has it: VITE_PREVIEW_API_URL is empty there.
+ * Before launch the live site carries the fake demo accounts too, so Karen can try it (DECISIONS.md 32). Set to
+ * false, and remove the demo data, before real families use the app (TODO.md, "Before launch").
+ */
+const DEMO_ON_LIVE_BEFORE_LAUNCH = true;
+
+/**
+ * The demo profile switcher (DECISIONS.md 30) shows on a Vercel preview build, on this computer, and on the live
+ * site while DEMO_ON_LIVE_BEFORE_LAUNCH is true.
  */
 export const DEMO_SWITCHER: boolean =
-  Boolean(import.meta.env.VITE_PREVIEW_API_URL) || ["localhost", "127.0.0.1"].includes(window.location.hostname);
+  DEMO_ON_LIVE_BEFORE_LAUNCH ||
+  Boolean(import.meta.env.VITE_PREVIEW_API_URL) ||
+  ["localhost", "127.0.0.1"].includes(window.location.hostname);

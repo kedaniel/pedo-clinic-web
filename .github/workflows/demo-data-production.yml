@@ -1,0 +1,41 @@
+name: Load demo data into production (before launch only, Karen only)
+
+# Loads the FAKE demo accounts and families into the production database so the live site can be tried before
+# launch (DECISIONS.md 32). The loader refuses if production holds any real account, and refuses without the
+# typed confirmation. Remove the demo data and the switcher before launch (TODO.md, "Before launch").
+# Needs the repository secret PRODUCTION_DIRECT_DATABASE_URL and an up-to-date schema (run "Migrate production
+# database" first). Prints only the host, never the URL.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type "load demo data before launch" to confirm
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  demo-data:
+    if: github.ref == 'refs/heads/main' && inputs.confirm == 'load demo data before launch'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      DATABASE_URL: ${{ secrets.PRODUCTION_DIRECT_DATABASE_URL }}
+      DIRECT_DATABASE_URL: ${{ secrets.PRODUCTION_DIRECT_DATABASE_URL }}
+      DEMO_TARGET: production-prelaunch
+      DEMO_CONFIRM: ${{ inputs.confirm }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node -e 'console.log("Target host:", new URL(process.env.DATABASE_URL).hostname)'
+      - name: Load demo data
+        run: |
+          export JWT_SECRET="$(openssl rand -hex 32)"
+          pnpm --filter @pedo/backend db:seed | tee -a "$GITHUB_STEP_SUMMARY"

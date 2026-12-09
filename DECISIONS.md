@@ -109,3 +109,9 @@ a new entry that supersedes it.
     the receptionist collected (bill lines minus the discount), so an uncollected bill counts on the day it is
     paid, not the day of the visit. A report covers at most a year so one request stays small on the free tier.
     A wrong expense is deleted by the doctor and recorded again; editing was not ruled and is not built.
+32. **Demo accounts on the live site before launch** (Karen, 2026-12-09: "load the switching and the demo
+    accounts to live site and before we launch it we will remove them"). This amends 17 and 30 until launch:
+    the switcher shows on the live site while `DEMO_ON_LIVE_BEFORE_LAUNCH` is true, and the manual workflow
+    `.github/workflows/demo-data-production.yml` loads the fake data into production after a typed confirmation.
+    The loader refuses if production holds any real account, because the demo password is public and the demo
+    doctor sees every child. Removing both is the first item under "Before launch" in `TODO.md`.
