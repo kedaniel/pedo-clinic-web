@@ -31,3 +31,5 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
 ## Checked by
 
 - `packages/shared/src/rules/dose.test.ts` and `packages/shared/src/rules/age.test.ts`
+- `apps/backend/tests/integration/doctor-medicines.test.ts`, `apps/backend/tests/integration/doctor-documents.test.ts`
+  and `apps/backend/tests/integration/doctor-api.test.ts` (list, import, acknowledged warnings, allergies)

@@ -27,6 +27,8 @@ export const CAPABILITIES = {
   "visit.writeClinical": [D],
   /** Shared comments and final documents of a guardian's own children. */
   "visit.readShared": [G],
+  /** A final prescription or school report: the doctor prints it, guardians read their own (visits.md 6). */
+  "document.print": [D, G],
   "medicine.manage": [D],
   "vaccine.manageProducts": [D],
   "vaccine.planChild": [D],

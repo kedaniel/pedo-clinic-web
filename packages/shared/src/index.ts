@@ -49,3 +49,57 @@ export {
   reminderSettingsSchema,
 } from "./reminders.ts";
 export type { ReminderSettings } from "./reminders.ts";
+export { addAllergyRequestSchema, addChronicRequestSchema, queueSchema } from "./staff.ts";
+export type { AddAllergyRequest, Queue } from "./staff.ts";
+export {
+  addCommentRequestSchema,
+  childVisitsSchema,
+  EDIT_WINDOW_HOURS,
+  editCommentRequestSchema,
+  updateVisitRequestSchema,
+  visitDetailSchema,
+} from "./visits.ts";
+export type { AddCommentRequest, ChildVisits, EditCommentRequest, UpdateVisitRequest, VisitDetail } from "./visits.ts";
+export { freeFollowUpUntil, isFreeFollowUp, lastPaidVisitDay } from "./rules/follow-up.ts";
+export {
+  importRequestSchema,
+  importResultSchema,
+  MEDICINE_CSV_COLUMNS,
+  medicineInputSchema,
+  medicineListSchema,
+  parseMedicinesCsv,
+} from "./medicines.ts";
+export type { ImportResult, Medicine, MedicineInput, MedicineList } from "./medicines.ts";
+export { documentRequestSchema, visitDocumentsSchema } from "./documents.ts";
+export type { DocumentRequest, VisitDocuments } from "./documents.ts";
+export { checkDose, matchesAllergy, suggestDose } from "./rules/dose.ts";
+export {
+  childVaccinePlanSchema,
+  diseaseRequestSchema,
+  giveDoseRequestSchema,
+  overrideRequestSchema,
+  productRequestSchema,
+  reviewDoseRequestSchema,
+  vaccineCatalogueSchema,
+  vaccinePlanRequestSchema,
+} from "./vaccine-admin.ts";
+export type { ChildVaccinePlan, ProductRequest, VaccineCatalogue } from "./vaccine-admin.ts";
+export {
+  categoryRequestSchema,
+  expenseCategoriesSchema,
+  expenseListSchema,
+  expenseRequestSchema,
+  financeReportSchema,
+  namePairRequestSchema,
+  pricesRequestSchema,
+  pricesSchema,
+  reportRangeSchema,
+} from "./finance.ts";
+export type {
+  ExpenseCategories,
+  ExpenseList,
+  ExpenseRequest,
+  FinanceReport,
+  Prices,
+  PricesRequest,
+} from "./finance.ts";

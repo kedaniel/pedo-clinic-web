@@ -60,3 +60,13 @@ export function formatWeekday(lang: Lang, day: string, weekday: "short" | "long"
 export function childName(lang: Lang, child: { nameAr: string; nameEn: string | null }): string {
   return lang === "en" && child.nameEn ? child.nameEn : child.nameAr;
 }
+
+/** Piastres as Egyptian pounds ("EGP 500", "٥٠٠ ج.م."), with piastres only when there are any. */
+export function formatMoney(lang: Lang, piastres: number): string {
+  return new Intl.NumberFormat(lang === "ar" ? "ar-EG" : "en-GB", {
+    style: "currency",
+    currency: "EGP",
+    minimumFractionDigits: piastres % 100 === 0 ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(piastres / 100);
+}

@@ -6,8 +6,10 @@ import { inviteGuardian } from "../src/lib/accounts/guardians.ts";
 import { acceptInvite, createInvite } from "../src/lib/auth/invites.ts";
 import { config } from "../src/lib/config.ts";
 import { db, disconnectDb } from "../src/lib/db.ts";
+import { clinicDayRange } from "../src/lib/days.ts";
 import { createCatalogue } from "./demo/catalogue.ts";
 import { createFamilies } from "./demo/families.ts";
+import { openTodaysQueue } from "./demo/queue.ts";
 import { assertDemoTarget } from "./demo/guard.ts";
 
 const DEMO_PASSWORD = "demo-password-123";
@@ -17,21 +19,28 @@ async function staffAccount(email: string, name: string, role: "DOCTOR" | "RECEP
   return (await db().user.findUniqueOrThrow({ where: { email }, select: { id: true } })).id;
 }
 
+const today = () => dayInZone(new Date(), config().clinicTimeZone);
+
 async function main(): Promise<void> {
   const url = assertDemoTarget(process.env);
   console.log(`Loading demo data into ${url.hostname}${url.pathname}`);
   if ((await db().branch.count()) > 0) {
-    console.log("This database already has clinic data. Nothing loaded.");
+    const opened = await db().$transaction((tx) => openTodaysQueue(tx, clinicDayRange(today()).from, new Date()));
+    console.log(`This database already has clinic data. Opened ${opened} visits in today's queue.`);
     return;
   }
   const staff = {
     doctorId: await staffAccount("doctor@demo.pedo.test", "Demo Doctor", "DOCTOR"),
     receptionistId: await staffAccount("reception@demo.pedo.test", "Demo Receptionist", "RECEPTIONIST"),
   };
-  const today = dayInZone(new Date(), config().clinicTimeZone);
-  const guardians = await db().$transaction(async (tx) => createFamilies(tx, await createCatalogue(tx), staff, today), {
-    timeout: 120_000,
-  });
+  const guardians = await db().$transaction(
+    async (tx) => {
+      const families = await createFamilies(tx, await createCatalogue(tx), staff, today());
+      await openTodaysQueue(tx, clinicDayRange(today()).from, new Date());
+      return families;
+    },
+    { timeout: 120_000 },
+  );
   const pending: string[] = [];
   for (const g of guardians) {
     const { code } = await inviteGuardian(g);

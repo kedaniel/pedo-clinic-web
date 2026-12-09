@@ -12,3 +12,4 @@ Steps marked `[KAREN]` are for Karen only (production database, deploy, merge, a
 | `docs/plans/roadmap.md`            | Agreed    |
 | `docs/plans/plan-f-foundation.md`  | Done      |
 | `docs/plans/plan-a-mother.md`      | In review |
+| `docs/plans/plan-b-doctor.md`      | In review |

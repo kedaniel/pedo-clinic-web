@@ -1,0 +1,86 @@
+// The doctor's data (plan B). Every answer is parsed with the shared contract.
+import {
+  importResultSchema,
+  medicineListSchema,
+  myChildrenSchema,
+  queueSchema,
+  type AddAllergyRequest,
+  type MedicineInput,
+} from "@pedo/shared";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { z } from "zod";
+import { apiGet, apiSend } from "../api/client.ts";
+import { queryKeys } from "./query-keys.ts";
+
+export function useQueue() {
+  return useQuery({
+    queryKey: queryKeys.queue(),
+    queryFn: () => apiGet(queueSchema, "/queue"),
+    refetchInterval: 60_000,
+  });
+}
+
+/** Staff search; nothing is fetched until the text is long enough to narrow it. */
+export function useChildSearch(text: string) {
+  const q = text.trim();
+  return useQuery({
+    queryKey: queryKeys.childSearch(q),
+    queryFn: () => apiGet(myChildrenSchema, `/children?q=${encodeURIComponent(q)}`),
+    enabled: q.length >= 2,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** The medicines pick list (30 matches), or the whole managed list with `all`. */
+export function useMedicineOptions(text: string, all = false) {
+  const q = text.trim();
+  return useQuery({
+    queryKey: queryKeys.medicines(q, all),
+    queryFn: () => apiGet(medicineListSchema, `/medicines?q=${encodeURIComponent(q)}${all ? "&all=1" : ""}`),
+    placeholderData: keepPreviousData,
+  });
+}
+
+const created = z.object({ id: z.number() });
+
+/** Adds or removes an allergy or a chronic condition, then reloads the profile and the queue flags. */
+export function useMedicalEdit(childId: number) {
+  const client = useQueryClient();
+  const refresh = async () => {
+    await client.invalidateQueries({ queryKey: queryKeys.child(childId) });
+    await client.invalidateQueries({ queryKey: queryKeys.queue() });
+  };
+  const base = `/children/${childId}`;
+  return {
+    addAllergy: useMutation({
+      mutationFn: (body: AddAllergyRequest) => apiSend(created, "POST", `${base}/allergies`, body),
+      onSuccess: () => void refresh(),
+    }),
+    addChronic: useMutation({
+      mutationFn: (name: string) => apiSend(created, "POST", `${base}/chronic`, { name }),
+      onSuccess: () => void refresh(),
+    }),
+    remove: useMutation({
+      mutationFn: ({ what, id }: { what: "allergies" | "chronic"; id: number }) =>
+        apiSend(z.undefined(), "DELETE", `${base}/${what}/${id}`),
+      onSuccess: () => void refresh(),
+    }),
+  };
+}
+
+/** Adding, editing and importing medicines; each reloads every medicines list. */
+export function useMedicineEdit() {
+  const client = useQueryClient();
+  const refresh = () => void client.invalidateQueries({ queryKey: queryKeys.medicinesAll() });
+  return {
+    save: useMutation({
+      mutationFn: ({ id, input }: { id: number | null; input: MedicineInput }) =>
+        id ? apiSend(z.undefined(), "PUT", `/medicines/${id}`, input) : apiSend(created, "POST", "/medicines", input),
+      onSuccess: refresh,
+    }),
+    importCsv: useMutation({
+      mutationFn: (csv: string) => apiSend(importResultSchema, "POST", "/medicines/import", { csv }),
+      onSuccess: refresh,
+    }),
+  };
+}

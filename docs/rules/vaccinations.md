@@ -24,7 +24,9 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
 
 ## Deferred (and why)
 
-- Schedule content with minimum ages and gaps: Karen supplies it. Blocks the vaccination plan.
+- Schedule content with minimum ages and gaps: the doctor enters them in the app (plan B5); the clinic card
+  uploaded 2026-12-09 has recommended ages only.
+- Printed schedule with the QR code: waits for invitation codes (chunk C) and a QR dependency.
 - Photo of the vaccination card: needs file storage.
 
 ## Out of scope
@@ -33,6 +35,8 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
 
 ## Checked by
 
+- `apps/backend/tests/integration/doctor-vaccines.test.ts` (rulings 1-3 and 5: products and rules, the child's
+  plan, overrides, doses given at a visit, verifying or rejecting a guardian's report)
 - `apps/backend/tests/integration/reminders.test.ts`, `apps/backend/tests/unit/reminders.test.ts` (rulings 7-8)
 - `packages/shared/src/rules/vaccines.test.ts` (per product; counting a combination dose per disease waits for
   the real schedule, plan B5)

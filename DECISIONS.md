@@ -91,3 +91,21 @@ a new entry that supersedes it.
     CORS (`previewWebOrigin` in `apps/backend/src/lib/config.ts`). One shared `VITE_API_URL` sent previews to the
     production API, which has no demo data. Vercel Authentication stays on for website previews but must be off
     for the API project, because a cross-origin request cannot carry the Vercel login.
+    The preview build also learns its branch host from Vercel (`VERCEL_BRANCH_URL`, in
+    `apps/web/vite.config.ts`), so a deployment's own link (not only the branch link) reaches the same API
+    preview, and that API allows any website preview link of the same Vercel team.
+29. **A preview API uses only `PREVIEW_DATABASE_URL`** (2026-12-08), the pooled connection string of the Neon
+    preview branch that holds the fake demo data, set in Vercel for Preview. Without it a preview refuses to
+    start (`databaseUrlFor` in `apps/backend/src/lib/config.ts`). The Vercel-Neon link for the API project broke
+    ("Store project connection not found"), so the per-preview branch was never injected and the preview read
+    the production database through `DATABASE_URL`. Relying on the integration alone made that failure silent;
+    this makes it loud. All previews share the one demo branch, which is enough until the staff screens exist.
+30. **A demo profile switcher for testing** (Karen, 2026-12-09, as in the earlier project): a "Switch profile
+    (demo)" button signs in as the doctor, a mother, a father, a grandmother or the receptionist from the fake
+    demo data. It uses the normal login with the public demo password, so the server has no back door. It shows
+    only on a Vercel preview build or on localhost (`DEMO_SWITCHER` in `apps/web/src/config.ts`); a production
+    build has no preview API host, so it never renders there, and production has no demo accounts anyway.
+31. **The doctor's report dates income by collection and expenses by the day spent** (plan B6). Income is what
+    the receptionist collected (bill lines minus the discount), so an uncollected bill counts on the day it is
+    paid, not the day of the visit. A report covers at most a year so one request stays small on the free tier.
+    A wrong expense is deleted by the doctor and recorded again; editing was not ruled and is not built.

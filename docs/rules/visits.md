@@ -35,4 +35,5 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
 
 ## Checked by
 
-- not yet
+- `apps/backend/tests/integration/doctor-visits.test.ts` (24-hour window, revisions, sharing, follow-up) and
+  `apps/backend/tests/integration/doctor-documents.test.ts` (documents, replacement, what guardians see)

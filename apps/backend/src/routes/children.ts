@@ -1,5 +1,7 @@
 import { Router } from "express";
 import {
+  addAllergyRequestSchema,
+  addChronicRequestSchema,
   childProfileSchema,
   foodCodeSchema,
   foodTickRequestSchema,
@@ -11,6 +13,7 @@ import {
 } from "@pedo/shared";
 import { authOf } from "../lib/auth/require-auth.ts";
 import { tickFood, untickFood } from "../lib/children/foods.ts";
+import { addAllergy, addChronic, removeAllergy, removeChronic } from "../lib/children/medical.ts";
 import { clinicToday } from "../lib/days.ts";
 import { idParam, notFound, parseOr400 } from "../lib/http/helpers.ts";
 import { noContent, ok } from "../lib/http/respond.ts";
@@ -22,10 +25,11 @@ import { reportDose } from "../lib/vaccines/report-dose.ts";
 
 export const childrenRouter = Router();
 
-childrenRouter.get("/children", ...requireCapability("child.read"), async (_req, res) => {
+childrenRouter.get("/children", ...requireCapability("child.read"), async (req, res) => {
+  const text = typeof req.query.q === "string" ? req.query.q.slice(0, 50) : "";
   ok<{ today: string; children: ChildSummary[] }>(res, {
     today: clinicToday(),
-    children: await listChildren(authOf(res)),
+    children: await listChildren(authOf(res), text),
   });
 });
 
@@ -63,4 +67,24 @@ childrenRouter.post("/children/:id/vaccine-reports", ...requireCapability("vacci
   const body = parseOr400(reportDoseRequestSchema, req.body);
   const id = await reportDose(authOf(res), idParam(req), body, clinicToday());
   ok(res, { id }, 201);
+});
+
+childrenRouter.post("/children/:id/allergies", ...requireCapability("medical.write"), async (req, res) => {
+  const body = parseOr400(addAllergyRequestSchema, req.body);
+  ok(res, { id: await addAllergy(authOf(res).userId, idParam(req), body) }, 201);
+});
+
+childrenRouter.delete("/children/:id/allergies/:itemId", ...requireCapability("medical.write"), async (req, res) => {
+  await removeAllergy(idParam(req), idParam(req, "itemId"));
+  noContent(res);
+});
+
+childrenRouter.post("/children/:id/chronic", ...requireCapability("medical.write"), async (req, res) => {
+  const body = parseOr400(addChronicRequestSchema, req.body);
+  ok(res, { id: await addChronic(authOf(res).userId, idParam(req), body.name) }, 201);
+});
+
+childrenRouter.delete("/children/:id/chronic/:itemId", ...requireCapability("medical.write"), async (req, res) => {
+  await removeChronic(idParam(req), idParam(req, "itemId"));
+  noContent(res);
 });

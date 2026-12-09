@@ -29,3 +29,5 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
 
 - `packages/shared/src/rules/follow-up.test.ts` (the free window); database CHECKs in
   `apps/backend/tests/integration/clinic-schema.test.ts`
+- `apps/backend/tests/integration/doctor-finance.test.ts` (rulings 2-6: prices, expenses, the report and who
+  may see it)

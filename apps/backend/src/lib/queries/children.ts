@@ -23,10 +23,24 @@ function toSummary(row: SummaryRow): ChildSummary {
   return { ...row, birthDate: dayOf(row.birthDate) };
 }
 
-/** The caller's children, youngest first (at most 100: guardians have a handful; staff search comes later). */
-export async function listChildren(auth: AuthContext): Promise<ChildSummary[]> {
+/** Name (Arabic or English) or a guardian's mobile number containing the text. Staff search only. */
+function searchWhere(text: string): Prisma.ChildWhereInput {
+  const q = text.trim();
+  if (!q) return {};
+  const digits = q.replace(/\D/g, "").replace(/^0/, "");
+  return {
+    OR: [
+      { nameAr: { contains: q, mode: "insensitive" } },
+      { nameEn: { contains: q, mode: "insensitive" } },
+      ...(digits.length >= 4 ? [{ guardians: { some: { guardian: { phone: { contains: digits } } } } }] : []),
+    ],
+  };
+}
+
+/** The caller's children, youngest first, at most 100. Staff may narrow by a search text. */
+export async function listChildren(auth: AuthContext, text = ""): Promise<ChildSummary[]> {
   const rows = await db().child.findMany({
-    where: childScope(auth),
+    where: { AND: [childScope(auth), auth.role === "GUARDIAN" ? {} : searchWhere(text)] },
     select: summarySelect,
     orderBy: { birthDate: "desc" },
     take: 100,

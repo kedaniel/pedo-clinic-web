@@ -1,6 +1,10 @@
 // Every word on the guardian's screens, in English and Arabic. Keys are checked: Arabic must have every English key.
 // Medical facts (names, dates, doses) come from the server as written; only the words around them live here.
 
+import { staffAr, staffEn } from "./staff-messages.ts";
+import { finAr, finEn } from "./finance-messages.ts";
+import { vaxAr, vaxEn } from "./vaccine-messages.ts";
+
 export const en = {
   appName: "Pedo Clinic",
   "nav.home": "Home",
@@ -130,6 +134,9 @@ export const en = {
   "reminders.emailOn": "Send me email reminders",
   "reminders.emailTaken": "This email belongs to another account.",
   "reminders.saved": "Saved.",
+  ...staffEn,
+  ...vaxEn,
+  ...finEn,
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -263,4 +270,7 @@ export const ar: Record<MessageKey, string> = {
   "reminders.emailOn": "أرسلوا لي التذكيرات بالبريد",
   "reminders.emailTaken": "هذا البريد مسجّل لحساب آخر.",
   "reminders.saved": "تم الحفظ.",
+  ...staffAr,
+  ...vaxAr,
+  ...finAr,
 };

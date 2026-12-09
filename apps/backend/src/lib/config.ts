@@ -8,6 +8,11 @@ const envSchema = z.object({
   PORT: z.preprocess(emptyAsUnset, z.coerce.number().int().positive().default(4000)),
   /** Pooled connection string at runtime (serverless). Migrations use DIRECT_DATABASE_URL via prisma.config.ts. */
   DATABASE_URL: z.preprocess(emptyAsUnset, z.url()),
+  /**
+   * The database a Vercel preview uses instead of DATABASE_URL (DECISIONS.md 29): a Neon preview branch with fake
+   * demo data. A preview without it refuses to start, so a preview can never read or write production.
+   */
+  PREVIEW_DATABASE_URL: z.preprocess(emptyAsUnset, z.url().optional()),
   JWT_SECRET: z.preprocess(emptyAsUnset, z.string().min(32)),
   /** Comma-separated list of web origins allowed by CORS. */
   CORS_ORIGINS: z.preprocess(emptyAsUnset, z.string().default("http://localhost:5173")),
@@ -34,7 +39,7 @@ type Config = {
   port: number;
   databaseUrl: string;
   jwtSecret: Uint8Array;
-  corsOrigins: string[];
+  corsOrigins: (string | RegExp)[];
   clinicTimeZone: string;
   /** Null when not set up: that reminder channel is off and the app says so. */
   webPush: { publicKey: string; privateKey: string; subject: string } | null;
@@ -74,13 +79,29 @@ export function parseOrigins(raw: string): string[] {
 }
 
 /**
- * On a Vercel preview, the website preview of the same branch is allowed too (DECISIONS.md 28):
- * pedo-clinic-api-git-<branch>-<team>.vercel.app allows https://pedo-clinic-web-git-<branch>-<team>.vercel.app.
+ * On a Vercel preview, the website previews are allowed too (DECISIONS.md 28): the branch link
+ * pedo-clinic-web-git-<branch>-<team>.vercel.app, and any deployment link pedo-clinic-web-<id>-<team>.vercel.app
+ * of the same team (the team is the last part of the API's own branch host). Previews hold fake data only.
  */
-export function previewWebOrigin(vercelEnv: string | undefined, branchUrl: string | undefined): string | null {
-  if (vercelEnv !== "preview" || !branchUrl) return null;
-  const match = /^pedo-clinic-api-(git-[a-z0-9-]+\.vercel\.app)$/.exec(branchUrl);
-  return match ? `https://pedo-clinic-web-${match[1]}` : null;
+export function previewWebOrigins(vercelEnv: string | undefined, branchUrl: string | undefined): (string | RegExp)[] {
+  if (vercelEnv !== "preview" || !branchUrl) return [];
+  const match = /^pedo-clinic-api-(git-[a-z0-9-]+-([a-z0-9]+)\.vercel\.app)$/.exec(branchUrl);
+  if (!match) return [];
+  return [
+    `https://pedo-clinic-web-${match[1]}`,
+    new RegExp(`^https://pedo-clinic-web-[a-z0-9-]+-${match[2]}\\.vercel\\.app$`),
+  ];
+}
+
+/** Production and local runs use DATABASE_URL; a Vercel preview only ever uses PREVIEW_DATABASE_URL. */
+export function databaseUrlFor(env: {
+  VERCEL_ENV?: string;
+  DATABASE_URL: string;
+  PREVIEW_DATABASE_URL?: string;
+}): string {
+  if (env.VERCEL_ENV !== "preview") return env.DATABASE_URL;
+  if (!env.PREVIEW_DATABASE_URL) throw new Error("A preview needs PREVIEW_DATABASE_URL; it never uses production.");
+  return env.PREVIEW_DATABASE_URL;
 }
 
 export function config(): Config {
@@ -89,12 +110,9 @@ export function config(): Config {
   cached = {
     env: env.NODE_ENV,
     port: env.PORT,
-    databaseUrl: env.DATABASE_URL,
+    databaseUrl: databaseUrlFor(env),
     jwtSecret: new TextEncoder().encode(env.JWT_SECRET),
-    corsOrigins: [
-      ...parseOrigins(env.CORS_ORIGINS),
-      ...[previewWebOrigin(env.VERCEL_ENV, env.VERCEL_BRANCH_URL)].filter((o): o is string => o !== null),
-    ],
+    corsOrigins: [...parseOrigins(env.CORS_ORIGINS), ...previewWebOrigins(env.VERCEL_ENV, env.VERCEL_BRANCH_URL)],
     clinicTimeZone: env.CLINIC_TIME_ZONE,
     webPush:
       env.WEB_PUSH_PUBLIC_KEY && env.WEB_PUSH_PRIVATE_KEY && env.WEB_PUSH_SUBJECT

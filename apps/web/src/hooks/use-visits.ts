@@ -1,0 +1,70 @@
+// The doctor's visit data (plan B2). Every answer is parsed with the shared contract.
+import {
+  childVisitsSchema,
+  visitDocumentsSchema,
+  type DocumentRequest,
+  visitDetailSchema,
+  type AddCommentRequest,
+  type EditCommentRequest,
+  type UpdateVisitRequest,
+} from "@pedo/shared";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { z } from "zod";
+import { apiGet, apiSend } from "../api/client.ts";
+import { queryKeys } from "./query-keys.ts";
+
+export function useVisit(id: number) {
+  return useQuery({ queryKey: queryKeys.visit(id), queryFn: () => apiGet(visitDetailSchema, `/visits/${id}`) });
+}
+
+export function useChildVisits(childId: number) {
+  return useQuery({
+    queryKey: queryKeys.childVisits(childId),
+    queryFn: () => apiGet(childVisitsSchema, `/children/${childId}/visits`),
+  });
+}
+
+/** Marking, weight, follow-up and comments; each reloads the visit, the queue and the child's visit list. */
+export function useVisitEdit(visitId: number, childId: number) {
+  const client = useQueryClient();
+  const refresh = async () => {
+    await client.invalidateQueries({ queryKey: queryKeys.visit(visitId) });
+    await client.invalidateQueries({ queryKey: queryKeys.queue() });
+    await client.invalidateQueries({ queryKey: queryKeys.childVisits(childId) });
+  };
+  return {
+    update: useMutation({
+      mutationFn: (body: UpdateVisitRequest) => apiSend(z.undefined(), "PATCH", `/visits/${visitId}`, body),
+      onSettled: () => void refresh(),
+    }),
+    addComment: useMutation({
+      mutationFn: (body: AddCommentRequest) =>
+        apiSend(z.object({ id: z.number() }), "POST", `/visits/${visitId}/comments`, body),
+      onSuccess: () => void refresh(),
+    }),
+    editComment: useMutation({
+      mutationFn: ({ id, ...body }: EditCommentRequest & { id: number }) =>
+        apiSend(z.undefined(), "PATCH", `/comments/${id}`, body),
+      onSuccess: () => void refresh(),
+    }),
+  };
+}
+
+export function useVisitDocuments(visitId: number) {
+  return useQuery({
+    queryKey: queryKeys.visitDocuments(visitId),
+    queryFn: () => apiGet(visitDocumentsSchema, `/visits/${visitId}/documents`),
+  });
+}
+
+/** Saves a new document (or a replacement) or edits one inside its 24 hours. */
+export function useSaveDocument(visitId: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: number | null; body: DocumentRequest }) =>
+      id
+        ? apiSend(z.undefined(), "PUT", `/documents/${id}`, body)
+        : apiSend(z.object({ id: z.number() }), "POST", `/visits/${visitId}/documents`, body),
+    onSuccess: () => void client.invalidateQueries({ queryKey: queryKeys.visitDocuments(visitId) }),
+  });
+}
