@@ -1,5 +1,12 @@
 // The doctor's data (plan B). Every answer is parsed with the shared contract.
-import { medicineOptionsSchema, myChildrenSchema, queueSchema, type AddAllergyRequest } from "@pedo/shared";
+import {
+  importResultSchema,
+  medicineListSchema,
+  myChildrenSchema,
+  queueSchema,
+  type AddAllergyRequest,
+  type MedicineInput,
+} from "@pedo/shared";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { apiGet, apiSend } from "../api/client.ts";
@@ -24,11 +31,12 @@ export function useChildSearch(text: string) {
   });
 }
 
-export function useMedicineOptions(text: string) {
+/** The medicines pick list (30 matches), or the whole managed list with `all`. */
+export function useMedicineOptions(text: string, all = false) {
   const q = text.trim();
   return useQuery({
-    queryKey: queryKeys.medicines(q),
-    queryFn: () => apiGet(medicineOptionsSchema, `/medicines?q=${encodeURIComponent(q)}`),
+    queryKey: queryKeys.medicines(q, all),
+    queryFn: () => apiGet(medicineListSchema, `/medicines?q=${encodeURIComponent(q)}${all ? "&all=1" : ""}`),
     placeholderData: keepPreviousData,
   });
 }
@@ -56,6 +64,23 @@ export function useMedicalEdit(childId: number) {
       mutationFn: ({ what, id }: { what: "allergies" | "chronic"; id: number }) =>
         apiSend(z.undefined(), "DELETE", `${base}/${what}/${id}`),
       onSuccess: () => void refresh(),
+    }),
+  };
+}
+
+/** Adding, editing and importing medicines; each reloads every medicines list. */
+export function useMedicineEdit() {
+  const client = useQueryClient();
+  const refresh = () => void client.invalidateQueries({ queryKey: queryKeys.medicinesAll() });
+  return {
+    save: useMutation({
+      mutationFn: ({ id, input }: { id: number | null; input: MedicineInput }) =>
+        id ? apiSend(z.undefined(), "PUT", `/medicines/${id}`, input) : apiSend(created, "POST", "/medicines", input),
+      onSuccess: refresh,
+    }),
+    importCsv: useMutation({
+      mutationFn: (csv: string) => apiSend(importResultSchema, "POST", "/medicines/import", { csv }),
+      onSuccess: refresh,
     }),
   };
 }

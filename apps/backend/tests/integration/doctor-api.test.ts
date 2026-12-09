@@ -2,7 +2,7 @@
 // may not write it, and nobody outside the doctor sees the queue.
 import assert from "node:assert/strict";
 import { before, test } from "node:test";
-import { childProfileSchema, medicineOptionsSchema, myChildrenSchema, queueSchema } from "@pedo/shared";
+import { childProfileSchema, medicineListSchema, myChildrenSchema, queueSchema } from "@pedo/shared";
 import { db } from "../../src/lib/db.ts";
 import { useServer } from "./helpers.ts";
 import { seedClinic, signIn } from "./staff-seed.ts";
@@ -48,7 +48,7 @@ test("staff search children by name or a guardian's mobile; a guardian's search 
 test("the doctor adds and removes allergies and chronic conditions; duplicates conflict", async () => {
   const me = as("doctor");
   const child = ids.Ali!;
-  const meds = medicineOptionsSchema.parse(data(await me.get("/medicines?q=a"))).medicines;
+  const meds = medicineListSchema.parse(data(await me.get("/medicines?q=a"))).medicines;
   assert.ok(meds.length > 0);
   const med = await me.post(`/children/${child}/allergies`, { kind: "MEDICINE", medicineId: meds[0]!.id });
   assert.equal(med.status, 201);

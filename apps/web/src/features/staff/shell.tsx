@@ -6,6 +6,7 @@ import { Card } from "../../design/card.tsx";
 import { useSetLanguage, useSignOut } from "../../hooks/use-session.ts";
 import { useLang } from "../../i18n/i18n.ts";
 import { StaffChildScreen } from "./child.tsx";
+import { MedicinesScreen } from "./medicines.tsx";
 import { QueueScreen } from "./queue.tsx";
 import { parseStaffRoute, staffHref, type StaffRoute } from "./routes.ts";
 import { SearchScreen } from "./search.tsx";
@@ -20,18 +21,44 @@ function screenOf(route: StaffRoute, role: Role, denied: ReactNode): ReactNode {
   if (route.name === "child") return <StaffChildScreen id={route.id} />;
   if (route.name === "visit") return <VisitScreen id={route.id} />;
   if (route.name === "children") return <SearchScreen />;
+  if (route.name === "medicines") return can(role, "medicine.manage") ? <MedicinesScreen /> : denied;
   return can(role, "visit.readClinical") ? <QueueScreen /> : denied;
+}
+
+function AccountButtons() {
+  const { lang, t } = useLang();
+  const setLanguage = useSetLanguage();
+  const signOut = useSignOut();
+  return (
+    <div className="flex items-center gap-2">
+      <button
+        type="button"
+        lang={lang === "ar" ? "en" : "ar"}
+        onClick={() => setLanguage.mutate(lang === "ar" ? "en" : "ar")}
+        className="min-h-11 rounded-control bg-surface-sunken px-4 font-extrabold"
+      >
+        {t("lang.switch")}
+      </button>
+      <button
+        type="button"
+        onClick={() => signOut.mutate()}
+        disabled={signOut.isPending}
+        className="min-h-11 rounded-control px-4 font-extrabold text-primary underline underline-offset-4"
+      >
+        {t("staff.signOut")}
+      </button>
+    </div>
+  );
 }
 
 export function StaffApp({ role }: { role: Role }) {
   const hash = useSyncExternalStore(subscribeHash, () => window.location.hash);
-  const { lang, t } = useLang();
-  const setLanguage = useSetLanguage();
-  const signOut = useSignOut();
+  const { t } = useLang();
   const route = parseStaffRoute(hash);
   const sections = [
     ...(can(role, "visit.readClinical") ? [{ name: "queue", label: t("staff.queue") } as const] : []),
     { name: "children", label: t("staff.children") } as const,
+    ...(can(role, "medicine.manage") ? [{ name: "medicines", label: t("med.title") } as const] : []),
   ];
   const current = route.name === "child" ? "children" : route.name === "visit" ? "queue" : route.name;
   return (
@@ -50,24 +77,7 @@ export function StaffApp({ role }: { role: Role }) {
             </a>
           ))}
         </nav>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            lang={lang === "ar" ? "en" : "ar"}
-            onClick={() => setLanguage.mutate(lang === "ar" ? "en" : "ar")}
-            className="min-h-11 rounded-control bg-surface-sunken px-4 font-extrabold"
-          >
-            {t("lang.switch")}
-          </button>
-          <button
-            type="button"
-            onClick={() => signOut.mutate()}
-            disabled={signOut.isPending}
-            className="min-h-11 rounded-control px-4 font-extrabold text-primary underline underline-offset-4"
-          >
-            {t("staff.signOut")}
-          </button>
-        </div>
+        <AccountButtons />
       </header>
       <main>{screenOf(route, role, <Card>{t("staff.notAllowed")}</Card>)}</main>
     </div>

@@ -1,7 +1,11 @@
 // Hash routes of the staff app (plan B). Pure, so the parser is tested without a browser.
 
 export type StaffRoute =
-  { name: "queue" } | { name: "children" } | { name: "child"; id: number } | { name: "visit"; id: number };
+  | { name: "queue" }
+  | { name: "children" }
+  | { name: "medicines" }
+  | { name: "child"; id: number }
+  | { name: "visit"; id: number };
 
 export function parseStaffRoute(hash: string): StaffRoute {
   const path = hash.replace(/^#\/?/, "").split("?")[0] ?? "";
@@ -9,6 +13,7 @@ export function parseStaffRoute(hash: string): StaffRoute {
   if (head === "children" && id && /^\d+$/.test(id)) return { name: "child", id: Number(id) };
   if (head === "visits" && id && /^\d+$/.test(id)) return { name: "visit", id: Number(id) };
   if (head === "children") return { name: "children" };
+  if (head === "medicines") return { name: "medicines" };
   return { name: "queue" };
 }
 

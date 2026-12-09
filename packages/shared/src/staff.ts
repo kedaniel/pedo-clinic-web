@@ -32,19 +32,6 @@ export const queueSchema = z.object({
   ),
 });
 
-/** A medicine as a pick-list option (allergies now; prescriptions in B3). */
-export const medicineOptionsSchema = z.object({
-  medicines: z.array(
-    z.object({
-      id: z.number(),
-      tradeName: z.string(),
-      genericName: z.string(),
-      strength: z.string(),
-      group: z.string(),
-    }),
-  ),
-});
-
 const shortText = z.string().trim().min(1).max(100);
 
 /** An exact medicine, a food from the list, or another food by name (medicines.md 6). */
@@ -57,5 +44,4 @@ export const addAllergyRequestSchema = z.discriminatedUnion("kind", [
 export const addChronicRequestSchema = z.object({ name: shortText });
 
 export type Queue = z.infer<typeof queueSchema>;
-export type MedicineOptions = z.infer<typeof medicineOptionsSchema>;
 export type AddAllergyRequest = z.infer<typeof addAllergyRequestSchema>;
