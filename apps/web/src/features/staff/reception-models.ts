@@ -14,19 +14,29 @@ export function callLink(phone: string): string {
   return `tel:${e164.replace(/[^\d+]/g, "")}`;
 }
 
+/** The link a QR code or message carries: the join or reset screen with the code already filled in. */
+export function codeLink(kind: "invite" | "reset", code: string, site: string): string {
+  return `${site}/#/${kind === "invite" ? "join" : "reset"}?code=${encodeURIComponent(code)}`;
+}
+
 /** The invitation or reset message, in Arabic and English, with the code and where to use it (roles.md 5-6). */
 export function codeMessage(kind: "invite" | "reset", code: string, site: string): string {
   const c = formatCode(code);
+  const link = codeLink(kind, code, site);
   if (kind === "invite") {
     return [
-      `أهلاً بك في تطبيق العيادة. افتحي ${site} واختاري "معي كود دعوة" واكتبي الكود: ${c}`,
+      `أهلاً بك في تطبيق العيادة. اضغطي على الرابط لاختيار كلمة المرور: ${link}`,
+      `أو افتحي ${site} واختاري "معي كود دعوة" واكتبي الكود: ${c}`,
       "الكود صالح لمدة 7 أيام ولمرة واحدة.",
-      `Welcome to the clinic app. Open ${site}, choose "I have an invitation code" and enter: ${c}`,
+      `Welcome to the clinic app. Tap the link to choose your password: ${link}`,
+      `Or open ${site}, choose "I have an invitation code" and enter: ${c}`,
       "The code works once, for 7 days.",
     ].join("\n");
   }
   return [
-    `كود إعادة تعيين كلمة المرور: ${c} (صالح 24 ساعة). افتحي ${site} واختاري "معي كود إعادة التعيين".`,
-    `Password reset code: ${c} (valid for 24 hours). Open ${site} and choose "I have a reset code".`,
+    `كود إعادة تعيين كلمة المرور: ${c} (صالح 24 ساعة). اضغطي على الرابط: ${link}`,
+    `أو افتحي ${site} واختاري "معي كود إعادة التعيين".`,
+    `Password reset code: ${c} (valid for 24 hours). Tap the link: ${link}`,
+    `Or open ${site} and choose "I have a reset code".`,
   ].join("\n");
 }

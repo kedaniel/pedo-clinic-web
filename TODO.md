@@ -38,8 +38,8 @@ Each item says why it waits. Remove it when done, in the same PR.
 - GitHub pauses scheduled workflows after 60 days without repository activity: if reminders stop, re-enable
   "Daily jobs" in the Actions tab.
 - Sticker reveal and sticker book (ui.md 4): plan B5 now records real doses.
-- Printed vaccine schedule with the invitation QR code (vaccinations.md 6): invitation codes exist now (plan C1);
-  needs a QR library (Karen's approval).
+- Printed vaccine schedule with the invitation QR code (vaccinations.md 6): invitation codes and the QR component
+  (`apps/web/src/design/qr.tsx`, uqr approved 2026-12-09) exist now; the print layout is left.
 - Refresh request timeout (15 s) in `apps/web/src/api/client.ts`; today a hung refresh waits for the browser.
 - Length and head circumference at visits: with the growth ruling (plan D3).
 

@@ -9,7 +9,8 @@ import { Field, SelectField } from "../../design/field.tsx";
 import { errorCodeOf } from "../../hooks/errors.ts";
 import { useGuardianEdit, useGuardians } from "../../hooks/use-reception.ts";
 import { useLang } from "../../i18n/i18n.ts";
-import { callLink, codeMessage, whatsappLink } from "./reception-models.ts";
+import { QrCode } from "../../design/qr.tsx";
+import { callLink, codeLink, codeMessage, whatsappLink } from "./reception-models.ts";
 
 type Guardian = ChildGuardians["guardians"][number];
 type Sent = { kind: "invite" | "reset"; phone: string; code: string };
@@ -19,14 +20,19 @@ const STATUS_TONE = { INVITED: "butter", ACTIVE: "mint", CLOSED: "sunken" } as c
 
 function CodeBox({ sent }: { sent: Sent }) {
   const { t } = useLang();
-  const message = codeMessage(sent.kind, sent.code, window.location.origin);
+  const site = window.location.origin;
+  const message = codeMessage(sent.kind, sent.code, site);
   return (
     <Callout>
-      <div className="grid gap-2">
-        <p className="font-bold">{t(sent.kind === "invite" ? "guard.inviteReady" : "guard.resetReady")}</p>
-        <ButtonLink href={whatsappLink(sent.phone, message)} target="_blank" rel="noreferrer">
-          {t("guard.sendWhatsapp")}
-        </ButtonLink>
+      <div className="flex flex-wrap items-center gap-4">
+        <QrCode value={codeLink(sent.kind, sent.code, site)} label={t("guard.qrLabel")} />
+        <div className="grid flex-1 gap-2">
+          <p className="font-bold">{t(sent.kind === "invite" ? "guard.inviteReady" : "guard.resetReady")}</p>
+          <p>{t("guard.scanHint")}</p>
+          <ButtonLink href={whatsappLink(sent.phone, message)} target="_blank" rel="noreferrer">
+            {t("guard.sendWhatsapp")}
+          </ButtonLink>
+        </div>
       </div>
     </Callout>
   );
