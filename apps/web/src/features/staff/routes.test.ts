@@ -7,6 +7,9 @@ test("staff routes parse and print back; anything else is the queue", () => {
     { name: "queue" },
     { name: "children" },
     { name: "vaccines" },
+    { name: "finance", tab: "report" },
+    { name: "finance", tab: "expenses" },
+    { name: "finance", tab: "prices" },
     { name: "child", id: 12 },
     { name: "visit", id: 7 },
   ] as const) {

@@ -2,6 +2,7 @@
 // Medical facts (names, dates, doses) come from the server as written; only the words around them live here.
 
 import { staffAr, staffEn } from "./staff-messages.ts";
+import { finAr, finEn } from "./finance-messages.ts";
 import { vaxAr, vaxEn } from "./vaccine-messages.ts";
 
 export const en = {
@@ -135,6 +136,7 @@ export const en = {
   "reminders.saved": "Saved.",
   ...staffEn,
   ...vaxEn,
+  ...finEn,
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -270,4 +272,5 @@ export const ar: Record<MessageKey, string> = {
   "reminders.saved": "تم الحفظ.",
   ...staffAr,
   ...vaxAr,
+  ...finAr,
 };

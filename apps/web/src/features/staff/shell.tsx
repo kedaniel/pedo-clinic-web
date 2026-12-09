@@ -6,6 +6,7 @@ import { Card } from "../../design/card.tsx";
 import { useSetLanguage, useSignOut } from "../../hooks/use-session.ts";
 import { useLang } from "../../i18n/i18n.ts";
 import { StaffChildScreen } from "./child.tsx";
+import { FinanceScreen } from "./finance.tsx";
 import { MedicinesScreen } from "./medicines.tsx";
 import { PrintScreen } from "./print.tsx";
 import { QueueScreen } from "./queue.tsx";
@@ -25,6 +26,7 @@ function screenOf(route: StaffRoute, role: Role, denied: ReactNode): ReactNode {
   if (route.name === "print") return <PrintScreen id={route.id} />;
   if (route.name === "children") return <SearchScreen />;
   if (route.name === "medicines") return can(role, "medicine.manage") ? <MedicinesScreen /> : denied;
+  if (route.name === "finance") return can(role, "finance.report") ? <FinanceScreen tab={route.tab} /> : denied;
   if (route.name === "vaccines") return can(role, "vaccine.manageProducts") ? <VaccineCatalogueScreen /> : denied;
   return can(role, "visit.readClinical") ? <QueueScreen /> : denied;
 }
@@ -64,6 +66,7 @@ export function StaffApp({ role }: { role: Role }) {
     { name: "children", label: t("staff.children") } as const,
     ...(can(role, "medicine.manage") ? [{ name: "medicines", label: t("med.title") } as const] : []),
     ...(can(role, "vaccine.manageProducts") ? [{ name: "vaccines", label: t("vax.title") } as const] : []),
+    ...(can(role, "finance.report") ? [{ name: "finance", label: t("fin.title") } as const] : []),
   ];
   const current =
     route.name === "child" ? "children" : route.name === "visit" || route.name === "print" ? "queue" : route.name;
@@ -75,7 +78,7 @@ export function StaffApp({ role }: { role: Role }) {
           {sections.map((s) => (
             <a
               key={s.name}
-              href={staffHref({ name: s.name })}
+              href={s.name === "finance" ? staffHref({ name: "finance", tab: "report" }) : staffHref({ name: s.name })}
               aria-current={current === s.name ? "page" : undefined}
               className={`flex min-h-11 items-center rounded-control px-4 font-extrabold ${current === s.name ? "bg-primary text-on-primary" : "bg-surface-sunken"}`}
             >

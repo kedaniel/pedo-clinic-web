@@ -84,3 +84,22 @@ export {
   vaccinePlanRequestSchema,
 } from "./vaccine-admin.ts";
 export type { ChildVaccinePlan, ProductRequest, VaccineCatalogue } from "./vaccine-admin.ts";
+export {
+  categoryRequestSchema,
+  expenseCategoriesSchema,
+  expenseListSchema,
+  expenseRequestSchema,
+  financeReportSchema,
+  namePairRequestSchema,
+  pricesRequestSchema,
+  pricesSchema,
+  reportRangeSchema,
+} from "./finance.ts";
+export type {
+  ExpenseCategories,
+  ExpenseList,
+  ExpenseRequest,
+  FinanceReport,
+  Prices,
+  PricesRequest,
+} from "./finance.ts";
