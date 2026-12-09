@@ -1,5 +1,7 @@
-// Find any child by name or a guardian's mobile number (plan B1).
+// Find any child by name or a guardian's mobile number (plan B1); the receptionist also registers one (C1).
+import { can, type Role } from "@pedo/shared";
 import { useState } from "react";
+import { ButtonLink } from "../../design/button.tsx";
 import { Card } from "../../design/card.tsx";
 import { Field } from "../../design/field.tsx";
 import { useChildSearch } from "../../hooks/use-staff.ts";
@@ -8,12 +10,17 @@ import { Async, Page } from "../guardian/parts.tsx";
 import { ChildRow } from "./parts.tsx";
 import { staffHref } from "./routes.ts";
 
-export function SearchScreen() {
+export function SearchScreen({ role }: { role: Role }) {
   const { t } = useLang();
   const [text, setText] = useState("");
   const query = useChildSearch(text);
   return (
     <Page title={t("staff.children")}>
+      {can(role, "child.register") ? (
+        <ButtonLink href={staffHref({ name: "register" })} variant="secondary" className="w-fit">
+          {t("reg.title")}
+        </ButtonLink>
+      ) : null}
       <Field label={t("staff.search")} type="search" value={text} autoFocus onChange={(e) => setText(e.target.value)} />
       {text.trim().length < 2 ? (
         <p className="text-text-muted">{t("staff.searchHint")}</p>

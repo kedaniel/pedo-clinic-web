@@ -19,7 +19,7 @@ const locked = (what: string) => new ApiError(ErrorCode.CONFLICT, `${what} is lo
 const invalid = (message: string) => new ApiError(ErrorCode.VALIDATION_FAILED, message);
 
 /** Whether a visit is paid: a new visit, or a follow-up outside the free window of the paid visit before it. */
-async function isPaid(childId: number, openedAt: Date, kind: "NEW" | "FOLLOW_UP"): Promise<boolean> {
+export async function isPaid(childId: number, openedAt: Date, kind: "NEW" | "FOLLOW_UP"): Promise<boolean> {
   if (kind === "NEW") return true;
   const earlier = await db().visit.findMany({
     where: { childId, openedAt: { lt: openedAt } },

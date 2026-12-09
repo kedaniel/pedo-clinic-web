@@ -82,6 +82,14 @@ erDiagram
     Int childId FK
     Relationship relationship
   }
+  ParentPhone {
+    Int childId FK
+    Relationship relationship
+    String phone "nullable"
+    Int updatedById FK "nullable"
+    DateTime createdAt
+    DateTime updatedAt
+  }
   Allergy {
     Int id PK
     Int childId FK
@@ -328,6 +336,8 @@ erDiagram
   User ||--o{ Child : "updatedBy"
   User ||--o{ GuardianChild : "guardian"
   Child ||--o{ GuardianChild : "child"
+  Child ||--o{ ParentPhone : "child"
+  User ||--o{ ParentPhone : "updatedBy"
   Child ||--o{ Allergy : "child"
   Medicine ||--o{ Allergy : "medicine"
   User ||--o{ Allergy : "createdBy"

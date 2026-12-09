@@ -1,0 +1,51 @@
+name: Create staff account (Karen only)
+
+# Creates a doctor or receptionist account on production and emails the one-time invitation code to that address
+# (DECISIONS.md 33). The code never appears in this public log. Running it again for the same email sends a fresh
+# code (the old one stops working); an account that already set a password is refused.
+# Needs the repository secrets PRODUCTION_DIRECT_DATABASE_URL, SMTP_URL and EMAIL_FROM (the same Gmail sender as
+# the reminders). Prints only the role, never the code or the database URL.
+
+on:
+  workflow_dispatch:
+    inputs:
+      email:
+        description: Their email address (they sign in with it)
+        required: true
+      name:
+        description: Their name as shown in the app
+        required: true
+      role:
+        description: DOCTOR or RECEPTIONIST
+        required: true
+        type: choice
+        options: [DOCTOR, RECEPTIONIST]
+
+permissions:
+  contents: read
+
+jobs:
+  create:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      DATABASE_URL: ${{ secrets.PRODUCTION_DIRECT_DATABASE_URL }}
+      SMTP_URL: ${{ secrets.SMTP_URL }}
+      EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+      CORS_ORIGINS: https://pedo-clinic-web.vercel.app
+      STAFF_EMAIL: ${{ inputs.email }}
+      STAFF_NAME: ${{ inputs.name }}
+      STAFF_ROLE: ${{ inputs.role }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Create the account and email the code
+        run: |
+          export JWT_SECRET="$(openssl rand -hex 32)"
+          pnpm --filter @pedo/backend staff:create

@@ -4,7 +4,7 @@ import type { Role } from "../../generated/prisma/client.ts";
 import { config } from "../config.ts";
 import { db } from "../db.ts";
 import { ApiError } from "../http/api-error.ts";
-import { randomToken, sha256 } from "./crypto.ts";
+import { randomCode, sha256 } from "./crypto.ts";
 import { hashPassword } from "./passwords.ts";
 import { issueSession } from "./sessions.ts";
 
@@ -13,15 +13,15 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 type StaffRole = Exclude<Role, "GUARDIAN">;
 
 /**
- * Creates (or re-issues) an invite and returns the raw token, which is shown once and never stored.
- * Staff only for now (sign-in by email); guardian invitation codes by mobile number come with plan F3.
- * Only the seed and tests call this until then.
+ * Creates (or re-issues) a staff invite and returns the raw code, which is shown once and never stored. The code
+ * has the guardians' short format, so staff type it in the same "I have an invitation code" screen. Called by
+ * the demo data, the tests and scripts/create-staff.ts (the "Create staff account" workflow).
  */
 export async function createInvite(
   input: { email: string; name: string; role: StaffRole },
   now = new Date(),
 ): Promise<string> {
-  const token = randomToken();
+  const token = randomCode();
   const expiresAt = new Date(now.getTime() + config().auth.inviteTtlDays * DAY_MS);
   await db().$transaction(async (tx) => {
     const existing = await tx.user.findUnique({ where: { email: input.email }, select: { passwordHash: true } });

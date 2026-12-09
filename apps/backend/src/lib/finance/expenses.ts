@@ -77,3 +77,13 @@ export async function deleteExpense(id: number): Promise<void> {
   const { count } = await db().expense.deleteMany({ where: { id } });
   if (count === 0) throw notFound("Expense");
 }
+
+/** What this user recorded today, without a sum: the receptionist never sees totals (finance.md 4). */
+export async function listMyExpensesToday(userId: number, today: string) {
+  const rows = await db().expense.findMany({
+    where: { createdById: userId, spentOn: dateOf(today) },
+    orderBy: { id: "desc" },
+    select: { id: true, branchId: true, amountPiastres: true, note: true, category: { select: { name: true } } },
+  });
+  return { expenses: rows.map(({ category, ...e }) => ({ ...e, category: category.name })) };
+}

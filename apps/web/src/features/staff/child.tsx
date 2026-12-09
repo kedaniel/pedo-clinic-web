@@ -1,6 +1,7 @@
 // A child's profile for the doctor (plan B1): the red allergy banner, allergies and long-term conditions he
 // records, the first foods the family ticked (medicines.md 6-8) and the vaccine plan (vaccinations.md 3-5).
-import { FOODS, type ChildProfile } from "@pedo/shared";
+// The receptionist sees only the header, check-in and the guardians (plan C, roles.md 2).
+import { can, FOODS, type ChildProfile, type Role } from "@pedo/shared";
 import { useState, type FormEvent } from "react";
 import { Avatar } from "../../design/art.tsx";
 import { Button } from "../../design/button.tsx";
@@ -13,9 +14,12 @@ import { childName, formatDay, useLang } from "../../i18n/i18n.ts";
 import { ageText } from "../guardian/models.ts";
 import { Async, Page } from "../guardian/parts.tsx";
 import { AllergyForm } from "./allergy-form.tsx";
+import { CheckInCard } from "./check-in.tsx";
+import { GuardiansCard } from "./guardians.tsx";
 import { ChildVaccines } from "./child-vaccines.tsx";
 import { VisitHistory } from "./history.tsx";
 import { AllergyBanner, allergyName } from "./parts.tsx";
+import { staffHref } from "./routes.ts";
 
 function Header({ child }: { child: ChildProfile }) {
   const { lang, t } = useLang();
@@ -141,25 +145,32 @@ function Medical({ child }: { child: ChildProfile }) {
   );
 }
 
-export function StaffChildScreen({ id }: { id: number }) {
+function ClinicalPart({ child }: { child: ChildProfile }) {
+  return (
+    <>
+      <AllergyBanner allergies={child.allergies ?? []} />
+      <VisitHistory childId={child.id} />
+      <Medical child={child} />
+      <ChildVaccines childId={child.id} />
+    </>
+  );
+}
+
+/** The doctor sees the clinical profile; the receptionist checks the child in and manages the guardians. */
+export function StaffChildScreen({ id, role }: { id: number; role: Role }) {
   const { t } = useLang();
   const query = useChildProfile(id);
+  const back = staffHref({ name: can(role, "visit.readClinical") ? "queue" : "children" });
   return (
-    <Page back="#/queue">
+    <Page back={back}>
       <Async query={query}>
         {(child) => (
           <>
             <Header child={child} />
-            <AllergyBanner allergies={child.allergies ?? []} />
-            {child.allergies === null ? (
-              <Card>{t("staff.notAllowed")}</Card>
-            ) : (
-              <>
-                <VisitHistory childId={child.id} />
-                <Medical child={child} />
-                <ChildVaccines childId={child.id} />
-              </>
-            )}
+            {can(role, "visit.open") ? <CheckInCard child={child} /> : null}
+            {can(role, "guardian.invite") ? <GuardiansCard childId={child.id} /> : null}
+            {child.allergies !== null ? <ClinicalPart child={child} /> : null}
+            {child.allergies === null && !can(role, "visit.open") ? <Card>{t("staff.notAllowed")}</Card> : null}
           </>
         )}
       </Async>

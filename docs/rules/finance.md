@@ -31,3 +31,5 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
   `apps/backend/tests/integration/clinic-schema.test.ts`
 - `apps/backend/tests/integration/doctor-finance.test.ts` (rulings 2-6: prices, expenses, the report and who
   may see it)
+- `apps/backend/tests/integration/reception.test.ts` (rulings 1, 3-5: the bill by the follow-up rule, a discount
+  needing a reason, collected once, her expenses without totals)

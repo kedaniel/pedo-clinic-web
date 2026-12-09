@@ -115,3 +115,9 @@ a new entry that supersedes it.
     `.github/workflows/demo-data-production.yml` loads the fake data into production after a typed confirmation.
     The loader refuses if production holds any real account, because the demo password is public and the demo
     doctor sees every child. Removing both is the first item under "Before launch" in `TODO.md`.
+33. **The first staff accounts on production come from a manual workflow that emails the code** (2026-12-09).
+    "Create staff account" (`.github/workflows/create-staff.yml`) creates a doctor or receptionist and emails a
+    one-time invitation code to that address. The repo is public, so the workflow log must never hold a code,
+    and nobody should have to paste a password anywhere. Staff codes now use the guardians' short format so
+    everyone joins through the same "I have an invitation code" screen. A bill is collected only after the
+    doctor marks the visit new or follow-up, because the fee depends on it, and a collected bill is final.

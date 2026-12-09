@@ -32,3 +32,33 @@ export function Field({ label, hint, error, className = "", ...rest }: Props) {
     </div>
   );
 }
+
+/** A labelled pick list with the same look as Field. Values are strings; callers convert. */
+export function SelectField({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  options: { value: string; label: string }[];
+}) {
+  return (
+    <label className="grid gap-1">
+      <span className="font-bold">{label}</span>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="min-h-12 rounded-control border-2 border-border bg-surface px-4 text-lg"
+      >
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}

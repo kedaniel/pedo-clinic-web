@@ -67,7 +67,7 @@ function Pickers({
   );
 }
 
-function ExpenseForm({ lists }: { lists: ExpenseCategories }) {
+export function ExpenseForm({ lists }: { lists: ExpenseCategories }) {
   const { t } = useLang();
   const { record } = useExpenseEdit();
   const empty = { spentOn: localToday(), amount: "", note: "" };

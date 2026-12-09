@@ -4,10 +4,13 @@ import type { ChildSummary, DueSoon } from "@pedo/shared";
 import { Avatar, HeroScene } from "../../design/art.tsx";
 import { ButtonLink } from "../../design/button.tsx";
 import { Card, Callout } from "../../design/card.tsx";
+import type { ReactNode } from "react";
 import { useDueSoon, useMyChildren } from "../../hooks/use-guardian.ts";
+import { useParentPhones } from "../../hooks/use-parent-phones.ts";
 import { childName, formatDay, useLang, type T } from "../../i18n/i18n.ts";
 import { stageFor } from "./guide.ts";
 import { ageText, monthsOld, nextUp } from "./models.ts";
+import { missingParents, ParentPhonesForm } from "./parent-phones.tsx";
 import { Async, Page } from "./parts.tsx";
 import { selectChild, useSelectedChild } from "./selected-child.ts";
 
@@ -96,6 +99,13 @@ function MonthCards({ child, today, t }: { child: ChildSummary; today: string; t
   );
 }
 
+/** The parents' numbers are required (roles.md 9): until they are in, home asks for them instead. */
+function ParentsFirst({ child, children }: { child: ChildSummary; children: ReactNode }) {
+  const phones = useParentPhones(child.id);
+  const missing = phones.data ? missingParents(phones.data) : [];
+  return missing.length > 0 ? <ParentPhonesForm child={child} missing={missing} /> : <>{children}</>;
+}
+
 export function HomeScreen() {
   const { t } = useLang();
   const children = useMyChildren();
@@ -108,12 +118,14 @@ export function HomeScreen() {
           current ? (
             <div className="grid gap-5">
               <Switcher items={list} current={current} />
-              <Hero child={current} today={today} />
-              <Async query={dueSoon}>{(due) => <NextUp dueSoon={due} child={current} />}</Async>
-              <ButtonLink href="#/book" wide>
-                {t("home.book")}
-              </ButtonLink>
-              <MonthCards child={current} today={today} t={t} />
+              <ParentsFirst child={current}>
+                <Hero child={current} today={today} />
+                <Async query={dueSoon}>{(due) => <NextUp dueSoon={due} child={current} />}</Async>
+                <ButtonLink href="#/book" wide>
+                  {t("home.book")}
+                </ButtonLink>
+                <MonthCards child={current} today={today} t={t} />
+              </ParentsFirst>
             </div>
           ) : (
             <Card tone="sky">{t("home.noChildren")}</Card>

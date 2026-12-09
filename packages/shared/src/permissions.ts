@@ -18,6 +18,8 @@ export const CAPABILITIES = {
   "guardian.invite": [R],
   "guardian.sendResetCode": [R],
   "guardian.close": [R],
+  /** A parent fills in the other parent's mobile number for her own child (roles.md 9). */
+  "parentPhones.set": [G],
   /** Allergies, chronic diseases, first foods. Guardians see their own children's, read only. */
   "medical.read": [D, G],
   "medical.write": [D],
