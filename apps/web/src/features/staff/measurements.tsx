@@ -45,7 +45,7 @@ export function MeasurementsForm({ visit }: { visit: VisitDetail }) {
     onChange: (e: { target: { value: string } }) => setTyped({ ...typed, [key]: e.target.value }),
   });
   return (
-    <form onSubmit={submit} className="grid gap-2 sm:grid-cols-3 sm:items-start">
+    <form onSubmit={submit} className="grid gap-3">
       <Field
         label={t("visit.weight")}
         hint={

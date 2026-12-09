@@ -25,7 +25,7 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={`rounded-card p-5 ${TONE_BG[tone]} ${className}`}>
+    <section className={`min-w-0 rounded-card p-5 ${TONE_BG[tone]} ${className}`}>
       {title ? <h2 className="mb-2 text-lg font-extrabold">{title}</h2> : null}
       {children}
     </section>

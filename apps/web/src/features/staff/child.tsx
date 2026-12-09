@@ -83,7 +83,7 @@ function ChronicForm({ childId }: { childId: number }) {
     ? t(errorCodeOf(addChronic.error) === "CONFLICT" ? "staff.duplicate" : "common.error")
     : null;
   return (
-    <form onSubmit={submit} className="grid gap-2">
+    <form onSubmit={submit} className="grid grid-cols-[minmax(0,1fr)] gap-2">
       <Field
         label={t("staff.chronicName")}
         value={name}
@@ -105,7 +105,7 @@ function Medical({ child }: { child: ChildProfile }) {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Card title={t("staff.allergies")}>
-        <div className="grid gap-4">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
           <RemovableList
             items={allergies.map((a) => ({ id: a.id, label: allergyName(lang, a) }))}
             empty={t("staff.noAllergies")}
@@ -116,7 +116,7 @@ function Medical({ child }: { child: ChildProfile }) {
         </div>
       </Card>
       <Card title={t("staff.chronic")}>
-        <div className="grid gap-4">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
           <RemovableList
             items={(child.chronic ?? []).map((c) => ({ id: c.id, label: c.name }))}
             empty={t("staff.noChronic")}

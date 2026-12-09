@@ -8,7 +8,7 @@ import { useLang } from "../../i18n/i18n.ts";
 export function Page({ title, back, children }: { title?: ReactNode; back?: string; children: ReactNode }) {
   const { t } = useLang();
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       {back ? (
         <a href={back} className="no-print min-h-11 font-bold text-primary">
           <span aria-hidden="true" className="inline-block rtl:rotate-180">

@@ -37,21 +37,30 @@ const PAIRS: [string, string, number][] = [
   ["text", "attention", 4.5],
   ["on-attention", "attention", 4.5],
   ["sticker", "surface", 3],
+  ["on-nav", "nav", 4.5],
+  ["nav-muted", "nav", 4.5],
 ];
 
-for (const mode of ["light", "dark"] as const) {
-  test(`${mode} theme meets contrast minimums`, () => {
-    const colors = readTokens().color[mode];
-    for (const [fg, bg, min] of PAIRS) {
-      const ratio = contrast(colors[fg]!, colors[bg]!);
-      assert.ok(ratio >= min, `${mode} ${fg} on ${bg}: ${ratio.toFixed(2)} < ${min}`);
-    }
-  });
+const PALETTES = { guardian: readTokens(), staff: readTokens().staff };
+
+for (const [app, palette] of Object.entries(PALETTES)) {
+  for (const mode of ["light", "dark"] as const) {
+    test(`${app} ${mode} theme meets contrast minimums`, () => {
+      const colors = palette.color[mode];
+      for (const [fg, bg, min] of PAIRS) {
+        const ratio = contrast(colors[fg]!, colors[bg]!);
+        assert.ok(ratio >= min, `${app} ${mode} ${fg} on ${bg}: ${ratio.toFixed(2)} < ${min}`);
+      }
+    });
+  }
 }
 
-test("light and dark define the same token names", () => {
-  const { light, dark } = readTokens().color;
-  assert.deepEqual(Object.keys(dark).sort(), Object.keys(light).sort());
+test("every palette and mode defines the same token names", () => {
+  const names = Object.keys(readTokens().color.light).sort();
+  for (const palette of Object.values(PALETTES)) {
+    assert.deepEqual(Object.keys(palette.color.light).sort(), names);
+    assert.deepEqual(Object.keys(palette.color.dark).sort(), names);
+  }
 });
 
 test("tokens.css is fresh (run pnpm --filter @pedo/web tokens)", () => {

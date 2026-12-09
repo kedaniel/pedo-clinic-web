@@ -133,3 +133,10 @@ a new entry that supersedes it.
     bottom bar Home, Vaccines, Growth, Guide, Me. Visits leave the bar for a home card and the Me screen, as in the
     mock-up. Words the clinic has not written stay out: the hero shows this month's guide topics rather than
     invented tips, and the growth summary says only whether the last weight and height sit inside the green band.
+36. **Staff screens get their own palette and the A-Doctor layout** (2026-12-09). The staff side used the
+    mothers' warm storybook colours, which is not what Option A shows for the doctor. `tokens.json` now holds a
+    second palette under `staff` (cool grey ground, navy structure, teal for confirm actions, red only for
+    allergies, small radii, the system font), switched on by `data-app="staff"` on the root element while the
+    staff app is open; the contrast test checks both palettes in light and dark. The top bar became a navy
+    sidebar (a top bar on phones), and the visit screen has the A-Doctor header and two columns. No font is
+    added: Inter would be a new dependency, and the system font is close.

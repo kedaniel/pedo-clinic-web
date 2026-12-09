@@ -1,4 +1,4 @@
-// The doctor's visit screen (plan B2): the child with the red allergy banner, new visit or follow-up with the
+// The doctor's visit screen (plan B2, A-Doctor mock-up): the child with the red allergy banner, new visit or follow-up with the
 // free-window rule, today's weight, the follow-up date on a paid visit, and comments (visits.md 3-5).
 import { addDays, type VisitDetail } from "@pedo/shared";
 import { Button } from "../../design/button.tsx";
@@ -16,15 +16,36 @@ import { canSetFollowUp, feeOf, type Fee } from "./models.ts";
 import { AllergyBanner, ChildRow } from "./parts.tsx";
 import { staffHref } from "./routes.ts";
 
-function ChildHeader({ childId }: { childId: number }) {
-  const child = useChildProfile(childId);
-  if (!child.data) return null;
+/** The A-Doctor header: the child, the visit day and branch, the visit type, then the red allergy banner. */
+function VisitHeader({ visit }: { visit: VisitDetail }) {
+  const { lang, t } = useLang();
+  const child = useChildProfile(visit.childId);
+  const kind =
+    visit.kind === "NEW"
+      ? t("staff.kindNew")
+      : visit.kind === "FOLLOW_UP"
+        ? t("staff.kindFollowUp")
+        : t("staff.kindUnset");
   return (
     <div className="grid gap-3">
-      <a href={staffHref({ name: "child", id: childId })} className="w-fit">
-        <ChildRow child={child.data} today={child.data.today} />
-      </a>
-      <AllergyBanner allergies={child.data.allergies ?? []} />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="grid gap-1">
+          {child.data ? (
+            <a href={staffHref({ name: "child", id: visit.childId })} className="w-fit">
+              <ChildRow child={child.data} today={child.data.today} />
+            </a>
+          ) : null}
+          <h1 className="text-sm text-text-muted">
+            {t("visit.title", { day: formatDay(lang, visit.on) })} ·{" "}
+            {lang === "ar" ? visit.branch.nameAr : visit.branch.nameEn}
+          </h1>
+        </div>
+        <div className="rounded-card bg-surface px-4 py-2 text-sm">
+          <p className="text-text-muted">{t("visit.kind")}</p>
+          <p className="text-base font-bold text-success">{kind}</p>
+        </div>
+      </div>
+      {child.data ? <AllergyBanner allergies={child.data.allergies ?? []} /> : null}
     </div>
   );
 }
@@ -93,31 +114,31 @@ function FollowUpForm({ visit, fee }: { visit: VisitDetail; fee: Fee }) {
 }
 
 function VisitBody({ visit }: { visit: VisitDetail }) {
-  const { lang, t } = useLang();
+  const { t } = useLang();
   const fee = feeOf(visit.kind, visit.on, visit.lastPaidVisitOn);
   return (
     <>
-      <h1 className="text-2xl font-black">
-        {t("visit.title", { day: formatDay(lang, visit.on) })} ·{" "}
-        {lang === "ar" ? visit.branch.nameAr : visit.branch.nameEn}
-      </h1>
-      <ChildHeader childId={visit.childId} />
+      <VisitHeader visit={visit} />
       {!visit.editable ? <Callout>{t("visit.locked")}</Callout> : null}
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <div className="grid gap-4">
-            <KindPicker visit={visit} />
-            <FeeNote fee={fee} />
-            <FollowUpForm visit={visit} fee={fee} />
-          </div>
-        </Card>
-        <Card>
-          <MeasurementsForm visit={visit} />
-        </Card>
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="grid gap-4">
+          <Comments visit={visit} />
+          <DocumentsCard visitId={visit.id} />
+        </div>
+        <div className="grid gap-4">
+          <Card>
+            <div className="grid gap-4">
+              <KindPicker visit={visit} />
+              <FeeNote fee={fee} />
+              <FollowUpForm visit={visit} fee={fee} />
+            </div>
+          </Card>
+          <Card>
+            <MeasurementsForm visit={visit} />
+          </Card>
+          <GiveVaccine visit={visit} />
+        </div>
       </div>
-      <Comments visit={visit} />
-      <GiveVaccine visit={visit} />
-      <DocumentsCard visitId={visit.id} />
     </>
   );
 }
