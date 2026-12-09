@@ -7,6 +7,7 @@ import { useSetLanguage, useSignOut } from "../../hooks/use-session.ts";
 import { useLang } from "../../i18n/i18n.ts";
 import { StaffChildScreen } from "./child.tsx";
 import { MedicinesScreen } from "./medicines.tsx";
+import { PrintScreen } from "./print.tsx";
 import { QueueScreen } from "./queue.tsx";
 import { parseStaffRoute, staffHref, type StaffRoute } from "./routes.ts";
 import { SearchScreen } from "./search.tsx";
@@ -20,6 +21,7 @@ function subscribeHash(cb: () => void): () => void {
 function screenOf(route: StaffRoute, role: Role, denied: ReactNode): ReactNode {
   if (route.name === "child") return <StaffChildScreen id={route.id} />;
   if (route.name === "visit") return <VisitScreen id={route.id} />;
+  if (route.name === "print") return <PrintScreen id={route.id} />;
   if (route.name === "children") return <SearchScreen />;
   if (route.name === "medicines") return can(role, "medicine.manage") ? <MedicinesScreen /> : denied;
   return can(role, "visit.readClinical") ? <QueueScreen /> : denied;
@@ -60,7 +62,8 @@ export function StaffApp({ role }: { role: Role }) {
     { name: "children", label: t("staff.children") } as const,
     ...(can(role, "medicine.manage") ? [{ name: "medicines", label: t("med.title") } as const] : []),
   ];
-  const current = route.name === "child" ? "children" : route.name === "visit" ? "queue" : route.name;
+  const current =
+    route.name === "child" ? "children" : route.name === "visit" || route.name === "print" ? "queue" : route.name;
   return (
     <div className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-5 px-4 pt-3 pb-10">
       <header className="no-print flex flex-wrap items-center justify-between gap-3 border-b-2 border-surface-sunken pb-3">

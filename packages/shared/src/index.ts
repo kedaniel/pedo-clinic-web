@@ -70,3 +70,6 @@ export {
   parseMedicinesCsv,
 } from "./medicines.ts";
 export type { ImportResult, Medicine, MedicineInput, MedicineList } from "./medicines.ts";
+export { documentRequestSchema, visitDocumentsSchema } from "./documents.ts";
+export type { DocumentRequest, VisitDocuments } from "./documents.ts";
+export { checkDose, matchesAllergy, suggestDose } from "./rules/dose.ts";

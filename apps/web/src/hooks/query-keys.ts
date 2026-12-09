@@ -6,6 +6,7 @@ export const queryKeys = {
   queue: () => ["queue"] as const,
   childVisits: (id: number) => ["children", id, "visits"] as const,
   visit: (id: number) => ["visits", id] as const,
+  visitDocuments: (id: number) => ["visits", id, "documents"] as const,
   medicinesAll: () => ["medicines"] as const,
   medicines: (text: string, all: boolean) => ["medicines", text, all] as const,
   child: (id: number) => ["children", id] as const,

@@ -1,5 +1,5 @@
 // Pure screen models for the staff app (plan B). No React, no fetch: tested with node --test.
-import { freeFollowUpUntil, isFreeFollowUp } from "@pedo/shared";
+import { checkDose, freeFollowUpUntil, isFreeFollowUp } from "@pedo/shared";
 
 export type Fee =
   | { status: "UNMARKED" }
@@ -36,4 +36,23 @@ export function gramsOf(typed: string): number | null {
   );
   if (!Number.isFinite(kg) || kg < 0.5 || kg >= 200) return null;
   return Math.round(kg * 1000);
+}
+
+type LineMedicine = { id: number; group: string; maxSingleDoseMg: number | null; maxDailyDoseMg: number | null };
+export type LineWarning = { kind: "ALLERGY" } | { kind: "OVER_MAX_SINGLE" | "OVER_MAX_DAILY"; max: number };
+
+/** What a prescription line must be acknowledged for (medicines.md 3, 6): same medicine or group, or a maximum. */
+export function lineWarnings(
+  medicine: LineMedicine,
+  doseMg: number | null,
+  dosesPerDay: number,
+  allergies: { medicineId: number; group: string }[],
+): LineWarning[] {
+  const out: LineWarning[] = [];
+  if (allergies.some((a) => a.medicineId === medicine.id || a.group === medicine.group)) out.push({ kind: "ALLERGY" });
+  if (doseMg === null) return out;
+  const { warnings } = checkDose(doseMg, { ...medicine, dosesPerDay });
+  if (warnings.includes("OVER_MAX_SINGLE")) out.push({ kind: "OVER_MAX_SINGLE", max: medicine.maxSingleDoseMg! });
+  if (warnings.includes("OVER_MAX_DAILY")) out.push({ kind: "OVER_MAX_DAILY", max: medicine.maxDailyDoseMg! });
+  return out;
 }

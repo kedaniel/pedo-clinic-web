@@ -54,7 +54,7 @@ export function VisitsScreen() {
 }
 
 /** The A4 sheet: letterhead with the visit's branch, the child, the content, a signature space (Q14). */
-function Sheet({ doc }: { doc: PrintableDocument }) {
+export function DocumentSheet({ doc }: { doc: PrintableDocument }) {
   const lang: Lang = doc.language === "EN" ? "en" : "ar";
   const tr = (key: Parameters<typeof translate>[1], vars?: Record<string, string | number>) =>
     translate(lang, key, vars);
@@ -109,7 +109,7 @@ export function DocumentScreen({ id }: { id: number }) {
       <Async query={doc}>
         {(data) => (
           <>
-            <Sheet doc={data} />
+            <DocumentSheet doc={data} />
             <Button className="no-print" wide onClick={() => window.print()}>
               {t("doc.print")}
             </Button>

@@ -1,6 +1,8 @@
 // The doctor's visit data (plan B2). Every answer is parsed with the shared contract.
 import {
   childVisitsSchema,
+  visitDocumentsSchema,
+  type DocumentRequest,
   visitDetailSchema,
   type AddCommentRequest,
   type EditCommentRequest,
@@ -46,4 +48,23 @@ export function useVisitEdit(visitId: number, childId: number) {
       onSuccess: () => void refresh(),
     }),
   };
+}
+
+export function useVisitDocuments(visitId: number) {
+  return useQuery({
+    queryKey: queryKeys.visitDocuments(visitId),
+    queryFn: () => apiGet(visitDocumentsSchema, `/visits/${visitId}/documents`),
+  });
+}
+
+/** Saves a new document (or a replacement) or edits one inside its 24 hours. */
+export function useSaveDocument(visitId: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: number | null; body: DocumentRequest }) =>
+      id
+        ? apiSend(z.undefined(), "PUT", `/documents/${id}`, body)
+        : apiSend(z.object({ id: z.number() }), "POST", `/visits/${visitId}/documents`, body),
+    onSuccess: () => void client.invalidateQueries({ queryKey: queryKeys.visitDocuments(visitId) }),
+  });
 }
