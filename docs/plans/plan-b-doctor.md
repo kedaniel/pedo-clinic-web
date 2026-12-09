@@ -43,7 +43,19 @@ queue for that day without touching anything else. The demo doctor signs in as `
 
 ## Checked by
 
-- not yet
+- Integration (throwaway Postgres): `apps/backend/tests/integration/doctor-api.test.ts` (B1),
+  `apps/backend/tests/integration/doctor-visits.test.ts` (B2),
+  `apps/backend/tests/integration/doctor-medicines.test.ts` (B3),
+  `apps/backend/tests/integration/doctor-documents.test.ts` (B4),
+  `apps/backend/tests/integration/doctor-vaccines.test.ts` (B5) and
+  `apps/backend/tests/integration/doctor-finance.test.ts` (B6). Each also checks that the receptionist and
+  guardians are refused.
+- Every new route is in `ROUTE_GATES`, so `apps/backend/tests/unit/permission-matrix.test.ts` covers it.
+- Unit: `apps/web/src/features/staff/models.test.ts`, `apps/web/src/features/staff/vaccine-models.test.ts`,
+  `apps/web/src/features/staff/finance-models.test.ts`, `apps/web/src/features/staff/routes.test.ts`,
+  `apps/backend/tests/unit/days.test.ts`.
+- By hand: a Playwright walk-through of each screen in English and Arabic against local demo data
+  (screenshots in the project files, not in git).
 
 ## Left out, and why
 
@@ -51,3 +63,7 @@ queue for that day without touching anything else. The demo doctor signs in as `
   approval) and invitation codes from the receptionist's screens (chunk C). Moved to `TODO.md`.
 - **Bill line for a dose given at a visit**: the dose is recorded in B5; the bill that charges it is opened by
   the receptionist (chunk C) using the prices from B6.
+- **The receptionist's expense form and the bill she collects**: chunk C. The API already lets her record an
+  expense and read the categories, and refuses her every list and total.
+- **Editing an expense or renaming a visit type**: not ruled; the doctor deletes a wrong expense and records it
+  again. Added if he asks.

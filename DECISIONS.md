@@ -105,3 +105,7 @@ a new entry that supersedes it.
     demo data. It uses the normal login with the public demo password, so the server has no back door. It shows
     only on a Vercel preview build or on localhost (`DEMO_SWITCHER` in `apps/web/src/config.ts`); a production
     build has no preview API host, so it never renders there, and production has no demo accounts anyway.
+31. **The doctor's report dates income by collection and expenses by the day spent** (plan B6). Income is what
+    the receptionist collected (bill lines minus the discount), so an uncollected bill counts on the day it is
+    paid, not the day of the visit. A report covers at most a year so one request stays small on the free tier.
+    A wrong expense is deleted by the doctor and recorded again; editing was not ruled and is not built.
