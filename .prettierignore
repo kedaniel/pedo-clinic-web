@@ -6,3 +6,4 @@ apps/backend/src/generated/
 apps/backend/prisma/migrations/
 docs/database/erd.md
 apps/web/src/design/tokens.css
+packages/shared/src/growth/who-lms.json
