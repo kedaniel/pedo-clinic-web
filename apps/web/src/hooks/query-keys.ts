@@ -2,6 +2,9 @@
 export const queryKeys = {
   health: () => ["health"] as const,
   children: () => ["children"] as const,
+  childSearch: (text: string) => ["children", "search", text] as const,
+  queue: () => ["queue"] as const,
+  medicines: (text: string) => ["medicines", text] as const,
   child: (id: number) => ["children", id] as const,
   sharedVisits: (id: number) => ["children", id, "shared-visits"] as const,
   vaccines: (id: number) => ["children", id, "vaccines"] as const,

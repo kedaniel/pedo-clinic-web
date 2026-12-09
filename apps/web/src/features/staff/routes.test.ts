@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { parseStaffRoute, staffHref } from "./routes.ts";
+
+test("staff routes parse and print back; anything else is the queue", () => {
+  for (const route of [{ name: "queue" }, { name: "children" }, { name: "child", id: 12 }] as const) {
+    assert.deepEqual(parseStaffRoute(staffHref(route)), route);
+  }
+  assert.deepEqual(parseStaffRoute("#/home"), { name: "queue" });
+  assert.deepEqual(parseStaffRoute("#/children/abc"), { name: "children" });
+});

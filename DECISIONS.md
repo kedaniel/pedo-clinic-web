@@ -100,3 +100,8 @@ a new entry that supersedes it.
     ("Store project connection not found"), so the per-preview branch was never injected and the preview read
     the production database through `DATABASE_URL`. Relying on the integration alone made that failure silent;
     this makes it loud. All previews share the one demo branch, which is enough until the staff screens exist.
+30. **A demo profile switcher for testing** (Karen, 2026-12-09, as in the earlier project): a "Switch profile
+    (demo)" button signs in as the doctor, a mother, a father, a grandmother or the receptionist from the fake
+    demo data. It uses the normal login with the public demo password, so the server has no back door. It shows
+    only on a Vercel preview build or on localhost (`DEMO_SWITCHER` in `apps/web/src/config.ts`); a production
+    build has no preview API host, so it never renders there, and production has no demo accounts anyway.

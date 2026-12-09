@@ -34,7 +34,6 @@ Each item says why it waits. Remove it when done, in the same PR.
 - Receptionist routes for inviting guardians, reset codes and closing accounts: plan C1 (services exist in
   `apps/backend/src/lib/accounts/guardians.ts`).
 - Staff invite route (a second doctor or receptionist): not ruled yet; the demo data creates staff today.
-- Dev user switcher (sign in as any seed account locally; must never turn on in production).
 - Playwright screenshot sweep at 360, 768 and 1280 px, light and dark, on demand in CI.
 - OpenAPI document generated from the shared Zod schemas.
 - `refactor` skill adapted from space-v2, and `ui-sweep` for web.
