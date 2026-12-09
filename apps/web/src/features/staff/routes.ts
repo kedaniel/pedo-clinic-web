@@ -1,4 +1,4 @@
-// Hash routes of the staff app (plan B). Pure, so the parser is tested without a browser.
+// Hash routes of the staff app (plans B and C). Pure, so the parser is tested without a browser.
 
 export type FinanceTab = "report" | "expenses" | "prices";
 
@@ -7,13 +7,18 @@ export type StaffRoute =
   | { name: "children" }
   | { name: "medicines" }
   | { name: "vaccines" }
+  | { name: "desk" }
+  | { name: "calls" }
+  | { name: "register" }
+  | { name: "my-expenses" }
   | { name: "finance"; tab: FinanceTab }
   | { name: "child"; id: number }
   | { name: "visit"; id: number }
-  | { name: "print"; id: number };
+  | { name: "print"; id: number }
+  | { name: "bill"; id: number };
 
-const BY_ID = { children: "child", visits: "visit", print: "print" } as const;
-const PLAIN = ["children", "medicines", "vaccines"] as const;
+const BY_ID = { children: "child", visits: "visit", print: "print", bill: "bill" } as const;
+const PLAIN = ["children", "medicines", "vaccines", "desk", "calls", "register", "my-expenses"] as const;
 
 export function parseStaffRoute(hash: string): StaffRoute {
   const path = hash.replace(/^#\/?/, "").split("?")[0] ?? "";
@@ -30,6 +35,7 @@ export function staffHref(route: StaffRoute): string {
   if (route.name === "child") return `#/children/${route.id}`;
   if (route.name === "visit") return `#/visits/${route.id}`;
   if (route.name === "print") return `#/print/${route.id}`;
+  if (route.name === "bill") return `#/bill/${route.id}`;
   if (route.name === "finance") return route.tab === "report" ? "#/finance" : `#/finance/${route.tab}`;
   return `#/${route.name}`;
 }

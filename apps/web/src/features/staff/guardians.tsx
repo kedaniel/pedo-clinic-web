@@ -1,0 +1,164 @@
+// A child's guardians for the receptionist (plan C1, roles.md 3, 5, 6, 8): who is linked and their account state,
+// invite or resend, a reset code for a guardian who forgot her password, and closing an account. A code shows
+// once, with a WhatsApp button that writes the message on the clinic phone; she presses send.
+import type { ChildGuardians, InviteRequest } from "@pedo/shared";
+import { useState, type FormEvent } from "react";
+import { Button, ButtonLink } from "../../design/button.tsx";
+import { Callout, Card, Pill } from "../../design/card.tsx";
+import { Field, SelectField } from "../../design/field.tsx";
+import { errorCodeOf } from "../../hooks/errors.ts";
+import { useGuardianEdit, useGuardians } from "../../hooks/use-reception.ts";
+import { useLang } from "../../i18n/i18n.ts";
+import { codeMessage, whatsappLink } from "./reception-models.ts";
+
+type Guardian = ChildGuardians["guardians"][number];
+type Sent = { kind: "invite" | "reset"; phone: string; code: string };
+
+const RELATIONSHIPS = ["MOTHER", "FATHER", "GRANDPARENT", "OTHER"] as const;
+const STATUS_TONE = { INVITED: "butter", ACTIVE: "mint", CLOSED: "sunken" } as const;
+
+function CodeBox({ sent }: { sent: Sent }) {
+  const { t } = useLang();
+  const message = codeMessage(sent.kind, sent.code, window.location.origin);
+  return (
+    <Callout>
+      <div className="grid gap-2">
+        <p className="font-bold">{t(sent.kind === "invite" ? "guard.inviteReady" : "guard.resetReady")}</p>
+        <ButtonLink href={whatsappLink(sent.phone, message)} target="_blank" rel="noreferrer">
+          {t("guard.sendWhatsapp")}
+        </ButtonLink>
+      </div>
+    </Callout>
+  );
+}
+
+/** Closing asks once more in place: it ends her sign-in and reminders at once (roles.md 8). */
+function CloseControl({ childId, guardianId }: { childId: number; guardianId: number }) {
+  const { t } = useLang();
+  const { close } = useGuardianEdit(childId);
+  const [closing, setClosing] = useState(false);
+  return (
+    <>
+      {!closing ? (
+        <Button variant="quiet" onClick={() => setClosing(true)}>
+          {t("guard.close")}
+        </Button>
+      ) : null}
+      {closing ? (
+        <span className="flex flex-wrap items-center gap-2">
+          <span className="font-bold">{t("guard.closeSure")}</span>
+          <Button variant="secondary" pending={close.isPending} onClick={() => close.mutate(guardianId)}>
+            {t("guard.closeYes")}
+          </Button>
+          <Button variant="quiet" onClick={() => setClosing(false)}>
+            {t("common.cancel")}
+          </Button>
+        </span>
+      ) : null}
+    </>
+  );
+}
+
+function GuardianRow({ childId, g, onSent }: { childId: number; g: Guardian; onSent: (s: Sent) => void }) {
+  const { t } = useLang();
+  const { invite, reset } = useGuardianEdit(childId);
+  const resend = () =>
+    invite.mutate(
+      { phone: g.phone, name: g.name, relationship: g.relationship },
+      { onSuccess: ({ code }) => code && onSent({ kind: "invite", phone: g.phone, code }) },
+    );
+  const sendReset = () =>
+    reset.mutate(g.id, { onSuccess: ({ code }) => code && onSent({ kind: "reset", phone: g.phone, code }) });
+  return (
+    <li className="flex flex-wrap items-center gap-2 rounded-card bg-surface-sunken px-4 py-3">
+      <span className="grid flex-1">
+        <span className="font-bold">
+          {g.name} · {t(`guard.rel${g.relationship}`)}
+        </span>
+        <span className="text-sm tabular-nums" dir="ltr">
+          {g.phone}
+        </span>
+      </span>
+      <Pill tone={STATUS_TONE[g.status]}>{t(`guard.status${g.status}`)}</Pill>
+      {g.status === "INVITED" ? (
+        <Button variant="secondary" disabled={invite.isPending} onClick={resend}>
+          {t("guard.resend")}
+        </Button>
+      ) : null}
+      {g.status === "ACTIVE" ? (
+        <Button variant="secondary" disabled={reset.isPending} onClick={sendReset}>
+          {t("guard.reset")}
+        </Button>
+      ) : null}
+      {g.status !== "CLOSED" ? <CloseControl childId={childId} guardianId={g.id} /> : null}
+    </li>
+  );
+}
+
+function InviteForm({ childId, onSent }: { childId: number; onSent: (s: Sent) => void }) {
+  const { t } = useLang();
+  const { invite } = useGuardianEdit(childId);
+  const empty: InviteRequest = { phone: "", name: "", relationship: "MOTHER" };
+  const [form, setForm] = useState(empty);
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    invite.mutate(form, {
+      onSuccess: ({ code }) => {
+        if (code) onSent({ kind: "invite", phone: form.phone, code });
+        setForm(empty);
+      },
+    });
+  };
+  const code = invite.isError ? errorCodeOf(invite.error) : null;
+  const error = code
+    ? t(code === "CONFLICT" ? "guard.taken" : code === "VALIDATION_FAILED" ? "guard.badPhone" : "common.error")
+    : null;
+  return (
+    <form onSubmit={submit} className="grid gap-3 sm:grid-cols-3 sm:items-end">
+      <Field
+        label={t("guard.phone")}
+        type="tel"
+        dir="ltr"
+        value={form.phone}
+        onChange={(e) => setForm({ ...form, phone: e.target.value })}
+        error={error}
+      />
+      <Field
+        label={t("guard.name")}
+        maxLength={80}
+        value={form.name}
+        onChange={(e) => setForm({ ...form, name: e.target.value })}
+      />
+      <SelectField
+        label={t("guard.relationship")}
+        value={form.relationship}
+        onChange={(v) => setForm({ ...form, relationship: v as InviteRequest["relationship"] })}
+        options={RELATIONSHIPS.map((r) => ({ value: r, label: t(`guard.rel${r}`) }))}
+      />
+      <Button type="submit" pending={invite.isPending} disabled={!form.phone.trim() || !form.name.trim()}>
+        {t("guard.invite")}
+      </Button>
+    </form>
+  );
+}
+
+export function GuardiansCard({ childId }: { childId: number }) {
+  const { t } = useLang();
+  const query = useGuardians(childId);
+  const [sent, setSent] = useState<Sent | null>(null);
+  const guardians = query.data?.guardians ?? [];
+  return (
+    <Card title={t("guard.title")}>
+      <div className="grid gap-4">
+        {sent ? <CodeBox sent={sent} /> : null}
+        {guardians.length === 0 ? <p className="text-text-muted">{t("guard.none")}</p> : null}
+        <ul className="grid gap-2">
+          {guardians.map((g) => (
+            <GuardianRow key={g.id} childId={childId} g={g} onSent={setSent} />
+          ))}
+        </ul>
+        <InviteForm childId={childId} onSent={setSent} />
+      </div>
+    </Card>
+  );
+}
