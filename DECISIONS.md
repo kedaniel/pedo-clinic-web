@@ -126,3 +126,10 @@ a new entry that supersedes it.
     added. The 0-5 year tables are daily; keeping every 7th day makes the file 80 KB and changes no line visibly.
     Weight and BMI use the WHO's restricted z-score beyond ±3, as the WHO software does. Percentiles are worked
     out in `packages/shared` so mobile gets the same numbers.
+35. **Guardian screens follow the Option A mock-ups screen by screen** (2026-12-09). Karen saw the first build and
+    said it was not the UI she chose, so home, vaccines, growth and guide now copy the E-Home, E-Vaccines,
+    E-Growth and E-Guide layouts: child pills and the language switch on top instead of an app-name bar, a
+    full-width butter hero, a winding sticker road with one stop per visit day, the giraffe height ruler, and the
+    bottom bar Home, Vaccines, Growth, Guide, Me. Visits leave the bar for a home card and the Me screen, as in the
+    mock-up. Words the clinic has not written stay out: the hero shows this month's guide topics rather than
+    invented tips, and the growth summary says only whether the last weight and height sit inside the green band.

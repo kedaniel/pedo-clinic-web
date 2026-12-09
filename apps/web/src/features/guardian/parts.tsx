@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { Button } from "../../design/button.tsx";
 import { Callout, Skeleton } from "../../design/card.tsx";
+import { useSetLanguage } from "../../hooks/use-session.ts";
 import { useLang } from "../../i18n/i18n.ts";
 
 export function Page({ title, back, children }: { title?: ReactNode; back?: string; children: ReactNode }) {
@@ -46,5 +47,21 @@ export function Async<T>({
     <div role="status" aria-label={t("common.loading")}>
       <Skeleton />
     </div>
+  );
+}
+
+/** The round language switch in the top corner (E-Home mock-up): shows the other language's name. */
+export function LangButton() {
+  const { lang, t } = useLang();
+  const setLanguage = useSetLanguage();
+  return (
+    <button
+      type="button"
+      lang={lang === "ar" ? "en" : "ar"}
+      onClick={() => setLanguage.mutate(lang === "ar" ? "en" : "ar")}
+      className="min-h-12 shrink-0 rounded-control bg-surface-sunken px-4 font-extrabold"
+    >
+      {t("lang.switch")}
+    </button>
   );
 }

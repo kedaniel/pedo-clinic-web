@@ -102,3 +102,22 @@ export function bookingDays(today: string): string[] {
 export function whatsappUrl(phone: string, message: string): string {
   return `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
 }
+
+/** One stop on the drawn path: the doses given or planned on the same day, as one visit (E-Vaccines mock-up). */
+export type PathVisit = { stops: Stop[]; on: string; state: "done" | "next" | "later" };
+
+export function pathVisits(stops: Stop[], next: Stop | null): PathVisit[] {
+  const visits: PathVisit[] = [];
+  for (const stop of stops) {
+    const on = "on" in stop.dose ? stop.dose.on : "";
+    const state = stop.dose.status === "GIVEN" ? "done" : stop === next ? "next" : "later";
+    const last = visits.at(-1);
+    const sameDay = last && on !== "" && last.on === on;
+    if (last && sameDay && (last.state === state || (last.state === "next" && state === "later"))) {
+      last.stops.push(stop);
+    } else {
+      visits.push({ stops: [stop], on, state });
+    }
+  }
+  return visits;
+}

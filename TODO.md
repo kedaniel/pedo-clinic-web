@@ -40,8 +40,6 @@ Each item says why it waits. Remove it when done, in the same PR.
 - Printed vaccine schedule with the invitation QR code (vaccinations.md 6): invitation codes and the QR component
   (`apps/web/src/design/qr.tsx`, uqr approved 2026-12-09) exist now; the print layout is left.
 - Refresh request timeout (15 s) in `apps/web/src/api/client.ts`; today a hung refresh waits for the browser.
-- Guardian growth look from ui.md 4 (height ruler with a giraffe and a one-line summary, the chart one tap
-  away): plan D3 shipped the chart itself first.
 
 - Staff invite screen inside the app (a second doctor or receptionist): not ruled; the "Create staff account"
   workflow covers it today.

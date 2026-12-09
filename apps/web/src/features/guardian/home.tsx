@@ -1,22 +1,24 @@
-// Home (ui.md 4): child switcher, the butter hero with the child's avatar and age, next up, one primary
-// action (book a visit), and "for this month" cards.
+// Home (ui.md 4, E-Home mock-up): child switcher, the butter hero with this month's topics, next up, one
+// primary action (book a visit), and illustrated "for this month" cards.
 import type { ChildSummary, DueSoon } from "@pedo/shared";
-import { Avatar, HeroScene } from "../../design/art.tsx";
+import { useState, type ReactNode, type UIEvent } from "react";
+import { Avatar } from "../../design/art.tsx";
 import { ButtonLink } from "../../design/button.tsx";
-import { Card, Callout } from "../../design/card.tsx";
-import type { ReactNode } from "react";
+import { Card } from "../../design/card.tsx";
+import { BabyScene, CardPicture, HeroWave, ShieldBadge } from "../../design/scenes.tsx";
+import { useGrowth } from "../../hooks/use-growth.ts";
 import { useDueSoon, useMyChildren } from "../../hooks/use-guardian.ts";
 import { useParentPhones } from "../../hooks/use-parent-phones.ts";
-import { childName, formatDay, useLang, type T } from "../../i18n/i18n.ts";
+import { childName, formatDay, useLang } from "../../i18n/i18n.ts";
+import { growthSummary } from "../growth/growth-summary.ts";
 import { stageFor } from "./guide.ts";
 import { ageText, monthsOld, nextUp } from "./models.ts";
 import { missingParents, ParentPhonesForm } from "./parent-phones.tsx";
-import { Async, Page } from "./parts.tsx";
+import { Async, LangButton, Page } from "./parts.tsx";
 import { selectChild, useSelectedChild } from "./selected-child.ts";
 
 function Switcher({ items, current }: { items: ChildSummary[]; current: ChildSummary }) {
   const { lang } = useLang();
-  if (items.length < 2) return null;
   return (
     <div role="tablist" className="flex gap-2 overflow-x-auto">
       {items.map((c) => (
@@ -26,11 +28,11 @@ function Switcher({ items, current }: { items: ChildSummary[]; current: ChildSum
           role="tab"
           aria-selected={c.id === current.id}
           onClick={() => selectChild(c.id)}
-          className={`flex min-h-12 items-center gap-2 rounded-control pe-4 font-extrabold ${
-            c.id === current.id ? "bg-surface shadow-sm ring-2 ring-primary" : "bg-surface-sunken"
+          className={`flex min-h-14 shrink-0 items-center gap-1 rounded-control border-2 bg-surface pe-4 text-lg ${
+            c.id === current.id ? "border-text font-black" : "border-transparent font-bold"
           }`}
         >
-          <Avatar kind={c.avatar} colour={c.colour} size={44} />
+          <Avatar kind={c.avatar} colour={c.colour} size={52} />
           {childName(lang, c)}
         </button>
       ))}
@@ -38,61 +40,109 @@ function Switcher({ items, current }: { items: ChildSummary[]; current: ChildSum
   );
 }
 
+/** The butter hero (ui.md 4): this month's guide topics as swipeable slides over a storybook scene. */
 function Hero({ child, today }: { child: ChildSummary; today: string }) {
   const { lang, t } = useLang();
+  const [slide, setSlide] = useState(0);
   const age = ageText(child.birthDate, today);
+  const stage = stageFor(monthsOld(child.birthDate, today));
+  const name = childName(lang, child);
+  const onScroll = (e: UIEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    setSlide(Math.round(Math.abs(el.scrollLeft) / Math.max(el.clientWidth, 1)));
+  };
   return (
-    <div className="relative overflow-hidden rounded-card bg-butter">
-      <div className="flex items-center gap-4 p-5 pb-0">
-        <Avatar kind={child.avatar} colour={child.colour} size={88} />
-        <div>
-          <p className="text-3xl font-black">{childName(lang, child)}</p>
-          <p className="text-lg font-bold">{t(age.key, age.vars)}</p>
+    <section className="-mx-4">
+      <div className="bg-butter px-5 pt-4">
+        <div className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]" onScroll={onScroll}>
+          {stage.topics.map((topic, i) => (
+            <a key={topic.title.en} href="#/guide" className="w-full shrink-0 snap-start">
+              <p className="text-sm font-black tracking-wide text-on-attention uppercase">
+                {t("home.heroLabel", { name, age: t(age.key, age.vars), n: i + 1, total: stage.topics.length })}
+              </p>
+              <h1 className="text-2xl leading-tight font-black">
+                {t("home.heroTopic", { topic: topic.title[lang], stage: stage.label[lang] })}
+              </h1>
+            </a>
+          ))}
+        </div>
+        <BabyScene className="h-32 w-full" />
+        <div className="flex justify-center gap-1.5 pb-1" aria-hidden="true">
+          {stage.topics.map((topic, i) => (
+            <span
+              key={topic.title.en}
+              className={`h-1.5 rounded-full bg-text ${i === slide ? "w-[18px]" : "w-1.5 opacity-30"}`}
+            />
+          ))}
         </div>
       </div>
-      <HeroScene className="h-20 w-full" />
-    </div>
+      <HeroWave />
+    </section>
   );
 }
 
 function NextUp({ dueSoon, child }: { dueSoon: DueSoon; child: ChildSummary }) {
   const { lang, t } = useLang();
   const item = nextUp(dueSoon, child.id);
-  if (!item) return <Card tone="mint">{t("home.nothingDue")}</Card>;
-  const what = item.vaccine
-    ? `${item.vaccine.name} · ${t("vaccines.dose", { n: item.vaccine.doseNumber })}`
-    : t("home.followUp");
-  const when = item.overdue ? t("home.overdue", { date: formatDay(lang, item.on) }) : formatDay(lang, item.on);
-  const body = (
-    <a href={item.vaccine ? "#/vaccines" : "#/visits"} className="block">
-      <p className="text-sm font-bold uppercase">{t("home.nextUp")}</p>
-      <p className="text-xl font-black">{what}</p>
-      <p className="font-bold">{when}</p>
+  const what = !item
+    ? t("home.nothingDue")
+    : item.vaccine
+      ? `${item.vaccine.name} · ${t("vaccines.dose", { n: item.vaccine.doseNumber })}`
+      : t("home.followUp");
+  const when = item
+    ? item.overdue
+      ? t("home.overdue", { date: formatDay(lang, item.on) })
+      : formatDay(lang, item.on)
+    : "";
+  return (
+    <a
+      href={item?.vaccine ? "#/vaccines" : "#/visits"}
+      className={`flex items-center gap-3 rounded-card p-4 shadow-sm ${item?.overdue ? "bg-attention text-on-attention" : "bg-surface"}`}
+    >
+      <ShieldBadge />
+      <span className="grid">
+        {item ? <span className="text-sm font-black uppercase">{t("home.nextUpOn", { when })}</span> : null}
+        <span className="text-lg font-black">{what}</span>
+      </span>
     </a>
   );
-  return item.overdue ? <Callout>{body}</Callout> : <Card tone="sky">{body}</Card>;
 }
 
-function MonthCards({ child, today, t }: { child: ChildSummary; today: string; t: T }) {
-  const { lang } = useLang();
+const SHAPES = ["rounded-[24px_24px_24px_8px]", "rounded-[24px_24px_8px_24px]"];
+
+function MonthCards({ child, today }: { child: ChildSummary; today: string }) {
+  const { lang, t } = useLang();
+  const growth = useGrowth(child.id);
   const name = childName(lang, child);
   const stage = stageFor(monthsOld(child.birthDate, today));
+  const summary = growth.data ? growthSummary(growth.data) : "none";
   const cards = [
-    { href: "#/guide", tone: "peach", title: t("guide.title"), sub: stage.label[lang] },
-    { href: "#/vaccines", tone: "mint", title: t("nav.vaccines"), sub: t("vaccines.title", { name }) },
-    { href: "#/profile", tone: "sky", title: t("profile.title", { name }), sub: t("profile.foods") },
-    { href: "#/growth", tone: "butter", title: t("growth.title"), sub: t("growth.parentCard", { name }) },
+    {
+      href: "#/guide",
+      tone: "bg-peach",
+      art: "blocks",
+      title: t("home.guideCard", { stage: stage.label[lang] }),
+      sub: t("home.guideSub"),
+    },
+    {
+      href: "#/growth",
+      tone: "bg-mint",
+      art: "flower",
+      title: summary === "none" ? t("growth.parentCard", { name }) : t(`growth.${summary}Title`, { name }),
+      sub: t("home.growthSub"),
+    },
+    { href: "#/profile", tone: "bg-sky", art: "bowl", title: t("profile.title", { name }), sub: t("profile.foods") },
+    { href: "#/visits", tone: "bg-butter", art: "folder", title: t("nav.visits"), sub: t("home.visitsSub") },
   ] as const;
   return (
     <section className="grid gap-3">
       <h2 className="text-xl font-black">{t("home.forThisMonth", { name })}</h2>
       <div className="grid grid-cols-2 gap-3">
-        {cards.map((c) => (
-          <a key={c.href} href={c.href} className="block">
-            <Card tone={c.tone} className="h-full">
-              <p className="text-lg font-black">{c.title}</p>
-              <p className="text-sm font-bold">{c.sub}</p>
-            </Card>
+        {cards.map((c, i) => (
+          <a key={c.href} href={c.href} className={`grid content-start gap-1 p-3 ${c.tone} ${SHAPES[i % 2]}`}>
+            <CardPicture art={c.art} />
+            <span className="leading-tight font-black">{c.title}</span>
+            <span className="text-sm font-bold">{c.sub}</span>
           </a>
         ))}
       </div>
@@ -117,15 +167,18 @@ export function HomeScreen() {
       <Async query={children}>
         {({ today, children: list }) =>
           current ? (
-            <div className="grid gap-5">
-              <Switcher items={list} current={current} />
+            <div className="grid gap-4">
+              <div className="flex items-center justify-between gap-2">
+                <Switcher items={list} current={current} />
+                <LangButton />
+              </div>
               <ParentsFirst child={current}>
                 <Hero child={current} today={today} />
                 <Async query={dueSoon}>{(due) => <NextUp dueSoon={due} child={current} />}</Async>
                 <ButtonLink href="#/book" wide>
                   {t("home.book")}
                 </ButtonLink>
-                <MonthCards child={current} today={today} t={t} />
+                <MonthCards child={current} today={today} />
               </ParentsFirst>
             </div>
           ) : (

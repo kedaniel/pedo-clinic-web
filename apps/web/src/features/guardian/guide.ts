@@ -2,6 +2,7 @@
 // (content.md 1). Until the clinic writes it, each stage has its topics with a placeholder line: no medical
 // advice is invented here. The guide opens on the child's current stage.
 import type { Tone } from "../../design/card.tsx";
+import type { CardArt } from "../../design/scenes.tsx";
 
 type Words = { en: string; ar: string };
 
@@ -9,16 +10,16 @@ type Stage = {
   id: string;
   fromMonths: number;
   label: Words;
-  topics: { tone: Tone; title: Words; body: Words }[];
+  topics: { tone: Tone; art: CardArt; title: Words; body: Words }[];
 };
 
 const SOON: Words = { en: "The clinic is writing this page.", ar: "العيادة تكتب هذه الصفحة." };
 
-const TOPICS: { tone: Tone; title: Words }[] = [
-  { tone: "butter", title: { en: "Feeding", ar: "الرضاعة والأكل" } },
-  { tone: "sky", title: { en: "Sleep", ar: "النوم" } },
-  { tone: "mint", title: { en: "Play and growing", ar: "اللعب والنمو" } },
-  { tone: "peach", title: { en: "Safety", ar: "الأمان" } },
+const TOPICS: { tone: Tone; art: CardArt; title: Words }[] = [
+  { tone: "butter", art: "bowl", title: { en: "Feeding", ar: "الرضاعة والأكل" } },
+  { tone: "sky", art: "moon", title: { en: "Sleep", ar: "النوم" } },
+  { tone: "mint", art: "blocks", title: { en: "Play and growing", ar: "اللعب والنمو" } },
+  { tone: "peach", art: "shield", title: { en: "Safety", ar: "الأمان" } },
 ];
 
 const STAGE_LIST: { id: string; fromMonths: number; label: Words }[] = [
