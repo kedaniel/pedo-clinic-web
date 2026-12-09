@@ -10,6 +10,10 @@ Each item says why it waits. Remove it when done, in the same PR.
 
 ## Waiting on Karen
 
+- **[KAREN] First real staff accounts**: add the repository secrets `SMTP_URL` and `EMAIL_FROM` (the Gmail
+  sender, see `apps/backend/.env.example`), then run "Create staff account" in the Actions tab for the doctor
+  and the receptionist. Each gets an email with a one-time code.
+
 - **Questions for the doctor**: growth standard (WHO or CDC), ages and whether guardians see percentiles
   (blocks plan D3); record retention period after the last visit; the newborn jaundice chart tool.
 - **Vaccination schedule data**: the clinic card (2026-12-09) gives recommended ages only. The doctor enters
@@ -34,14 +38,13 @@ Each item says why it waits. Remove it when done, in the same PR.
 - GitHub pauses scheduled workflows after 60 days without repository activity: if reminders stop, re-enable
   "Daily jobs" in the Actions tab.
 - Sticker reveal and sticker book (ui.md 4): plan B5 now records real doses.
-- Printed vaccine schedule with the invitation QR code (vaccinations.md 6): after plan C1 issues invitation
-  codes; needs a QR library (Karen's approval).
+- Printed vaccine schedule with the invitation QR code (vaccinations.md 6): invitation codes exist now (plan C1);
+  needs a QR library (Karen's approval).
 - Refresh request timeout (15 s) in `apps/web/src/api/client.ts`; today a hung refresh waits for the browser.
 - Length and head circumference at visits: with the growth ruling (plan D3).
 
-- Receptionist routes for inviting guardians, reset codes and closing accounts: plan C1 (services exist in
-  `apps/backend/src/lib/accounts/guardians.ts`).
-- Staff invite route (a second doctor or receptionist): not ruled yet; the demo data creates staff today.
+- Staff invite screen inside the app (a second doctor or receptionist): not ruled; the "Create staff account"
+  workflow covers it today.
 - Playwright screenshot sweep at 360, 768 and 1280 px, light and dark, on demand in CI.
 - OpenAPI document generated from the shared Zod schemas.
 - `refactor` skill adapted from space-v2, and `ui-sweep` for web.

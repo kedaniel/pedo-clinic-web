@@ -38,3 +38,5 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
 
 - `apps/backend/tests/unit/permission-matrix.test.ts` (the capability table, row by row) and
   `apps/backend/tests/integration/guardians.test.ts` (invitation, sign-in, reset, closing, scope)
+- `apps/backend/tests/integration/reception.test.ts` (the receptionist registers, invites, resends, sends reset
+  codes and closes accounts; she reads no clinical detail and no totals)
