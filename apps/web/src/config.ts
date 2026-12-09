@@ -2,4 +2,7 @@
 import { previewApiUrl } from "./preview-api.ts";
 
 export const API_URL: string =
-  previewApiUrl(window.location.hostname) ?? import.meta.env.VITE_API_URL ?? "http://localhost:4000";
+  import.meta.env.VITE_PREVIEW_API_URL ||
+  previewApiUrl(window.location.hostname) ||
+  import.meta.env.VITE_API_URL ||
+  "http://localhost:4000";
