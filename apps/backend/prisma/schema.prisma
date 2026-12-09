@@ -67,6 +67,7 @@ model User {
   children           GuardianChild[]
   childrenCreated    Child[]                @relation("ChildCreatedBy")
   childrenUpdated    Child[]                @relation("ChildUpdatedBy")
+  parentPhonesSet    ParentPhone[]
   allergiesCreated   Allergy[]
   chronicCreated     ChronicCondition[]
   visitsOpened       Visit[]
@@ -213,6 +214,7 @@ model Child {
   allergies     Allergy[]
   chronic       ChronicCondition[]
   foodsTried    FoodTried[]
+  parentPhones  ParentPhone[]
   visits        Visit[]
   vaccinePlan   ChildVaccinePlan[]
   vaccineDoses  VaccineDose[]
@@ -240,6 +242,25 @@ model GuardianChild {
 
   @@id([guardianId, childId])
   @@index([childId])
+}
+
+/// The mother's and father's mobile numbers for a child (roles.md 9), entered by the first parent who joins when
+/// that parent is not already a guardian of the child. A null phone means the parent said it is not available.
+/// The receptionist calls or invites from here; a number here is not an account.
+// SQL-only check ParentPhone_relationship_check: relationship IN ('MOTHER', 'FATHER')
+// SQL-only check ParentPhone_phone_format_check: phone ~ '^\+[1-9][0-9]{7,14}$'
+model ParentPhone {
+  childId      Int
+  relationship Relationship
+  phone        String?
+  updatedById  Int?
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime     @updatedAt @db.Timestamptz(3)
+  child        Child        @relation(fields: [childId], references: [id], onDelete: Cascade)
+  updatedBy    User?        @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@id([childId, relationship])
+  @@index([updatedById])
 }
 
 enum Relationship {
