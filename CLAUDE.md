@@ -7,6 +7,7 @@ Per-app detail: `apps/backend/CLAUDE.md`, `apps/web/CLAUDE.md`. Owner rulings: `
 
 - **Zero budget.** Vercel Hobby, a free Postgres tier, GitHub Actions on this public repo. Never propose a paid
   service. Vercel Hobby has no cron and limited connections: use the scheduler lease and the pooled URL.
+  The one exception is the app store fees (Google Play and Apple), accepted by Karen on 2026-12-10.
 - **Public repo: fake data only.** No real patient or staff data, no secrets in git. Seeds refuse non-local
   databases. Print only the host of a database URL, never the URL.
 - **Karen alone approves destructive steps**: production database, deploy, merge, and any new dependency.

@@ -54,11 +54,11 @@ the doctor prescribes, the bill, the reminder list.
 
 ## D. Afterwards
 
-| Plan | Scope                                                  | Waits on                      |
-| ---- | ------------------------------------------------------ | ----------------------------- |
-| D1   | Public website (fixed content); can move earlier       | nothing                       |
-| D2   | Record retention and anonymising after a family leaves | the doctor's retention period |
-| D3   | Growth measurements and charts                         | the doctor's ruling           |
-| D4   | Mobile app (Expo) on the same API                      | the web app                   |
+| Plan | Scope                                                            | Waits on                      |
+| ---- | ---------------------------------------------------------------- | ----------------------------- |
+| D1   | Public website (fixed content); can move earlier                 | nothing                       |
+| D2   | Record retention and anonymising after a family leaves           | the doctor's retention period |
+| D3   | Growth measurements and charts                                   | the doctor's ruling           |
+| D4   | Mobile app (Expo) on the same API: `docs/plans/plan-m-mobile.md` | Karen's dependency approval   |
 
 Pure rules live in `packages/shared` with unit tests, so mobile reuses them.

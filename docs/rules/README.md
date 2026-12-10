@@ -18,3 +18,4 @@ before changing that area, and do not re-argue a ruling here: propose a change t
 | `docs/rules/content.md`      | Ruled 2026-12-06      |
 | `docs/rules/ui.md`           | Ruled 2026-12-06      |
 | `docs/rules/growth.md`       | Ruled                 |
+| `docs/rules/mobile.md`       | Ruled 2026-12-10      |

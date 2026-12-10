@@ -10,6 +10,11 @@ Each item says why it waits. Remove it when done, in the same PR.
 
 ## Waiting on Karen
 
+- **[KAREN] Mobile app, step M0** (`docs/plans/plan-m-mobile.md`): approve the dependency list, create a free Expo
+  account and add the repository secret `EXPO_TOKEN`. Nothing in apps/mobile starts before this.
+- **[KAREN] Who owns the store accounts** (`docs/rules/mobile.md`, deferred 2026-12-10): the clinic, Dr. Samuel
+  or Karen. Blocks iPhone test builds and the first store upload; settle it before chunk MA ends.
+
 - **[KAREN] First real staff accounts**: add the repository secrets `SMTP_URL` and `EMAIL_FROM` (the Gmail
   sender, see `apps/backend/.env.example`), then run "Create staff account" in the Actions tab for the doctor
   and the receptionist. Each gets an email with a one-time code.

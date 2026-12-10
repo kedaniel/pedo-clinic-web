@@ -5,7 +5,8 @@ Status: Ruled at project setup (2026-12-05) · Owner: Karen
 1. Token auth from day one, for web and (later) mobile alike: a 15-minute access token (JWT, HS256, `jose`)
    and a refresh token. No cookie-only sessions.
 2. Refresh tokens are 32 random bytes, stored only as a SHA-256 digest, valid 30 days. One signed-in device
-   per person: issuing a token deletes the others.
+   per person: issuing a token deletes the others. Amended 2026-12-10 for the phone app (`docs/rules/mobile.md`
+   7): one browser and one phone per person; a new token deletes only the others of the same kind.
 3. Rotation survives a lost reply: the presented token stays valid for up to 7 days until its successor is
    used. Sign-out and every revocation end all of a person's refresh tokens.
 4. `User.sessionsValidFrom`: access tokens issued before it are refused (to the millisecond). Logout-all,

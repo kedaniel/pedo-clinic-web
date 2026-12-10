@@ -140,3 +140,15 @@ a new entry that supersedes it.
     staff app is open; the contrast test checks both palettes in light and dark. The top bar became a navy
     sidebar (a top bar on phones), and the visit screen has the A-Doctor header and two columns. No font is
     added: Inter would be a new dependency, and the system font is close.
+37. **The mobile app follows space-v2's web-to-mobile steps, minus the cutover** (2026-12-10, Karen): a plan with
+    a foundation chunk (shared messages, models and nav, the Expo shell, sign-in, offline cache, the build
+    pipeline), then the mother, then the doctor, then the store release (`docs/plans/plan-m-mobile.md`). The web
+    app stays, so there is no shared-database freeze. Rulings in `docs/rules/mobile.md`.
+38. **App store fees are the one exception to zero budget** (2026-12-10, Karen chose both stores): Google Play 25
+    USD once, Apple 99 USD a year. Everything else stays free: EAS Build's free tier, Expo's push service,
+    GitHub Actions. Rejected: an Android file shared by link (mothers would have to allow unknown sources and
+    update by hand) and waiting with an installable web page only.
+39. **One route per destination on the phone, tabs from a shared per-role nav list** (space-v2's D1): a role
+    changes data, not the file tree. Styling is proven by a spike before any screen (NativeWind on our Tailwind 4
+    tokens, or plain styles generated from the same tokens); screens are checked by a Maestro sweep, not Jest,
+    so the repo keeps one test runner (`DECISIONS.md` 3).
