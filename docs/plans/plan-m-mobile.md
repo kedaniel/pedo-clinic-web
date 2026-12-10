@@ -110,7 +110,7 @@ Done when: a full visit on the phone, from queue to prescription, shows up on th
 | MR4  | [KAREN] Google's closed test (12 testers for 14 days for a new personal account) and TestFlight.                                                                                    |
 | MR5  | [KAREN] Submit to both stores.                                                                                                                                                      |
 
-## Dependencies for Karen's approval (step M0)
+## Dependencies (step M0, approved by Karen on 2026-12-10)
 
 Expo and its router; React Native with safe-area and screens; expo-secure-store (tokens);
 expo-local-authentication (app lock); expo-notifications (push); expo-font with the Expo Google Fonts packages

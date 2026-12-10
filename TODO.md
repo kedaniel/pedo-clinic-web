@@ -10,8 +10,8 @@ Each item says why it waits. Remove it when done, in the same PR.
 
 ## Waiting on Karen
 
-- **[KAREN] Mobile app, step M0** (`docs/plans/plan-m-mobile.md`): approve the dependency list, create a free Expo
-  account and add the repository secret `EXPO_TOKEN`. Nothing in apps/mobile starts before this.
+- **[KAREN] Mobile app, step M0** (`docs/plans/plan-m-mobile.md`): the dependency list was approved and the Expo
+  account exists (2026-12-10). Left: add the repository secret `EXPO_TOKEN` (an Expo access token) before step M5.
 - **[KAREN] Who owns the store accounts** (`docs/rules/mobile.md`, deferred 2026-12-10): the clinic, Dr. Samuel
   or Karen. Blocks iPhone test builds and the first store upload; settle it before chunk MA ends.
 

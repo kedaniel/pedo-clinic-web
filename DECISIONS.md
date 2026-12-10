@@ -151,4 +151,5 @@ a new entry that supersedes it.
 39. **One route per destination on the phone, tabs from a shared per-role nav list** (space-v2's D1): a role
     changes data, not the file tree. Styling is proven by a spike before any screen (NativeWind on our Tailwind 4
     tokens, or plain styles generated from the same tokens); screens are checked by a Maestro sweep, not Jest,
-    so the repo keeps one test runner (`DECISIONS.md` 3).
+    so the repo keeps one test runner (`DECISIONS.md` 3). Karen approved the mobile dependency list in the plan on
+    2026-12-10.
