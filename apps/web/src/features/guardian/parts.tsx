@@ -67,11 +67,14 @@ function LangButton() {
 }
 
 /** The top row of every screen: optional words on the left, the language switch on the right in both languages. */
-export function TopBar({ children }: { children?: ReactNode }) {
+export function TopBar({ children, end }: { children?: ReactNode; end?: ReactNode }) {
   return (
     <div dir="ltr" className="no-print flex min-h-9 items-center justify-between gap-2">
       <div dir="auto">{children}</div>
-      <LangButton />
+      <div className="flex items-center gap-2">
+        {end}
+        <LangButton />
+      </div>
     </div>
   );
 }

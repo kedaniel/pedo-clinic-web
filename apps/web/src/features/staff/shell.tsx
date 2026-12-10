@@ -1,5 +1,5 @@
-// The staff app (plan B): the mothers' storybook look (Karen, 2026-12-10), a sidebar with the sections and sign
-// out, the language switch top right. On a phone the sidebar becomes a top bar; still usable at 360 px.
+// The staff app (plan B): the mothers' storybook look and a sidebar with the sections; sign out sits beside the
+// language switch at the top right (Karen, 2026-12-10). On a phone the sidebar becomes a top bar; usable at 360 px.
 import { can, type Capability, type Role } from "@pedo/shared";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { Card } from "../../design/card.tsx";
@@ -77,7 +77,7 @@ function SignOutButton() {
       type="button"
       onClick={() => signOut.mutate()}
       disabled={signOut.isPending}
-      className="min-h-11 rounded-control px-3 font-bold text-primary underline underline-offset-4"
+      className="min-h-9 shrink-0 rounded-control bg-surface-sunken px-3 text-sm font-extrabold"
     >
       {t("staff.signOut")}
     </button>
@@ -107,7 +107,10 @@ export function StaffApp({ role }: { role: Role }) {
   const hash = useSyncExternalStore(subscribeHash, () => window.location.hash);
   const { t } = useLang();
   const route = parseStaffRoute(hash);
-  const sections = SECTIONS.filter((s) => can(role, s.cap));
+  // The doctor records expenses inside Finances, so the separate expenses entry is the receptionist's only.
+  const sections = SECTIONS.filter(
+    (s) => can(role, s.cap) && !(s.route.name === "my-expenses" && can(role, "finance.report")),
+  );
   const current = sectionOf(route);
   return (
     <div className="flex min-h-dvh flex-col md:flex-row">
@@ -125,12 +128,9 @@ export function StaffApp({ role }: { role: Role }) {
             </a>
           ))}
         </nav>
-        <div className="md:mt-auto">
-          <SignOutButton />
-        </div>
       </aside>
       <main className="mx-auto grid w-full max-w-6xl min-w-0 flex-1 content-start gap-2 p-4 pb-10 md:p-6">
-        <TopBar />
+        <TopBar end={<SignOutButton />} />
         {screenOf(route, role, <Card>{t("staff.notAllowed")}</Card>)}
       </main>
     </div>
