@@ -16,7 +16,8 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
 5. A **guardian can record a dose given elsewhere.** It counts at once for reminders and shows as "reported by
    guardian" until the doctor verifies, corrects or rejects it.
 6. Each vaccine has **parent notes in Arabic and English**. The schedule prints on A4 in either language, with
-   the invitation QR code (`docs/rules/roles.md`).
+   the invitation QR code (`docs/rules/roles.md`). The receptionist prints it right after inviting a parent; the
+   doctor can print it without a QR (Karen, 2026-12-10).
 7. **Reminders** (vaccine due, follow-up due): an in-app "due soon" list, opt-in browser push and email, plus a
    daily receptionist list of what is due in 3 days with a one-tap WhatsApp button per guardian. The button
    opens WhatsApp on the clinic phone with the message written; she presses send.
@@ -26,7 +27,6 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
 
 - Schedule content with minimum ages and gaps: the doctor enters them in the app (plan B5); the clinic card
   uploaded 2026-12-09 has recommended ages only.
-- Printed schedule with the QR code: waits for invitation codes (chunk C) and a QR dependency.
 - Photo of the vaccination card: needs file storage.
 
 ## Out of scope

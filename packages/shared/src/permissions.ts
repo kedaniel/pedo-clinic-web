@@ -37,7 +37,7 @@ export const CAPABILITIES = {
   "vaccine.manageProducts": [D],
   "vaccine.planChild": [D],
   "vaccine.verifyDose": [D],
-  "vaccine.readTimeline": [D, G],
+  "vaccine.readTimeline": [D, R, G],
   "vaccine.reportDose": [G],
   "price.set": [D],
   "branch.settings": [D],

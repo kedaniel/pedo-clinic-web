@@ -151,3 +151,11 @@ test("the call list names what is due in 3 days with a message in the guardian's
   assert.equal((await send("GET", "/call-list", undefined, "doctor")).status, 403);
   assert.equal((await send("GET", "/call-list", undefined, "mona")).status, 403);
 });
+
+test("she reads a child's vaccine schedule to print the card, but never plans it", async () => {
+  const id = (data(await send("POST", "/children", child({ nameEn: "Demo Card" }))) as { id: number }).id;
+  const res = await send("GET", `/children/${id}/vaccines`);
+  assert.equal(res.status, 200);
+  assert.ok(Array.isArray((data(res) as { products: unknown[] }).products));
+  assert.equal((await send("GET", `/children/${id}/vaccine-plan`)).status, 403);
+});
