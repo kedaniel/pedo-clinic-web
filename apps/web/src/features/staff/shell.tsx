@@ -116,7 +116,7 @@ export function StaffApp({ role }: { role: Role }) {
     <div className="flex min-h-dvh flex-col md:flex-row">
       <aside className="no-print flex shrink-0 flex-col gap-3 border-surface-sunken bg-surface p-4 max-md:border-b-2 md:w-56 md:border-e-2">
         <span className="px-2 text-lg font-black">{t("appName")}</span>
-        <nav aria-label={t("appName")} className="flex gap-1 overflow-x-auto md:flex-col">
+        <nav aria-label={t("appName")} className="no-scrollbar flex gap-1 overflow-x-auto md:flex-col">
           {sections.map((s) => (
             <a
               key={s.route.name}

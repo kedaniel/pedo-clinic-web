@@ -1,10 +1,9 @@
-// The doctor's visit screen (plan B2, A-Doctor mock-up): the child with the red allergy banner, new visit or follow-up with the
-// free-window rule, today's weight, the follow-up date on a paid visit, and comments (visits.md 3-5).
+// The doctor's visit screen (plan B2): the sticky patient header (visit-header.tsx), new visit or follow-up with
+// the free-window rule, today's weight, the follow-up date on a paid visit, and comments (visits.md 3-5).
 import { addDays, type VisitDetail } from "@pedo/shared";
 import { Button } from "../../design/button.tsx";
 import { Callout, Card } from "../../design/card.tsx";
 import { Field } from "../../design/field.tsx";
-import { useChildProfile } from "../../hooks/use-guardian.ts";
 import { useVisit, useVisitEdit } from "../../hooks/use-visits.ts";
 import { formatDay, useLang } from "../../i18n/i18n.ts";
 import { Async, Page } from "../guardian/parts.tsx";
@@ -13,42 +12,7 @@ import { GiveVaccine } from "./give-vaccine.tsx";
 import { DocumentsCard } from "./documents.tsx";
 import { MeasurementsForm } from "./measurements.tsx";
 import { canSetFollowUp, feeOf, type Fee } from "./models.ts";
-import { AllergyBanner, ChildRow } from "./parts.tsx";
-import { staffHref } from "./routes.ts";
-
-/** The A-Doctor header: the child, the visit day and branch, the visit type, then the red allergy banner. */
-function VisitHeader({ visit }: { visit: VisitDetail }) {
-  const { lang, t } = useLang();
-  const child = useChildProfile(visit.childId);
-  const kind =
-    visit.kind === "NEW"
-      ? t("staff.kindNew")
-      : visit.kind === "FOLLOW_UP"
-        ? t("staff.kindFollowUp")
-        : t("staff.kindUnset");
-  return (
-    <div className="grid gap-3">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="grid gap-1">
-          {child.data ? (
-            <a href={staffHref({ name: "child", id: visit.childId })} className="w-fit">
-              <ChildRow child={child.data} today={child.data.today} />
-            </a>
-          ) : null}
-          <h1 className="text-sm text-text-muted">
-            {t("visit.title", { day: formatDay(lang, visit.on) })} ·{" "}
-            {lang === "ar" ? visit.branch.nameAr : visit.branch.nameEn}
-          </h1>
-        </div>
-        <div className="rounded-card bg-surface px-4 py-2 text-sm">
-          <p className="text-text-muted">{t("visit.kind")}</p>
-          <p className="text-base font-bold text-success">{kind}</p>
-        </div>
-      </div>
-      {child.data ? <AllergyBanner allergies={child.data.allergies ?? []} /> : null}
-    </div>
-  );
-}
+import { VisitHeader } from "./visit-header.tsx";
 
 function FeeNote({ fee }: { fee: Fee }) {
   const { lang, t } = useLang();
