@@ -133,3 +133,7 @@ export type {
   RegisterChildRequest,
   SetParentPhonesRequest,
 } from "./reception.ts";
+export { growthSchema } from "./growth/contract.ts";
+export type { Growth } from "./growth/contract.ts";
+export { bmiOf, curveOf, growthValueAt, lastDayOf, PERCENTILE_LINES, percentileOf, zScoreOf } from "./growth/growth.ts";
+export type { GrowthIndicator } from "./growth/growth.ts";

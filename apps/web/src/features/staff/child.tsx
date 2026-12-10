@@ -1,6 +1,7 @@
 // A child's profile for the doctor (plan B1): the red allergy banner, allergies and long-term conditions he
 // records, the first foods the family ticked (medicines.md 6-8) and the vaccine plan (vaccinations.md 3-5).
 // The receptionist sees only the header, check-in and the guardians (plan C, roles.md 2).
+import { GrowthCard } from "../growth/growth-card.tsx";
 import { can, FOODS, type ChildProfile, type Role } from "@pedo/shared";
 import { useState, type FormEvent } from "react";
 import { Avatar } from "../../design/art.tsx";
@@ -82,7 +83,7 @@ function ChronicForm({ childId }: { childId: number }) {
     ? t(errorCodeOf(addChronic.error) === "CONFLICT" ? "staff.duplicate" : "common.error")
     : null;
   return (
-    <form onSubmit={submit} className="grid gap-2">
+    <form onSubmit={submit} className="grid grid-cols-[minmax(0,1fr)] gap-2">
       <Field
         label={t("staff.chronicName")}
         value={name}
@@ -104,7 +105,7 @@ function Medical({ child }: { child: ChildProfile }) {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Card title={t("staff.allergies")}>
-        <div className="grid gap-4">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
           <RemovableList
             items={allergies.map((a) => ({ id: a.id, label: allergyName(lang, a) }))}
             empty={t("staff.noAllergies")}
@@ -115,7 +116,7 @@ function Medical({ child }: { child: ChildProfile }) {
         </div>
       </Card>
       <Card title={t("staff.chronic")}>
-        <div className="grid gap-4">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
           <RemovableList
             items={(child.chronic ?? []).map((c) => ({ id: c.id, label: c.name }))}
             empty={t("staff.noChronic")}
@@ -150,6 +151,7 @@ function ClinicalPart({ child }: { child: ChildProfile }) {
     <>
       <AllergyBanner allergies={child.allergies ?? []} />
       <VisitHistory childId={child.id} />
+      <GrowthCard child={child} mode="doctor" />
       <Medical child={child} />
       <ChildVaccines childId={child.id} />
     </>

@@ -66,6 +66,7 @@ const EXPECTED: Record<string, string> = {
   "parentPhones.set": ". . x",
   "medical.read": "x . x",
   "medical.write": "x . .",
+  "growth.read": "x . x",
   "foods.tick": ". . x",
   "visit.open": ". x .",
   "visit.readClinical": "x . .",

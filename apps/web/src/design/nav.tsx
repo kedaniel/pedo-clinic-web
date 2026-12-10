@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 
-type IconName = "home" | "vaccines" | "visits" | "guide" | "me";
+type IconName = "home" | "vaccines" | "growth" | "guide" | "me";
 
 const ICONS: Record<IconName, ReactNode> = {
   home: <path d="M4 11 L12 4 L20 11 V20 H14 V14 H10 V20 H4 Z" />,
-  vaccines: <path d="M12 3 L14.5 9 L21 9.5 L16 13.5 L17.5 20 L12 16.5 L6.5 20 L8 13.5 L3 9.5 L9.5 9 Z" />,
-  visits: <path d="M6 3 H15 L19 7 V21 H6 Z M9 11 H16 M9 15 H16" />,
+  vaccines: <path d="M12 3 L19 6 V11 C19 16 16 19.5 12 21 C8 19.5 5 16 5 11 V6 Z" />,
+  growth: <path d="M4 20 H20 M7 20 V13 M12 20 V6 M17 20 V10" />,
   guide: <path d="M3 5 C7 4 10 5 12 7 C14 5 17 4 21 5 V19 C17 18 14 19 12 20 C10 19 7 18 3 19 Z M12 7 V20" />,
   me: (
     <>

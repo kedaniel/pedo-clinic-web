@@ -8,7 +8,7 @@ export function Field({ label, hint, error, className = "", ...rest }: Props) {
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   return (
-    <div className="grid gap-1">
+    <div className="grid min-w-0 gap-1">
       <label htmlFor={id} className="font-bold">
         {label}
       </label>
@@ -22,7 +22,7 @@ export function Field({ label, hint, error, className = "", ...rest }: Props) {
         {...rest}
         aria-invalid={error ? true : undefined}
         aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
-        className={`min-h-12 rounded-control border-2 border-border bg-surface px-4 text-lg ${className}`}
+        className={`min-h-12 w-full min-w-0 rounded-control border-2 border-border bg-surface px-4 text-lg ${className}`}
       />
       {error ? (
         <p id={errorId} role="alert" className="rounded-card bg-attention px-4 py-2 font-bold text-on-attention">
@@ -46,12 +46,12 @@ export function SelectField({
   options: { value: string; label: string }[];
 }) {
   return (
-    <label className="grid gap-1">
+    <label className="grid min-w-0 gap-1">
       <span className="font-bold">{label}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="min-h-12 rounded-control border-2 border-border bg-surface px-4 text-lg"
+        className="min-h-12 w-full min-w-0 rounded-control border-2 border-border bg-surface px-4 text-lg"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>

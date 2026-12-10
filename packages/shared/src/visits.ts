@@ -32,6 +32,8 @@ export const visitDetailSchema = z.object({
   editable: z.boolean(),
   kind: kind.nullable(),
   weightGrams: z.number().nullable(),
+  heightMm: z.number().nullable(),
+  headMm: z.number().nullable(),
   followUpOn: day.nullable(),
   branch: named,
   visitType: named,
@@ -61,6 +63,9 @@ export const updateVisitRequestSchema = z
     kind: kind.optional(),
     /** 0.5 kg to 199.999 kg; grams avoid decimals on the wire. */
     weightGrams: z.number().int().min(500).max(199_999).optional(),
+    /** Length or height, 30 to 220 cm, and head circumference, 25 to 65 cm, in millimetres (growth.md 1). */
+    heightMm: z.number().int().min(300).max(2200).optional(),
+    headMm: z.number().int().min(250).max(650).optional(),
     followUpOn: day.nullable().optional(),
   })
   .refine((v) => Object.keys(v).length > 0, "Nothing to change.");

@@ -7,6 +7,7 @@ import {
   bookingDays,
   monthsOld,
   nextUp,
+  pathVisits,
   reportableDoses,
   reportDateOk,
   vaccinePath,
@@ -61,6 +62,22 @@ test("the path puts given doses first, the overdue one next, skipped last, each 
   assert.equal(path.stickers, 2);
   assert.equal(path.next?.name, "Rota");
   assert.deepEqual(new Set(path.stops.map((s) => s.sticker)).size, 5);
+});
+
+test("doses on the same day share one stop on the drawn path", () => {
+  const sameDay: VaccineTimeline = {
+    ...timeline,
+    products: timeline.products.map((p) => ({
+      ...p,
+      doses: p.doses.map((d) => (d.status === "GIVEN" ? { ...d, on: "2026-06-01" } : d)),
+    })),
+  };
+  const { stops, next } = vaccinePath(sameDay);
+  const visits = pathVisits(stops, next);
+  assert.deepEqual(
+    visits.map((v) => `${v.state}:${v.stops.map((s) => s.name + s.doseNumber).join("+")}`),
+    ["done:MMR1+Rota1", "next:Rota2", "later:MMR2", "later:Rota3"],
+  );
 });
 
 test("only the first open dose of each vaccine can be reported", () => {

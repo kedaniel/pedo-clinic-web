@@ -114,7 +114,7 @@ export function AllergyForm({ childId }: { childId: number }) {
     ? t(errorCodeOf(addAllergy.error) === "CONFLICT" ? "staff.duplicate" : "common.error")
     : null;
   return (
-    <form onSubmit={submit} className="grid gap-3 rounded-card border-2 border-border p-3">
+    <form onSubmit={submit} className="grid grid-cols-[minmax(0,1fr)] gap-3 rounded-card border-2 border-border p-3">
       <KindPicker value={kind} onChange={setKind} />
       {kind === "MEDICINE" ? <MedicinePicker value={medicineId} onChange={setMedicineId} /> : null}
       {kind === "FOOD" ? <FoodSelect value={foodCode} onChange={setFoodCode} /> : null}

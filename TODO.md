@@ -14,8 +14,7 @@ Each item says why it waits. Remove it when done, in the same PR.
   sender, see `apps/backend/.env.example`), then run "Create staff account" in the Actions tab for the doctor
   and the receptionist. Each gets an email with a one-time code.
 
-- **Questions for the doctor**: growth standard (WHO or CDC), ages and whether guardians see percentiles
-  (blocks plan D3); record retention period after the last visit; the newborn jaundice chart tool.
+- **Questions for the doctor**: record retention period after the last visit; the newborn jaundice chart tool.
 - **Vaccination schedule data**: the clinic card (2026-12-09) gives recommended ages only. The doctor enters
   minimum ages and gaps on the Vaccines screen (plan B5) before the clinic relies on catch-up dates.
 - **Medicines list**: Karen checks for a free, openly licensed list; otherwise the doctor's spreadsheet of his
@@ -41,7 +40,6 @@ Each item says why it waits. Remove it when done, in the same PR.
 - Printed vaccine schedule with the invitation QR code (vaccinations.md 6): invitation codes and the QR component
   (`apps/web/src/design/qr.tsx`, uqr approved 2026-12-09) exist now; the print layout is left.
 - Refresh request timeout (15 s) in `apps/web/src/api/client.ts`; today a hung refresh waits for the browser.
-- Length and head circumference at visits: with the growth ruling (plan D3).
 
 - Staff invite screen inside the app (a second doctor or receptionist): not ruled; the "Create staff account"
   workflow covers it today.

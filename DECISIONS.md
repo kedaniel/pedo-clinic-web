@@ -121,3 +121,22 @@ a new entry that supersedes it.
     and nobody should have to paste a password anywhere. Staff codes now use the guardians' short format so
     everyone joins through the same "I have an invitation code" screen. A bill is collected only after the
     doctor marks the visit new or follow-up, because the fee depends on it, and a collected bill is final.
+34. **WHO growth data is vendored as one JSON file, drawn with plain SVG** (2026-12-09). The tables come from the
+    WHO's own published files (its `anthro` and `anthroplus` repositories), so no chart or growth package is
+    added. The 0-5 year tables are daily; keeping every 7th day makes the file 80 KB and changes no line visibly.
+    Weight and BMI use the WHO's restricted z-score beyond ±3, as the WHO software does. Percentiles are worked
+    out in `packages/shared` so mobile gets the same numbers.
+35. **Guardian screens follow the Option A mock-ups screen by screen** (2026-12-09). Karen saw the first build and
+    said it was not the UI she chose, so home, vaccines, growth and guide now copy the E-Home, E-Vaccines,
+    E-Growth and E-Guide layouts: child pills and the language switch on top instead of an app-name bar, a
+    full-width butter hero, a winding sticker road with one stop per visit day, the giraffe height ruler, and the
+    bottom bar Home, Vaccines, Growth, Guide, Me. Visits leave the bar for a home card and the Me screen, as in the
+    mock-up. Words the clinic has not written stay out: the hero shows this month's guide topics rather than
+    invented tips, and the growth summary says only whether the last weight and height sit inside the green band.
+36. **Staff screens get their own palette and the A-Doctor layout** (2026-12-09). The staff side used the
+    mothers' warm storybook colours, which is not what Option A shows for the doctor. `tokens.json` now holds a
+    second palette under `staff` (cool grey ground, navy structure, teal for confirm actions, red only for
+    allergies, small radii, the system font), switched on by `data-app="staff"` on the root element while the
+    staff app is open; the contrast test checks both palettes in light and dark. The top bar became a navy
+    sidebar (a top bar on phones), and the visit screen has the A-Doctor header and two columns. No font is
+    added: Inter would be a new dependency, and the system font is close.

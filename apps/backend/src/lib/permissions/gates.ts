@@ -57,6 +57,7 @@ export const ROUTE_GATES: Record<string, Gate> = {
   "GET /finance/report": "finance.report",
   "POST /children": "child.register",
   "GET /children/:id/parent-phones": "child.read",
+  "GET /children/:id/growth": "growth.read",
   "PUT /children/:id/parent-phones": "parentPhones.set",
   "GET /children/:id/guardians": "guardian.invite",
   "POST /children/:id/guardians": "guardian.invite",

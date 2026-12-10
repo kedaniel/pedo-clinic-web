@@ -38,6 +38,18 @@ export function gramsOf(typed: string): number | null {
   return Math.round(kg * 1000);
 }
 
+/** Centimetres typed in either digit set (comma or Arabic decimal sign) to whole millimetres, or null. */
+export function mmOf(typed: string, minCm: number, maxCm: number): number | null {
+  const cm = Number(
+    typed
+      .trim()
+      .replace(/[,٫]/, ".")
+      .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))),
+  );
+  if (!typed.trim() || !Number.isFinite(cm) || cm < minCm || cm > maxCm) return null;
+  return Math.round(cm * 10);
+}
+
 type LineMedicine = { id: number; group: string; maxSingleDoseMg: number | null; maxDailyDoseMg: number | null };
 export type LineWarning = { kind: "ALLERGY" } | { kind: "OVER_MAX_SINGLE" | "OVER_MAX_DAILY"; max: number };
 

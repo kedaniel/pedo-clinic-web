@@ -121,7 +121,7 @@ function Art() {
   );
 }
 
-const NAV = (["home", "vaccines", "visits", "guide", "me"] as const).map((icon, i) => ({
+const NAV = (["home", "vaccines", "growth", "guide", "me"] as const).map((icon, i) => ({
   href: "#/catalogue",
   label: icon,
   icon,

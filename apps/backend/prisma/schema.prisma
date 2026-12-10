@@ -367,6 +367,8 @@ model VisitType {
 
 /// Opened by the receptionist when the child arrives (visits.md 1); the doctor marks new or follow-up.
 // SQL-only check Visit_weight_check: "weightGrams" > 0 AND "weightGrams" < 200000
+// SQL-only check Visit_height_check: "heightMm" BETWEEN 300 AND 2200
+// SQL-only check Visit_head_check: "headMm" BETWEEN 250 AND 650
 model Visit {
   id           Int            @id @default(autoincrement())
   childId      Int
@@ -376,8 +378,12 @@ model Visit {
   kind         VisitKind?
   openedAt     DateTime       @default(now()) @db.Timestamptz(3)
   openedById   Int?
-  /// Today's weight, for dosing (medicines.md 5). Other measurements wait for the growth ruling.
+  /// Today's weight, for dosing (medicines.md 5) and the growth chart (growth.md 1).
   weightGrams  Int?
+  /// Length lying down (under 2 years) or height standing, in millimetres (growth.md 1).
+  heightMm     Int?
+  /// Head circumference in millimetres (growth.md 1).
+  headMm       Int?
   /// Follow-up date the doctor sets on a paid visit; drives the follow-up reminder.
   followUpOn   DateTime?      @db.Date
   createdAt    DateTime       @default(now()) @db.Timestamptz(3)

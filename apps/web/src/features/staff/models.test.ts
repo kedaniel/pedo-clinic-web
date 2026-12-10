@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { canSetFollowUp, feeOf, gramsOf, kgOf, lineWarnings } from "./models.ts";
+import { canSetFollowUp, feeOf, gramsOf, kgOf, lineWarnings, mmOf } from "./models.ts";
 
 test("the follow-up rule decides the fee and whether a follow-up can be set", () => {
   assert.deepEqual(feeOf(null, "2026-01-10", "2026-01-01"), { status: "UNMARKED" });
@@ -29,4 +29,11 @@ test("a prescription line warns on an allergy by medicine or group and on each m
     { kind: "OVER_MAX_DAILY", max: 1500 },
   ]);
   assert.deepEqual(lineWarnings({ ...amox, maxSingleDoseMg: null, maxDailyDoseMg: null }, 9000, 3, []), []);
+});
+
+test("centimetres to millimetres, in either digit set, inside the allowed range", () => {
+  assert.equal(mmOf("74.2", 30, 220), 742);
+  assert.equal(mmOf("٤٥٫٥", 25, 65), 455);
+  assert.equal(mmOf("12", 30, 220), null);
+  assert.equal(mmOf("", 30, 220), null);
 });

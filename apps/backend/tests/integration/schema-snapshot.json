@@ -1738,6 +1738,22 @@
     },
     {
       "table_name": "Visit",
+      "column_name": "headMm",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Visit",
+      "column_name": "heightMm",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Visit",
       "column_name": "id",
       "data_type": "integer",
       "datetime_precision": null,
@@ -2485,6 +2501,16 @@
       "table_name": "\"Visit\"",
       "conname": "Visit_childId_fkey",
       "definition": "FOREIGN KEY (\"childId\") REFERENCES \"Child\"(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "\"Visit\"",
+      "conname": "Visit_head_check",
+      "definition": "CHECK (((\"headMm\" >= 250) AND (\"headMm\" <= 650)))"
+    },
+    {
+      "table_name": "\"Visit\"",
+      "conname": "Visit_height_check",
+      "definition": "CHECK (((\"heightMm\" >= 300) AND (\"heightMm\" <= 2200)))"
     },
     {
       "table_name": "\"Visit\"",
