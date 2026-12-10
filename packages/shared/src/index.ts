@@ -120,10 +120,12 @@ export {
   PARENTS,
   registerChildRequestSchema,
   setParentPhonesRequestSchema,
+  VISIT_REASONS,
 } from "./reception.ts";
 export type {
   Bill,
   CallList,
+  CheckInRequest,
   ChildGuardians,
   CollectRequest,
   Desk,

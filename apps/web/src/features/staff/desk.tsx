@@ -35,6 +35,9 @@ function VisitRow({ v, desk }: { v: Desk["visits"][number]; desk: Desk }) {
             {t("staff.openedAt", { time: time.format(new Date(v.openedAt)) })}
           </span>
         </span>
+        {v.collected ? null : (
+          <Pill tone={v.inRoom ? "mint" : "sky"}>{t(v.inRoom ? "desk.inRoom" : "desk.waiting")}</Pill>
+        )}
         <Pill tone={v.collected ? "mint" : "butter"}>{t(v.collected ? "desk.collected" : "desk.toCollect")}</Pill>
       </a>
     </li>

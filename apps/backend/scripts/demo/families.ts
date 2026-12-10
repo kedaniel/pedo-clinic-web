@@ -300,7 +300,7 @@ async function familyThree(ctx: Ctx): Promise<GuardianSeed[]> {
 }
 
 async function expenses(ctx: Ctx) {
-  const [rent, supplies] = ctx.cat.expenseCategories;
+  const [rent, supplies, , salaries] = ctx.cat.expenseCategories;
   const branchId = ctx.cat.branches.nozha!;
   await ctx.tx.expense.createMany({
     data: [
@@ -318,6 +318,14 @@ async function expenses(ctx: Ctx) {
         amountPiastres: 45000,
         note: "Demo gloves",
         createdById: ctx.staff.receptionistId,
+      },
+      {
+        spentOn: day(addDays(ctx.today, -1)),
+        branchId,
+        categoryId: salaries!,
+        amountPiastres: 1200000,
+        note: "Demo nurse salary",
+        createdById: ctx.staff.doctorId,
       },
     ],
   });

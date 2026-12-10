@@ -199,6 +199,9 @@ function Categories({ lists }: { lists: ExpenseCategories }) {
           <CategoryRow key={`${c.id}-${c.name}`} id={c.id} name={c.name} />
         ))}
       </ul>
+      {lists.categories.some((c) => /salar|مرتب|رواتب/i.test(c.name)) ? null : (
+        <p className="mt-3 rounded-card bg-attention px-4 py-2 text-on-attention">{t("fin.salariesHint")}</p>
+      )}
       <form onSubmit={add} className="mt-4 flex items-end gap-2">
         <Field
           label={t("fin.newCategory")}

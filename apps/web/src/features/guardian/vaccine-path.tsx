@@ -63,7 +63,7 @@ function Badge({ visit, x }: { visit: PathVisit; x: number }) {
       style={{ width: size, height: size, insetInlineStart: x - size / 2 }}
     >
       {visit.state === "later" ? null : (
-        <Sticker index={first.sticker} state={visit.state} size={visit.state === "next" ? 44 : 38} />
+        <Sticker index={first.sticker} state={visit.state} size={visit.state === "next" ? 62 : 46} />
       )}
     </span>
   );
@@ -102,6 +102,9 @@ function Label({ visit, child }: { visit: PathVisit; child: ChildSummary }) {
           {s.name} · {t("vaccines.dose", { n: s.doseNumber })}
         </p>
       ))}
+      {visit.state === "later" ? null : (
+        <p className="text-sm font-extrabold">{t(`sticker.${first.sticker % 8}` as "sticker.0")}</p>
+      )}
       {given ? (
         <p className="text-sm text-text-muted">
           {visit.stops.every((s) => s.dose.status === "GIVEN" && s.dose.verified)

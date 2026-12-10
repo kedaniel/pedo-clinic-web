@@ -138,6 +138,7 @@ erDiagram
     Int id PK
     String nameAr
     String nameEn
+    Boolean urgent
     DateTime createdAt
     DateTime updatedAt
   }
@@ -147,6 +148,9 @@ erDiagram
     Int branchId FK
     Int visitTypeId FK
     VisitKind kind "nullable"
+    VisitReason reason "nullable"
+    String reasonNote "nullable"
+    DateTime calledInAt "nullable"
     DateTime openedAt
     Int openedById FK "nullable"
     Int weightGrams "nullable"

@@ -75,7 +75,21 @@ export const childGuardiansSchema = z.object({
   ),
 });
 
-export const checkInRequestSchema = z.object({ childId: id, branchId: id, visitTypeId: id });
+/** Why the child came, picked at check-in (visits.md 10). OTHER carries the receptionist's few words. */
+export const VISIT_REASONS = ["CHECK_UP", "VACCINE", "FEVER", "COUGH_COLD", "TUMMY", "RASH", "OTHER"] as const;
+
+export const checkInRequestSchema = z
+  .object({
+    childId: id,
+    branchId: id,
+    visitTypeId: id,
+    reason: z.enum(VISIT_REASONS),
+    reasonNote: z.string().trim().min(1).max(100).nullable().default(null),
+  })
+  .refine((v) => (v.reason === "OTHER") === (v.reasonNote !== null), {
+    message: "Write a few words when the reason is Other, and only then.",
+    path: ["reasonNote"],
+  });
 
 /** Today's visits at the desk: no clinical detail, only who, where, and whether the bill is collected. */
 export const deskSchema = z.object({
@@ -96,6 +110,8 @@ export const deskSchema = z.object({
         colour: z.string(),
       }),
       collected: z.boolean(),
+      /** The doctor called the child in (visits.md 10); the desk shows "In room". */
+      inRoom: z.boolean(),
     }),
   ),
 });
@@ -172,6 +188,7 @@ export type ChildGuardians = z.infer<typeof childGuardiansSchema>;
 export type ParentPhones = z.infer<typeof parentPhonesSchema>;
 export type SetParentPhonesRequest = z.infer<typeof setParentPhonesRequestSchema>;
 export type Desk = z.infer<typeof deskSchema>;
+export type CheckInRequest = z.infer<typeof checkInRequestSchema>;
 export type Bill = z.infer<typeof billSchema>;
 export type CollectRequest = z.infer<typeof collectRequestSchema>;
 export type MyExpenses = z.infer<typeof myExpensesSchema>;

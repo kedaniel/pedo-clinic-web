@@ -30,6 +30,12 @@ export async function isPaid(childId: number, openedAt: Date, kind: "NEW" | "FOL
   return !isFreeFollowUp(lastPaid, clinicDay(openedAt));
 }
 
+/** Stamps the first call-in; a second tap keeps the first time (visits.md 10). */
+export async function callIn(id: number, now: Date): Promise<void> {
+  if (!(await db().visit.count({ where: { id } }))) throw notFound("Visit");
+  await db().visit.updateMany({ where: { id, calledInAt: null }, data: { calledInAt: now } });
+}
+
 export async function updateVisit(id: number, body: UpdateVisitRequest, now: Date): Promise<void> {
   const visit = await db().visit.findUnique({
     where: { id },

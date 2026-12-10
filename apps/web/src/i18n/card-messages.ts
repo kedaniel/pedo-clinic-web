@@ -38,7 +38,7 @@ export const cardAr: Record<keyof typeof cardEn, string> = {
   "card.notNeeded": "لم يعد مطلوبًا",
   "card.paid": "اختياري · بمقابل",
   "card.atBirth": "عند الولادة",
-  "card.months": "{n} شهور",
+  "card.months": "{n:شهر|شهران|# شهور|# شهرًا|# شهر}",
   "card.empty": "يخطط الطبيب التطعيمات في أول زيارة.",
   "card.qrTitle": "تطبيق العيادة",
   "card.qrHint": "امسحي الكود بكاميرا الموبايل، واختاري كلمة سر، وتابعي تذكيرات وملصقات {name}.",

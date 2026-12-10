@@ -48,7 +48,8 @@ export const vaxEn = {
   "vax.reject": "Reject",
   "vax.giveTitle": "Vaccines at this visit",
   "vax.nothingDue": "No planned dose is waiting.",
-  "vax.give": "Given today",
+  "vax.give": "Record vaccine",
+  "vax.sticker": "{name} earned the {sticker} sticker. The mother will see it in the sticker book.",
   "vax.given": "Recorded as given at this visit.",
 } as const;
 
@@ -68,7 +69,7 @@ export const vaxAr: Record<keyof typeof vaxEn, string> = {
   "vax.minAge": "أقل عمر",
   "vax.minGap": "أقل فاصل",
   "vax.maxAge": "أقصى عمر",
-  "vax.months": "حوالي {n} شهر",
+  "vax.months": "حوالي {n:شهر|شهران|# شهور|# شهرًا|# شهر}",
   "vax.addDose": "إضافة جرعة",
   "vax.removeDose": "حذف آخر جرعة",
   "vax.rulesInvalid": "كل جرعة تحتاج عمرًا موصى به، وأقل عمر ≤ العمر الموصى به ≤ أقصى عمر.",
@@ -100,6 +101,7 @@ export const vaxAr: Record<keyof typeof vaxEn, string> = {
   "vax.reject": "رفض",
   "vax.giveTitle": "تطعيمات هذه الزيارة",
   "vax.nothingDue": "لا توجد جرعة مخططة في الانتظار.",
-  "vax.give": "أُعطيت اليوم",
+  "vax.give": "سجّل التطعيم",
+  "vax.sticker": "{name} كسب ملصق {sticker}. ستراه الأم في كتاب الملصقات.",
   "vax.given": "سُجّلت كجرعة في هذه الزيارة.",
 };

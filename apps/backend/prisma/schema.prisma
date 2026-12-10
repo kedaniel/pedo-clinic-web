@@ -359,6 +359,8 @@ model VisitType {
   id        Int        @id @default(autoincrement())
   nameAr    String
   nameEn    String
+  /// Shown as an "Urgent" badge on the doctor's queue (Karen, 2026-12-10).
+  urgent    Boolean    @default(false)
   createdAt DateTime   @default(now()) @db.Timestamptz(3)
   updatedAt DateTime   @updatedAt @db.Timestamptz(3)
   fees      VisitFee[]
@@ -376,6 +378,13 @@ model Visit {
   visitTypeId  Int
   /// Null until the doctor marks it (visits.md 3).
   kind         VisitKind?
+  /// Why the child came, picked by the receptionist at check-in (visits.md 10); null on older visits.
+  reason       VisitReason?
+  /// The receptionist's words when the reason is OTHER, at most 100 characters.
+  // SQL-only check Visit_reason_note_check: "reasonNote" only with reason OTHER, 1 to 100 characters
+  reasonNote   String?
+  /// When the doctor tapped Call in: null means waiting, set means in the room (visits.md 10).
+  calledInAt   DateTime?      @db.Timestamptz(3)
   openedAt     DateTime       @default(now()) @db.Timestamptz(3)
   openedById   Int?
   /// Today's weight, for dosing (medicines.md 5) and the growth chart (growth.md 1).
@@ -406,6 +415,16 @@ model Visit {
 enum VisitKind {
   NEW
   FOLLOW_UP
+}
+
+enum VisitReason {
+  CHECK_UP
+  VACCINE
+  FEVER
+  COUGH_COLD
+  TUMMY
+  RASH
+  OTHER
 }
 
 /// Doctor-only or shared with guardians; editable for 24 hours, then locked (visits.md 4-5). A later fix is a

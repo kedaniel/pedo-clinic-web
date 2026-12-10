@@ -52,6 +52,32 @@ async function backfillMeasures(): Promise<number> {
   return visits.length;
 }
 
+/**
+ * Salaries are an expense category (Karen, 2026-12-10). Databases loaded before that get the category and one
+ * demo salary, so the Finances screen shows it.
+ */
+async function ensureSalaries(): Promise<boolean> {
+  const { id: categoryId } = await db().expenseCategory.upsert({
+    where: { name: "Salaries" },
+    create: { name: "Salaries" },
+    update: {},
+  });
+  if ((await db().expense.count({ where: { categoryId } })) > 0) return false;
+  const doctor = await db().user.findUniqueOrThrow({ where: { email: "doctor@demo.pedo.test" }, select: { id: true } });
+  const branch = await db().branch.findFirstOrThrow({ orderBy: { id: "asc" }, select: { id: true } });
+  await db().expense.create({
+    data: {
+      spentOn: new Date(`${today()}T00:00:00Z`),
+      branchId: branch.id,
+      categoryId,
+      amountPiastres: 1200000,
+      note: "Demo nurse salary",
+      createdById: doctor.id,
+    },
+  });
+  return true;
+}
+
 const today = () => dayInZone(new Date(), config().clinicTimeZone);
 
 async function main(): Promise<void> {
@@ -63,6 +89,7 @@ async function main(): Promise<void> {
     const measured = await backfillMeasures();
     console.log(`This database already has clinic data. Opened ${opened} visits in today's queue.`);
     console.log(`Added demo length and head to ${measured} weighed visits.`);
+    if (await ensureSalaries()) console.log("Added the Salaries expense category with one demo salary.");
     return;
   }
   const staff = {

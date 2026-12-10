@@ -6,6 +6,7 @@ import { Button } from "../../design/button.tsx";
 import { Card, Pill } from "../../design/card.tsx";
 import { useVisitEdit } from "../../hooks/use-visits.ts";
 import { useLang } from "../../i18n/i18n.ts";
+import { MotherPreview } from "./mother-preview.tsx";
 
 type Comment = VisitDetail["comments"][number];
 type Visibility = Comment["visibility"];
@@ -175,26 +176,32 @@ function CommentItem({
   );
 }
 
+type DraftState = { body: string; visibility: Visibility };
+
 function Composer({
   visit,
   correctsId,
   onClearCorrection,
+  draft,
+  onDraft,
 }: {
   visit: VisitDetail;
   correctsId: number | null;
   onClearCorrection: () => void;
+  draft: DraftState;
+  onDraft: (d: DraftState) => void;
 }) {
   const { t } = useLang();
   const { addComment } = useVisitEdit(visit.id, visit.childId);
-  const [body, setBody] = useState("");
-  const [visibility, setVisibility] = useState<Visibility>("DOCTOR_ONLY");
+  const { body, visibility } = draft;
+  const setBody = (b: string) => onDraft({ body: b, visibility });
+  const setVisibility = (v: Visibility) => onDraft({ body, visibility: v });
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const request = { body: body.trim(), visibility, ...(correctsId ? { correctsId } : {}) };
     addComment.mutate(request, {
       onSuccess: () => {
-        setBody("");
-        setVisibility("DOCTOR_ONLY");
+        onDraft({ body: "", visibility: "DOCTOR_ONLY" });
         onClearCorrection();
       },
     });
@@ -211,11 +218,7 @@ function Composer({
       ) : null}
       <TextArea value={body} onChange={setBody} label={t(correctsId ? "comment.correction" : "comment.new")} />
       <VisibilityPicker value={visibility} onChange={setVisibility} />
-      {addComment.isError ? (
-        <p role="alert" className="font-bold">
-          {t("common.error")}
-        </p>
-      ) : null}
+      {addComment.isError ? <p role="alert">{t("common.error")}</p> : null}
       <Button type="submit" pending={addComment.isPending} disabled={!body.trim()}>
         {t("comment.add")}
       </Button>
@@ -226,6 +229,7 @@ function Composer({
 export function Comments({ visit }: { visit: VisitDetail }) {
   const { t } = useLang();
   const [correctsId, setCorrectsId] = useState<number | null>(null);
+  const [draft, setDraft] = useState<DraftState>({ body: "", visibility: "DOCTOR_ONLY" });
   const correct = (id: number) => {
     setCorrectsId(id);
     document.getElementById("new-comment")?.scrollIntoView({ behavior: "smooth" });
@@ -242,7 +246,16 @@ export function Comments({ visit }: { visit: VisitDetail }) {
             ))}
           </ol>
         )}
-        <Composer visit={visit} correctsId={correctsId} onClearCorrection={() => setCorrectsId(null)} />
+        <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_16rem]">
+          <Composer
+            visit={visit}
+            correctsId={correctsId}
+            onClearCorrection={() => setCorrectsId(null)}
+            draft={draft}
+            onDraft={setDraft}
+          />
+          <MotherPreview visit={visit} draft={{ body: draft.body, shared: draft.visibility === "SHARED" }} />
+        </div>
       </div>
     </Card>
   );

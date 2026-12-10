@@ -20,6 +20,15 @@ export function useQueue() {
   });
 }
 
+/** The doctor calls a waiting child in (visits.md 10); the queue reloads to show "In room". */
+export function useCallIn() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (visitId: number) => apiSend(z.undefined(), "POST", `/visits/${visitId}/call-in`, {}),
+    onSuccess: () => void client.invalidateQueries({ queryKey: queryKeys.queue() }),
+  });
+}
+
 /** Staff search; nothing is fetched until the text is long enough to narrow it. */
 export function useChildSearch(text: string) {
   const q = text.trim();

@@ -7,6 +7,7 @@ import {
   codeResultSchema,
   deskSchema,
   myExpensesSchema,
+  type CheckInRequest,
   type CollectRequest,
   type InviteRequest,
   type RegisterChildRequest,
@@ -76,8 +77,7 @@ export function useGuardianEdit(childId: number) {
 export function useCheckIn() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (body: { childId: number; branchId: number; visitTypeId: number }) =>
-      apiSend(created, "POST", "/visits", body),
+    mutationFn: (body: CheckInRequest) => apiSend(created, "POST", "/visits", body),
     onSuccess: () => void client.invalidateQueries({ queryKey: queryKeys.desk() }),
   });
 }

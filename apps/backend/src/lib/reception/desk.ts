@@ -1,6 +1,6 @@
 // The front desk (visits.md 1, finance.md 3-4): check a child in, which opens the visit; today's visits without
 // clinical detail; and the bill she collects, with a discount that needs a reason. A collected bill is final.
-import { ErrorCode, type Bill, type CollectRequest, type Desk } from "@pedo/shared";
+import { ErrorCode, type Bill, type CheckInRequest, type CollectRequest, type Desk } from "@pedo/shared";
 import { db } from "../db.ts";
 import { clinicDayRange } from "../days.ts";
 import { ApiError } from "../http/api-error.ts";
@@ -10,11 +10,7 @@ import { isPaid } from "../visits/edit.ts";
 const conflict = (message: string) => new ApiError(ErrorCode.CONFLICT, message);
 
 /** Opens a visit for a child who arrived. A child has at most one visit a day. */
-export async function checkIn(
-  userId: number,
-  input: { childId: number; branchId: number; visitTypeId: number },
-  today: string,
-) {
+export async function checkIn(userId: number, input: CheckInRequest, today: string) {
   const { from, to } = clinicDayRange(today);
   const [child, branch, type, already] = await Promise.all([
     db().child.count({ where: { id: input.childId } }),
@@ -44,6 +40,7 @@ export async function readDesk(today: string): Promise<Desk> {
         visitType: { select: { nameAr: true, nameEn: true } },
         child: { select: { id: true, nameAr: true, nameEn: true, avatar: true, colour: true } },
         bill: { select: { collectedAt: true } },
+        calledInAt: true,
       },
     }),
   ]);
@@ -51,10 +48,11 @@ export async function readDesk(today: string): Promise<Desk> {
     today,
     branches,
     visitTypes,
-    visits: visits.map(({ bill, openedAt, ...v }) => ({
+    visits: visits.map(({ bill, openedAt, calledInAt, ...v }) => ({
       ...v,
       openedAt: openedAt.toISOString(),
       collected: Boolean(bill?.collectedAt),
+      inRoom: calledInAt !== null,
     })),
   };
 }

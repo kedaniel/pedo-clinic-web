@@ -77,7 +77,7 @@ async function branchesAndPrices(tx: Tx) {
     branches[b.code] = row.id;
   }
   const consultation = await tx.visitType.create({ data: { nameEn: "Consultation", nameAr: "كشف" } });
-  const urgent = await tx.visitType.create({ data: { nameEn: "Urgent", nameAr: "كشف مستعجل" } });
+  const urgent = await tx.visitType.create({ data: { nameEn: "Urgent", nameAr: "كشف مستعجل", urgent: true } });
   for (const [i, branchId] of Object.values(branches).entries()) {
     await tx.visitFee.createMany({
       data: [
@@ -178,7 +178,7 @@ async function vaccines(tx: Tx, branches: Record<string, number>) {
 export async function createCatalogue(tx: Tx): Promise<Catalogue> {
   const { branches, visitTypes } = await branchesAndPrices(tx);
   const expenseCategories = [];
-  for (const name of ["Rent", "Medical supplies", "Cleaning"]) {
+  for (const name of ["Rent", "Medical supplies", "Cleaning", "Salaries"]) {
     expenseCategories.push((await tx.expenseCategory.create({ data: { name } })).id);
   }
   return {

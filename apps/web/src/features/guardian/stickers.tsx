@@ -20,7 +20,7 @@ function Soon() {
   const { t } = useLang();
   return (
     <li className="grid justify-items-center gap-1 rounded-card bg-surface-sunken p-3 text-center">
-      <span className="size-16 rounded-full border-[3px] border-dashed border-border" aria-hidden="true" />
+      <span className="size-20 rounded-full border-[3px] border-dashed border-border" aria-hidden="true" />
       <span className="text-sm font-bold text-text-muted">{t("stickers.soon")}</span>
     </li>
   );
@@ -35,8 +35,8 @@ function Tile({ visit, i, birthDate }: { visit: PathVisit; i: number; birthDate:
     <li
       className={`grid justify-items-center gap-1 rounded-card p-3 text-center ${next ? "border-2 border-dashed border-on-attention/60 bg-attention" : TILES[i % TILES.length]}`}
     >
-      <span className={`flex size-16 items-center justify-center rounded-full bg-surface ${next ? "opacity-60" : ""}`}>
-        <Sticker index={first.sticker} state={next ? "next" : "done"} size={40} />
+      <span className={`flex size-20 items-center justify-center rounded-full bg-surface ${next ? "opacity-60" : ""}`}>
+        <Sticker index={first.sticker} state={next ? "next" : "done"} size={60} />
       </span>
       <span className="text-sm font-black">{t(`sticker.${first.sticker % 8}` as "sticker.0")}</span>
       <span className="text-sm">

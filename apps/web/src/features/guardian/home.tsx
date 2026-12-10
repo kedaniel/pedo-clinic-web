@@ -7,12 +7,12 @@ import { ButtonLink } from "../../design/button.tsx";
 import { Card } from "../../design/card.tsx";
 import { BabyScene, CardPicture, HeroWave, ShieldBadge } from "../../design/scenes.tsx";
 import { useGrowth } from "../../hooks/use-growth.ts";
-import { useDueSoon, useMyChildren } from "../../hooks/use-guardian.ts";
+import { useDueSoon, useMyChildren, useVaccineTimeline } from "../../hooks/use-guardian.ts";
 import { useParentPhones } from "../../hooks/use-parent-phones.ts";
 import { childName, formatDay, useLang } from "../../i18n/i18n.ts";
 import { growthSummary } from "../growth/growth-summary.ts";
 import { stageFor } from "./guide.ts";
-import { ageText, monthsOld, nextUp } from "./models.ts";
+import { ageText, monthsOld, nextUp, vaccinePath } from "./models.ts";
 import { missingParents, ParentPhonesForm } from "./parent-phones.tsx";
 import { Async, Page } from "./parts.tsx";
 import { selectChild, useSelectedChild } from "./selected-child.ts";
@@ -20,7 +20,7 @@ import { selectChild, useSelectedChild } from "./selected-child.ts";
 function Switcher({ items, current }: { items: ChildSummary[]; current: ChildSummary }) {
   const { lang } = useLang();
   return (
-    <div role="tablist" className="flex gap-2 overflow-x-auto">
+    <div role="tablist" className="no-scrollbar flex gap-2 overflow-x-auto">
       {items.map((c) => (
         <button
           key={c.id}
@@ -54,7 +54,7 @@ function Hero({ child, today }: { child: ChildSummary; today: string }) {
   return (
     <section className="-mx-4">
       <div className="bg-butter px-5 pt-4">
-        <div className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]" onScroll={onScroll}>
+        <div className="flex snap-x snap-mandatory no-scrollbar overflow-x-auto" onScroll={onScroll}>
           {stage.topics.map((topic, i) => (
             <a key={topic.title.en} href="#/guide" className="w-full shrink-0 snap-start">
               <p className="text-sm font-black tracking-wide text-on-attention uppercase">
@@ -81,28 +81,42 @@ function Hero({ child, today }: { child: ChildSummary; today: string }) {
   );
 }
 
-function NextUp({ dueSoon, child }: { dueSoon: DueSoon; child: ChildSummary }) {
-  const { lang, t } = useLang();
+type Next = { what: string; on: string; overdue: boolean; href: string };
+
+/** The next thing to come in for: a due-soon item first, else the next planned vaccine however far away. */
+function useNext(dueSoon: DueSoon, child: ChildSummary): Next | null {
+  const { t } = useLang();
+  const timeline = useVaccineTimeline(child.id);
   const item = nextUp(dueSoon, child.id);
-  const what = !item
-    ? t("home.nothingDue")
-    : item.vaccine
+  if (item) {
+    const what = item.vaccine
       ? `${item.vaccine.name} · ${t("vaccines.dose", { n: item.vaccine.doseNumber })}`
       : t("home.followUp");
-  const when = item
-    ? item.overdue
-      ? t("home.overdue", { date: formatDay(lang, item.on) })
-      : formatDay(lang, item.on)
+    return { what, on: item.on, overdue: item.overdue, href: item.vaccine ? "#/vaccines" : "#/visits" };
+  }
+  const stop = timeline.data ? vaccinePath(timeline.data).next : null;
+  if (!stop || stop.dose.status === "SKIPPED") return null;
+  const what = `${stop.name} · ${t("vaccines.dose", { n: stop.doseNumber })}`;
+  return { what, on: stop.dose.on, overdue: stop.dose.status === "OVERDUE", href: "#/vaccines" };
+}
+
+function NextUp({ dueSoon, child }: { dueSoon: DueSoon; child: ChildSummary }) {
+  const { lang, t } = useLang();
+  const next = useNext(dueSoon, child);
+  const when = next
+    ? next.overdue
+      ? t("home.overdue", { date: formatDay(lang, next.on) })
+      : formatDay(lang, next.on)
     : "";
   return (
     <a
-      href={item?.vaccine ? "#/vaccines" : "#/visits"}
-      className={`flex items-center gap-3 rounded-card p-4 shadow-sm ${item?.overdue ? "bg-attention text-on-attention" : "bg-surface"}`}
+      href={next?.href ?? "#/vaccines"}
+      className={`flex items-center gap-3 rounded-card p-4 shadow-sm ${next?.overdue ? "bg-attention text-on-attention" : "bg-surface"}`}
     >
       <ShieldBadge />
       <span className="grid">
-        {item ? <span className="text-sm font-black uppercase">{t("home.nextUpOn", { when })}</span> : null}
-        <span className="text-lg font-black">{what}</span>
+        {next ? <span className="text-sm font-black uppercase">{t("home.nextUpOn", { when })}</span> : null}
+        <span className="text-lg font-black">{next?.what ?? t("home.nothingDue")}</span>
       </span>
     </a>
   );

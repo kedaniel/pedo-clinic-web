@@ -23,9 +23,24 @@ function subscribe(l: () => void): () => void {
   return () => listeners.delete(l);
 }
 
-/** Fills {name} placeholders. Exported for tests. */
+const AR_FORMS = ["one", "two", "few", "many", "other"];
+const arPlural = new Intl.PluralRules("ar");
+
+/**
+ * Picks the Arabic plural form of {n:one|two|few|many|other}; "#" in a form is the number, so 1 and 2 can drop
+ * it ("شهر", "شهران", "3 شهور", "11 شهرًا"). Zero uses "other".
+ */
+function plural(n: number, forms: string): string {
+  const list = forms.split("|");
+  const at = AR_FORMS.indexOf(arPlural.select(n));
+  return (list[at < 0 ? 4 : at] ?? list.at(-1) ?? "").replace("#", String(n));
+}
+
+/** Fills {name} placeholders and {name:one|two|few|many|other} plurals. Exported for tests. */
 export function format(template: string, vars: Record<string, string | number> = {}): string {
-  return template.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? `{${k}}`));
+  return template
+    .replace(/\{(\w+):([^}]+)\}/g, (_, k: string, forms: string) => plural(Number(vars[k]), forms))
+    .replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? `{${k}}`));
 }
 
 export function translate(lang: Lang, key: MessageKey, vars?: Record<string, string | number>): string {

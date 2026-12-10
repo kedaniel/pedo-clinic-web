@@ -1714,6 +1714,14 @@
     },
     {
       "table_name": "Visit",
+      "column_name": "calledInAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Visit",
       "column_name": "childId",
       "data_type": "integer",
       "datetime_precision": null,
@@ -1780,6 +1788,22 @@
       "table_name": "Visit",
       "column_name": "openedById",
       "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Visit",
+      "column_name": "reason",
+      "data_type": "USER-DEFINED",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Visit",
+      "column_name": "reasonNote",
+      "data_type": "text",
       "datetime_precision": null,
       "is_nullable": "YES",
       "column_default": null
@@ -1999,6 +2023,14 @@
       "datetime_precision": 3,
       "is_nullable": "NO",
       "column_default": null
+    },
+    {
+      "table_name": "VisitType",
+      "column_name": "urgent",
+      "data_type": "boolean",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "false"
     }
   ],
   "constraints": [
@@ -2521,6 +2553,11 @@
       "table_name": "\"Visit\"",
       "conname": "Visit_pkey",
       "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"Visit\"",
+      "conname": "Visit_reason_note_check",
+      "definition": "CHECK (((\"reasonNote\" IS NULL) OR ((reason = 'OTHER'::\"VisitReason\") AND ((char_length(\"reasonNote\") >= 1) AND (char_length(\"reasonNote\") <= 100)))))"
     },
     {
       "table_name": "\"Visit\"",

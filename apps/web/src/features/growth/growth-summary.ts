@@ -3,16 +3,27 @@
 import { PERCENTILE_LINES, zScoreOf, type Growth, type GrowthIndicator } from "@pedo/shared";
 import { ageInDays, pointsOf } from "./growth-models.ts";
 
-/** One pill on the ruler: the age at the visit (nearest month under 2 years, else years), the height in cm. */
-export type RulerMark = { months: number; cm: number; now: boolean };
+/** One pill on the ruler: the day of the visit and the height in cm; "now" only for a recent newest one. */
+export type RulerMark = { on: string; cm: number; now: boolean };
 
-/** The last three length or height measurements, oldest first; the newest is "now". */
-export function rulerMarks(growth: Growth): RulerMark[] {
-  const points = pointsOf(growth, "height").slice(-3);
-  return points.map(([age, cm], i) => ({
-    months: Math.round(age / 30.4375),
-    cm: Math.round(cm * 10) / 10,
-    now: i === points.length - 1,
+/** How long a measurement counts as "now" (Karen, 2026-12-10): older ones show their date and a nudge. */
+const RECENT_DAYS = 30;
+
+/** Whether a measurement taken `on` is at most 30 days before `today` (both YYYY-MM-DD). */
+export function isRecent(on: string, today: string): boolean {
+  return (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${on}T00:00:00Z`)) / 86_400_000 <= RECENT_DAYS;
+}
+
+/** The last three length or height measurements, oldest first; the newest is "now" when it is recent. */
+export function rulerMarks(growth: Growth, today: string): RulerMark[] {
+  const measured = growth.measurements
+    .filter((m) => m.heightMm !== null)
+    .sort((a, b) => a.on.localeCompare(b.on))
+    .slice(-3);
+  return measured.map((m, i) => ({
+    on: m.on,
+    cm: (m.heightMm ?? 0) / 10,
+    now: i === measured.length - 1 && isRecent(m.on, today),
   }));
 }
 

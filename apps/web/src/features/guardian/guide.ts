@@ -1,8 +1,9 @@
 // The education guide by age stage (content.md, plan A6). The text is fixed in code and changes by release
-// (content.md 1). Until the clinic writes it, each stage has its topics with a placeholder line: no medical
-// advice is invented here. The guide opens on the child's current stage.
+// (content.md 1). Each topic carries a short tip from guide-tips.ts (drafts the doctor reviews before launch).
+// The guide opens on the child's current stage.
 import type { Tone } from "../../design/card.tsx";
 import type { CardArt } from "../../design/scenes.tsx";
+import { TIPS } from "./guide-tips.ts";
 
 type Words = { en: string; ar: string };
 
@@ -12,8 +13,6 @@ type Stage = {
   label: Words;
   topics: { tone: Tone; art: CardArt; title: Words; body: Words }[];
 };
-
-const SOON: Words = { en: "The clinic is writing this page.", ar: "العيادة تكتب هذه الصفحة." };
 
 const TOPICS: { tone: Tone; art: CardArt; title: Words }[] = [
   { tone: "butter", art: "bowl", title: { en: "Feeding", ar: "الرضاعة والأكل" } },
@@ -33,7 +32,10 @@ const STAGE_LIST: { id: string; fromMonths: number; label: Words }[] = [
   { id: "5y+", fromMonths: 60, label: { en: "5 years and up", ar: "5 سنوات فأكثر" } },
 ];
 
-export const STAGES: Stage[] = STAGE_LIST.map((s) => ({ ...s, topics: TOPICS.map((t) => ({ ...t, body: SOON })) }));
+export const STAGES: Stage[] = STAGE_LIST.map((s) => ({
+  ...s,
+  topics: TOPICS.map((t, i) => ({ ...t, body: TIPS[s.id]?.[i] ?? { en: "", ar: "" } })),
+}));
 
 /** The stage a child of `months` completed months is in. */
 export function stageFor(months: number): Stage {

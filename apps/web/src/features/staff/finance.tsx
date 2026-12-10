@@ -1,4 +1,5 @@
-// The doctor's money section (plan B6, finance.md 2-6): the report, expenses and prices, one tab each. The
+// The doctor's Finances (plan B6, finance.md 2-6; one section since Karen, 2026-12-10): income and profit,
+// expenses (salaries included) and prices, one tab each. The
 // report and the expenses share a range: today, this month, last month or any days up to a year.
 import { useState } from "react";
 import { useLang } from "../../i18n/i18n.ts";
