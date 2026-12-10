@@ -23,14 +23,14 @@ const TOPICS: { tone: Tone; art: CardArt; title: Words }[] = [
 ];
 
 const STAGE_LIST: { id: string; fromMonths: number; label: Words }[] = [
-  { id: "newborn", fromMonths: 0, label: { en: "0–1 month", ar: "٠–١ شهر" } },
-  { id: "1-3m", fromMonths: 1, label: { en: "1–3 months", ar: "١–٣ شهور" } },
-  { id: "4-6m", fromMonths: 4, label: { en: "4–6 months", ar: "٤–٦ شهور" } },
-  { id: "7-9m", fromMonths: 7, label: { en: "7–9 months", ar: "٧–٩ شهور" } },
-  { id: "10-12m", fromMonths: 10, label: { en: "10–12 months", ar: "١٠–١٢ شهر" } },
-  { id: "1-2y", fromMonths: 12, label: { en: "1–2 years", ar: "١–٢ سنة" } },
-  { id: "2-5y", fromMonths: 24, label: { en: "2–5 years", ar: "٢–٥ سنوات" } },
-  { id: "5y+", fromMonths: 60, label: { en: "5 years and up", ar: "٥ سنوات فأكثر" } },
+  { id: "newborn", fromMonths: 0, label: { en: "0–1 month", ar: "0–1 شهر" } },
+  { id: "1-3m", fromMonths: 1, label: { en: "1–3 months", ar: "1–3 شهور" } },
+  { id: "4-6m", fromMonths: 4, label: { en: "4–6 months", ar: "4–6 شهور" } },
+  { id: "7-9m", fromMonths: 7, label: { en: "7–9 months", ar: "7–9 شهور" } },
+  { id: "10-12m", fromMonths: 10, label: { en: "10–12 months", ar: "10–12 شهر" } },
+  { id: "1-2y", fromMonths: 12, label: { en: "1–2 years", ar: "1–2 سنة" } },
+  { id: "2-5y", fromMonths: 24, label: { en: "2–5 years", ar: "2–5 سنوات" } },
+  { id: "5y+", fromMonths: 60, label: { en: "5 years and up", ar: "5 سنوات فأكثر" } },
 ];
 
 export const STAGES: Stage[] = STAGE_LIST.map((s) => ({ ...s, topics: TOPICS.map((t) => ({ ...t, body: SOON })) }));

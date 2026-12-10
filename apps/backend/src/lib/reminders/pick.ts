@@ -20,7 +20,7 @@ export function itemKey(item: Item): string {
 }
 
 function longDay(lang: Lang, day: string): string {
-  return new Intl.DateTimeFormat(lang === "AR" ? "ar-EG" : "en-GB", {
+  return new Intl.DateTimeFormat(lang === "AR" ? "ar-EG-u-nu-latn" : "en-GB", {
     weekday: "long",
     day: "numeric",
     month: "long",

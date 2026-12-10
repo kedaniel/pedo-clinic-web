@@ -157,3 +157,7 @@ a new entry that supersedes it.
     that cloud sessions already have, so the repo gains no package, and it is run by hand, not in CI (it needs
     the local API and demo data; screenshots never go in git). The demo switch-profile button is now a small
     round icon (Karen asked), with its name kept for screen readers.
+40. **Arabic screens show Western digits (9, 3), not Arabic-Indic** (Karen, 2026-12-10). The sweep found ages
+    in 9 and dates in ٩ on the same screen. Every Arabic date, time and amount now formats with
+    `ar-EG-u-nu-latn`, in the app and in reminder messages, and the Arabic texts use 0-9. Typed Arabic-Indic
+    digits are still accepted in inputs.

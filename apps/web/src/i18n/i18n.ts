@@ -43,12 +43,14 @@ export function useLang(): { lang: Lang; t: T; setLang: (lang: Lang) => void } {
 export function formatDay(lang: Lang, day: string, withYear = true): string {
   const opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", timeZone: "UTC" };
   if (withYear) opts.year = "numeric";
-  return new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", opts).format(new Date(`${day}T00:00:00Z`));
+  return new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", opts).format(
+    new Date(`${day}T00:00:00Z`),
+  );
 }
 
 /** A short weekday and day ("Tue 8 Dec"), for picking a preferred day. */
 export function formatWeekday(lang: Lang, day: string, weekday: "short" | "long" = "short"): string {
-  return new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", {
+  return new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
     weekday,
     day: "numeric",
     month: "short",
@@ -61,9 +63,9 @@ export function childName(lang: Lang, child: { nameAr: string; nameEn: string | 
   return lang === "en" && child.nameEn ? child.nameEn : child.nameAr;
 }
 
-/** Piastres as Egyptian pounds ("EGP 500", "٥٠٠ ج.م."), with piastres only when there are any. */
+/** Piastres as Egyptian pounds ("EGP 500", "500 ج.م."), with piastres only when there are any. */
 export function formatMoney(lang: Lang, piastres: number): string {
-  return new Intl.NumberFormat(lang === "ar" ? "ar-EG" : "en-GB", {
+  return new Intl.NumberFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
     style: "currency",
     currency: "EGP",
     minimumFractionDigits: piastres % 100 === 0 ? 0 : 2,

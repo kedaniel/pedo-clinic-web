@@ -16,7 +16,10 @@ const pill = (on: boolean) =>
 function VisitRow({ v, desk }: { v: Desk["visits"][number]; desk: Desk }) {
   const { lang, t } = useLang();
   const branch = desk.branches.find((b) => b.id === v.branchId);
-  const time = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", { hour: "numeric", minute: "2-digit" });
+  const time = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
+    hour: "numeric",
+    minute: "2-digit",
+  });
   return (
     <li>
       <a

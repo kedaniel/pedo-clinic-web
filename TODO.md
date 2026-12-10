@@ -32,8 +32,7 @@ Each item says why it waits. Remove it when done, in the same PR.
 
 ## Deferred engineering (add with the first feature that needs it)
 
-- Arabic numbers (UI sweep 2026-12-10): ages use Western digits and plain plurals ("3 سنة و1 شهر") while dates
-  and times use Arabic-Indic digits. Pick one digit style (asked Karen) and add proper Arabic plurals.
+- Arabic plurals (UI sweep 2026-12-10): ages read "3 سنة و1 شهر"; use proper Arabic plural forms.
 - Emailed password-reset link for guardians who gave an email (roles.md 6): the email sender exists now
   (`apps/backend/src/lib/reminders/channels.ts`); the request route and screen are still to do.
 - GitHub pauses scheduled workflows after 60 days without repository activity: if reminders stop, re-enable

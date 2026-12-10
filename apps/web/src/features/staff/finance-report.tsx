@@ -70,7 +70,7 @@ function TotalsTable({ report }: { report: FinanceReport }) {
             </th>
             {columns.map((c) => (
               <td key={c.key} className="p-3">
-                {c.totals.bills.toLocaleString(lang === "ar" ? "ar-EG" : "en-GB")}
+                {c.totals.bills.toLocaleString(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB")}
               </td>
             ))}
           </tr>

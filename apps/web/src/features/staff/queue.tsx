@@ -42,7 +42,7 @@ function Branches({
 
 function VisitRow({ visit, today }: { visit: Visit; today: string }) {
   const { lang, t } = useLang();
-  const time = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", {
+  const time = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
     hour: "numeric",
     minute: "2-digit",
   }).format(new Date(visit.openedAt));
