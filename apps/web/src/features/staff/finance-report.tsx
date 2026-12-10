@@ -5,6 +5,7 @@ import { Card } from "../../design/card.tsx";
 import { useFinanceReport } from "../../hooks/use-finance.ts";
 import { formatDay, formatMoney, useLang } from "../../i18n/i18n.ts";
 import { Async } from "../guardian/parts.tsx";
+import { ProfitChart } from "./finance-chart.tsx";
 import type { Range } from "./finance.tsx";
 
 type Totals = FinanceReport["total"];
@@ -127,6 +128,7 @@ export function ReportTab({ range }: { range: Range }) {
     <Async query={query}>
       {(report) => (
         <>
+          <ProfitChart report={report} />
           <TotalsTable report={report} />
           <Details report={report} />
         </>

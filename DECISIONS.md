@@ -161,3 +161,9 @@ a new entry that supersedes it.
     in 9 and dates in ٩ on the same screen. Every Arabic date, time and amount now formats with
     `ar-EG-u-nu-latn`, in the app and in reminder messages, and the Arabic texts use 0-9. Typed Arabic-Indic
     digits are still accepted in inputs.
+41. **One Finances section for the doctor; salaries are an expense; sign out top right** (Karen, 2026-12-10).
+    "Money" is now "Finances" with Income and profit, Expenses and Prices; the doctor no longer sees a separate
+    Expenses entry (the receptionist keeps hers). Income, expenses and profit are drawn as plain bars per
+    branch, so no chart package. Salaries are an expense category the doctor can add, not a payroll feature;
+    the demo data has one. Sign out moved from the bottom of the sidebar to the top right beside the language
+    switch.

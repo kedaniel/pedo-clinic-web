@@ -1,8 +1,8 @@
 // Words on the doctor's money screens (plan B6), English and Arabic. Merged into messages.ts like the staff words.
 
 export const finEn = {
-  "fin.title": "Money",
-  "fin.report": "Report",
+  "fin.title": "Finances",
+  "fin.report": "Income and profit",
   "fin.expenses": "Expenses",
   "fin.prices": "Prices",
   "fin.today": "Today",
@@ -45,13 +45,17 @@ export const finEn = {
   "fin.governmentFee": "Government vaccine service fee",
   "fin.savePrices": "Save prices",
   "fin.pricesSaved": "Prices saved. New bills use them.",
+  "fin.chart": "Income, expenses and profit",
+  "fin.profit": "Profit",
+  "fin.loss": "Loss",
+  "fin.salariesHint": "Salaries are an expense: add a Salaries category below if it is missing.",
   "fin.visitTypes": "Add a visit type",
   "fin.addVisitType": "Add visit type",
 } as const;
 
 export const finAr: Record<keyof typeof finEn, string> = {
-  "fin.title": "الحسابات",
-  "fin.report": "التقرير",
+  "fin.title": "المالية",
+  "fin.report": "الدخل والربح",
   "fin.expenses": "المصروفات",
   "fin.prices": "الأسعار",
   "fin.today": "اليوم",
@@ -94,6 +98,10 @@ export const finAr: Record<keyof typeof finEn, string> = {
   "fin.governmentFee": "رسوم خدمة التطعيم الحكومي",
   "fin.savePrices": "حفظ الأسعار",
   "fin.pricesSaved": "تم حفظ الأسعار. الفواتير الجديدة تستخدمها.",
+  "fin.chart": "الدخل والمصروفات والربح",
+  "fin.profit": "الربح",
+  "fin.loss": "الخسارة",
+  "fin.salariesHint": "المرتبات من المصروفات: أضف فئة المرتبات بالأسفل إن لم تكن موجودة.",
   "fin.visitTypes": "إضافة نوع كشف",
   "fin.addVisitType": "إضافة النوع",
 };

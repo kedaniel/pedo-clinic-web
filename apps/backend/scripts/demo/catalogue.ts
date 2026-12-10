@@ -178,7 +178,7 @@ async function vaccines(tx: Tx, branches: Record<string, number>) {
 export async function createCatalogue(tx: Tx): Promise<Catalogue> {
   const { branches, visitTypes } = await branchesAndPrices(tx);
   const expenseCategories = [];
-  for (const name of ["Rent", "Medical supplies", "Cleaning"]) {
+  for (const name of ["Rent", "Medical supplies", "Cleaning", "Salaries"]) {
     expenseCategories.push((await tx.expenseCategory.create({ data: { name } })).id);
   }
   return {
