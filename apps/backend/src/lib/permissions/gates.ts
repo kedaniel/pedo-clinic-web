@@ -67,6 +67,7 @@ export const ROUTE_GATES: Record<string, Gate> = {
   "POST /visits": "visit.open",
   "GET /visits/:id/bill": "bill.collect",
   "POST /visits/:id/bill/collect": "bill.collect",
+  "POST /visits/:id/call-in": "visit.writeClinical",
   "GET /expenses/mine": "expense.record",
   "GET /call-list": "reminder.dailyList",
   "POST /children/:id/allergies": "medical.write",

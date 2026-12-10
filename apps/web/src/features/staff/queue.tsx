@@ -1,8 +1,10 @@
-// Today's queue across the three branches (plan B1), oldest arrival first, filterable by branch pill.
+// Today's queue across the three branches (plan B1), oldest arrival first, filterable by branch pill. Each row
+// shows the reason, urgent and allergy flags, and waiting or in room with Call in (visits.md 10).
 import { useState } from "react";
 import type { Queue } from "@pedo/shared";
 import { Card, Pill } from "../../design/card.tsx";
-import { useQueue } from "../../hooks/use-staff.ts";
+import { Button } from "../../design/button.tsx";
+import { useCallIn, useQueue } from "../../hooks/use-staff.ts";
 import { useLang } from "../../i18n/i18n.ts";
 import { Async, Page } from "../guardian/parts.tsx";
 import { ChildRow } from "./parts.tsx";
@@ -40,6 +42,26 @@ function Branches({
   );
 }
 
+function Status({ visit }: { visit: Visit }) {
+  const { t } = useLang();
+  const callIn = useCallIn();
+  if (visit.calledInAt)
+    return (
+      <span className="w-fit">
+        <Pill tone="mint">{t("desk.inRoom")}</Pill>
+      </span>
+    );
+  return (
+    <span className="flex items-center gap-2">
+      <Pill tone="sky">{t("desk.waiting")}</Pill>
+      <Button variant="secondary" pending={callIn.isPending} onClick={() => callIn.mutate(visit.id)}>
+        {t("queue.callIn")}
+      </Button>
+    </span>
+  );
+}
+
+/** One child in the queue: who, why, urgent and allergy flags up front, then status and the Call in button. */
 function VisitRow({ visit, today }: { visit: Visit; today: string }) {
   const { lang, t } = useLang();
   const time = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
@@ -48,24 +70,37 @@ function VisitRow({ visit, today }: { visit: Visit; today: string }) {
   }).format(new Date(visit.openedAt));
   const kind =
     visit.kind === "NEW" ? "staff.kindNew" : visit.kind === "FOLLOW_UP" ? "staff.kindFollowUp" : "staff.kindUnset";
+  const reason = visit.reason ? (visit.reasonNote ?? t(`reason.${visit.reason}`)) : null;
   return (
-    <li>
-      <a
-        href={staffHref({ name: "visit", id: visit.id })}
-        className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface px-4 py-3 shadow-sm"
-      >
-        <ChildRow child={visit.child} today={today} />
-        <span className="flex flex-wrap items-center gap-2">
-          {visit.child.allergyCount > 0 ? (
-            <span className="rounded-control bg-danger px-3 py-1 font-extrabold text-on-danger">
-              ⚠ {t("staff.hasAllergies")}
-            </span>
-          ) : null}
+    <li
+      className={`grid gap-3 rounded-card bg-surface px-4 py-3 shadow-sm ${visit.visitType.urgent ? "border-s-8 border-butter" : ""}`}
+    >
+      <a href={staffHref({ name: "visit", id: visit.id })} className="grid gap-2">
+        <span className="flex flex-wrap items-center justify-between gap-2">
+          <ChildRow child={visit.child} today={today} />
+          <span className="flex flex-wrap items-center gap-2">
+            {visit.visitType.urgent ? (
+              <span className="rounded-control bg-butter px-3 py-1 font-extrabold text-text">{t("queue.urgent")}</span>
+            ) : null}
+            {visit.child.allergyCount > 0 ? (
+              <span className="rounded-control bg-danger px-3 py-1 font-extrabold text-on-danger">
+                ⚠ {t("staff.hasAllergies")}
+              </span>
+            ) : null}
+          </span>
+        </span>
+        {reason ? (
+          <span dir="auto" className="text-lg font-extrabold">
+            {reason}
+          </span>
+        ) : null}
+        <span className="flex flex-wrap items-center gap-2 text-base text-text-muted">
           <Pill>{lang === "ar" ? visit.branch.nameAr : visit.branch.nameEn}</Pill>
-          <Pill>{t(kind)}</Pill>
-          <span className="text-sm text-text-muted">{t("staff.openedAt", { time })}</span>
+          {visit.kind ? <Pill>{t(kind)}</Pill> : null}
+          <span>{t("staff.openedAt", { time })}</span>
         </span>
       </a>
+      <Status visit={visit} />
     </li>
   );
 }

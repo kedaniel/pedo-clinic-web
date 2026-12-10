@@ -63,14 +63,14 @@ test("the doctor sets, changes and removes prices as one grid", async () => {
 test("the doctor adds a visit type and expense categories; names are unique", async () => {
   assert.equal((await send("POST", "/visit-types", { nameAr: "متابعة", nameEn: "Check-up" })).status, 201);
   assert.equal((await prices()).visitTypes.length, 3);
-  assert.equal((await send("POST", "/expense-categories", { name: "Salaries" }, "reception")).status, 403);
-  const made = await send("POST", "/expense-categories", { name: "Salaries" });
+  assert.equal((await send("POST", "/expense-categories", { name: "Training" }, "reception")).status, 403);
+  const made = await send("POST", "/expense-categories", { name: "Training" });
   assert.equal(made.status, 201);
-  assert.equal((await send("POST", "/expense-categories", { name: "Salaries" })).status, 409);
+  assert.equal((await send("POST", "/expense-categories", { name: "Training" })).status, 409);
   const id = (data(made) as { id: number }).id;
-  assert.equal((await send("PUT", `/expense-categories/${id}`, { name: "Staff salaries" })).status, 204);
+  assert.equal((await send("PUT", `/expense-categories/${id}`, { name: "Staff training" })).status, 204);
   const cats = expenseCategoriesSchema.parse(data(await send("GET", "/expense-categories", undefined, "reception")));
-  assert.ok(cats.categories.some((c) => c.name === "Staff salaries"));
+  assert.ok(cats.categories.some((c) => c.name === "Staff training"));
 });
 
 test("the receptionist records an expense; dates in the future are refused; the doctor deletes a mistake", async () => {

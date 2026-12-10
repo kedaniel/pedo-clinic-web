@@ -1,6 +1,7 @@
 // Contracts for the staff screens (plan B, the doctor). Days are "YYYY-MM-DD" in the clinic time zone.
 import { z } from "zod";
 import { FOOD_CODES } from "./foods.ts";
+import { VISIT_REASONS } from "./reception.ts";
 
 const day = z.iso.date();
 const named = z.object({ nameAr: z.string(), nameEn: z.string() });
@@ -25,8 +26,13 @@ export const queueSchema = z.object({
       id: z.number(),
       openedAt: z.iso.datetime(),
       kind: z.enum(["NEW", "FOLLOW_UP"]).nullable(),
+      /** Picked at check-in (visits.md 10); null on visits from before it existed. */
+      reason: z.enum(VISIT_REASONS).nullable(),
+      reasonNote: z.string().nullable(),
+      /** Null while waiting; the time the doctor called the child in. */
+      calledInAt: z.iso.datetime().nullable(),
       branch: named.extend({ id: z.number() }),
-      visitType: named,
+      visitType: named.extend({ urgent: z.boolean() }),
       child: queueChildSchema,
     }),
   ),

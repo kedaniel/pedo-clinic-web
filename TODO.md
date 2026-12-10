@@ -10,6 +10,9 @@ Each item says why it waits. Remove it when done, in the same PR.
 
 ## Waiting on Karen
 
+- **[KAREN] After merging the review-fixes PR**: run "Migrate production" (visit reason and status,
+  `20261210150000_visit_reason_status`), then "Load demo data into production" (adds the Salaries category).
+- **[DOCTOR] Review the guide tips** in `apps/web/src/features/guardian/guide-tips.ts` before launch (drafts).
 - **[KAREN] First real staff accounts**: add the repository secrets `SMTP_URL` and `EMAIL_FROM` (the Gmail
   sender, see `apps/backend/.env.example`), then run "Create staff account" in the Actions tab for the doctor
   and the receptionist. Each gets an email with a one-time code.
@@ -32,7 +35,6 @@ Each item says why it waits. Remove it when done, in the same PR.
 
 ## Deferred engineering (add with the first feature that needs it)
 
-- Arabic plurals (UI sweep 2026-12-10): ages read "3 سنة و1 شهر"; use proper Arabic plural forms.
 - Emailed password-reset link for guardians who gave an email (roles.md 6): the email sender exists now
   (`apps/backend/src/lib/reminders/channels.ts`); the request route and screen are still to do.
 - GitHub pauses scheduled workflows after 60 days without repository activity: if reminders stop, re-enable

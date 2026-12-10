@@ -88,19 +88,27 @@ test("a reset code goes to an active guardian; closing ends her sign-in", async 
 
 test("check-in opens one visit a day and the desk shows it without clinical detail", async () => {
   const id = (data(await send("POST", "/children", child({ nameEn: "Demo Desk" }))) as { id: number }).id;
-  const body = { childId: id, branchId, visitTypeId };
+  const body = { childId: id, branchId, visitTypeId, reason: "FEVER" };
+  assert.equal((await send("POST", "/visits", { ...body, reason: "OTHER" })).status, 400, "Other needs words");
   assert.equal((await send("POST", "/visits", body, "doctor")).status, 403);
   assert.equal((await send("POST", "/visits", body)).status, 201);
   assert.equal((await send("POST", "/visits", body)).status, 409, "already checked in today");
   const desk = deskSchema.parse(data(await send("GET", "/desk")));
   const row = desk.visits.find((v) => v.child.id === id)!;
   assert.equal(row.collected, false);
-  assert.ok(!("kind" in row) && !("weightGrams" in row));
+  assert.equal(row.inRoom, false);
+  assert.ok(!("kind" in row) && !("weightGrams" in row) && !("reason" in row));
+  assert.equal((await send("POST", `/visits/${row.id}/call-in`, {})).status, 403, "only the doctor calls in");
+  assert.equal((await send("POST", `/visits/${row.id}/call-in`, {}, "doctor")).status, 204);
+  const after = deskSchema.parse(data(await send("GET", "/desk")));
+  assert.equal(after.visits.find((v) => v.child.id === id)!.inRoom, true);
 });
 
 test("the bill waits for the doctor's marking, takes a reasoned discount, and is collected once", async () => {
   const id = (data(await send("POST", "/children", child({ nameEn: "Demo Bill" }))) as { id: number }).id;
-  const visitId = (data(await send("POST", "/visits", { childId: id, branchId, visitTypeId })) as { id: number }).id;
+  const visitId = (
+    data(await send("POST", "/visits", { childId: id, branchId, visitTypeId, reason: "CHECK_UP" })) as { id: number }
+  ).id;
   const fee = await db().visitFee.findUniqueOrThrow({ where: { branchId_visitTypeId: { branchId, visitTypeId } } });
   let bill = billSchema.parse(data(await send("GET", `/visits/${visitId}/bill`)));
   assert.equal(bill.lines[0]!.note, "NOT_MARKED");

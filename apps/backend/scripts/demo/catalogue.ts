@@ -77,7 +77,7 @@ async function branchesAndPrices(tx: Tx) {
     branches[b.code] = row.id;
   }
   const consultation = await tx.visitType.create({ data: { nameEn: "Consultation", nameAr: "كشف" } });
-  const urgent = await tx.visitType.create({ data: { nameEn: "Urgent", nameAr: "كشف مستعجل" } });
+  const urgent = await tx.visitType.create({ data: { nameEn: "Urgent", nameAr: "كشف مستعجل", urgent: true } });
   for (const [i, branchId] of Object.values(branches).entries()) {
     await tx.visitFee.createMany({
       data: [

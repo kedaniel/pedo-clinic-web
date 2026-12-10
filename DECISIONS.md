@@ -167,3 +167,12 @@ a new entry that supersedes it.
     branch, so no chart package. Salaries are an expense category the doctor can add, not a payroll feature;
     the demo data has one. Sign out moved from the bottom of the sidebar to the top right beside the language
     switch.
+42. **Review fixes from Karen, 2026-12-10, without a redesign.** Mother: growth points carry their day and
+    "Now" means measured in the last 30 days, else a calm amber nudge to book; Next up falls back to the next
+    planned vaccine however far away; the demo switcher sits in the top bar so it never covers content; Arabic
+    plurals through `{n:one|two|few|many|other}` in messages; guide tips are drafts from WHO and UNICEF public
+    guidance that the doctor reviews before launch (her choice over waiting). Doctor: the reason is picked at
+    check-in and Call in moves waiting to in room (her choice; visits.md 10, one additive migration); urgent is
+    a flag on the visit type; the visit header stays on screen on tablets and laptops (on a phone it scrolls,
+    so it never covers the form); "What the mother will see" previews shared notes live; Record vaccine shows
+    the sticker the mother gets. No new dependency.

@@ -24,6 +24,9 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
    their instructions print in Arabic or English as the mother chooses (default: the guardian's app language;
    the doctor can switch before printing). The doctor picks Arabic or English for each school report. Trade
    names stay as written on the box. The child's name is stored in Arabic; English is optional.
+10. **Reason and status** (Karen, 2026-12-10): the receptionist picks the reason at check-in (check-up, vaccine,
+    fever, cough or cold, tummy, rash, or other with a few words). The doctor taps **Call in** to move the child
+    from waiting to in room; the desk sees the status. Visit types marked urgent show an "Urgent" badge.
 
 ## Deferred (and why)
 
