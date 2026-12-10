@@ -151,3 +151,9 @@ a new entry that supersedes it.
     palette is gone and staff screens use the same tokens, font and pills as the mothers' app, with a white
     sidebar. The theme is light unless dark is chosen on the Me screen (the phone's dark setting no longer
     decides). The language switch is small and always at the top right, in Arabic too, on every screen.
+39. **UI sweep with the machine's Playwright, not a dependency** (Karen, 2026-12-10). `scripts/ui-sweep.mjs`
+    screenshots every screen per role in English and Arabic, light and dark, and measures sideways scroll, tap
+    targets, contrast and console errors; the `ui-sweep` skill says how to review it. It loads the Playwright
+    that cloud sessions already have, so the repo gains no package, and it is run by hand, not in CI (it needs
+    the local API and demo data; screenshots never go in git). The demo switch-profile button is now a small
+    round icon (Karen asked), with its name kept for screen readers.

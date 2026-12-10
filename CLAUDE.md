@@ -25,6 +25,7 @@ Per-app detail: `apps/backend/CLAUDE.md`, `apps/web/CLAUDE.md`. Owner rulings: `
 | `pnpm --filter @pedo/backend db:seed`                             | fake demo data (staff, branches, three families) into a local database                                    |
 | `pnpm --filter @pedo/backend db:cycle`                            | apply, roll back and reapply every migration (local only)                                                 |
 | `pnpm --filter @pedo/backend db:erd`                              | regenerate `docs/database/erd.md`                                                                         |
+| `node scripts/ui-sweep.mjs`                                       | screenshot every screen per role, EN/AR, light/dark, with checks (local servers; skill `ui-sweep`)        |
 
 After a failure, re-run only what failed; run `pnpm check` at the end of a unit of work.
 
