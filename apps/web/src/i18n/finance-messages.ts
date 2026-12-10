@@ -75,7 +75,7 @@ export const finAr: Record<keyof typeof finEn, string> = {
   "fin.recordTitle": "تسجيل مصروف",
   "fin.spentOn": "التاريخ",
   "fin.amount": "المبلغ (جنيه)",
-  "fin.amountInvalid": "اكتب المبلغ بالجنيه، مثل ٤٥٠ أو ٧٥٫٥٠.",
+  "fin.amountInvalid": "اكتب المبلغ بالجنيه، مثل 450 أو 75.50.",
   "fin.branch": "الفرع",
   "fin.category": "البند",
   "fin.note": "ملاحظة (اختياري)",

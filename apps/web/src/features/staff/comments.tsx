@@ -12,7 +12,10 @@ type Visibility = Comment["visibility"];
 
 function useTime() {
   const { lang } = useLang();
-  const f = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
+  const f = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
   return (iso: string) => f.format(new Date(iso));
 }
 

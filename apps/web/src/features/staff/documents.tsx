@@ -15,7 +15,7 @@ type Doc = VisitDocuments["documents"][number];
 function Status({ doc }: { doc: Doc }) {
   const { lang, t } = useLang();
   const until = new Date(Date.parse(doc.createdAt) + 24 * 3_600_000);
-  const time = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", {
+  const time = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(until);
