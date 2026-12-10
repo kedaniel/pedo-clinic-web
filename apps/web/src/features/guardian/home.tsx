@@ -167,7 +167,7 @@ export function HomeScreen() {
       <Async query={children}>
         {({ today, children: list }) =>
           current ? (
-            <div className="grid gap-4">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
               <Switcher items={list} current={current} />
               <ParentsFirst child={current}>
                 <Hero child={current} today={today} />

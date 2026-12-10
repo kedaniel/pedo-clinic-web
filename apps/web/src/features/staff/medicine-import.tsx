@@ -13,9 +13,9 @@ export function MedicineImport() {
   const result = importCsv.data;
   return (
     <Card title={t("med.import")}>
-      <div className="grid gap-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
         <p>{t("med.importHow")}</p>
-        <code dir="ltr" className="block overflow-x-auto rounded-card bg-surface-sunken px-3 py-2 text-sm">
+        <code dir="ltr" className="block rounded-card break-all bg-surface-sunken px-3 py-2 text-sm">
           {MEDICINE_CSV_COLUMNS.join(",")}
         </code>
         <label className="grid gap-1">
@@ -25,7 +25,7 @@ export function MedicineImport() {
             accept=".csv,text/csv"
             disabled={importCsv.isPending}
             onChange={(e) => void pick(e.target.files?.[0])}
-            className="min-h-12"
+            className="min-h-12 w-full min-w-0"
           />
         </label>
         {importCsv.isError ? <p role="alert">{t("common.error")}</p> : null}
