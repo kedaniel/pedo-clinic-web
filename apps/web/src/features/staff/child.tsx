@@ -5,7 +5,7 @@ import { GrowthCard } from "../growth/growth-card.tsx";
 import { can, FOODS, type ChildProfile, type Role } from "@pedo/shared";
 import { useState, type FormEvent } from "react";
 import { Avatar } from "../../design/art.tsx";
-import { Button } from "../../design/button.tsx";
+import { Button, ButtonLink } from "../../design/button.tsx";
 import { Card } from "../../design/card.tsx";
 import { Field } from "../../design/field.tsx";
 import { errorCodeOf } from "../../hooks/errors.ts";
@@ -169,6 +169,15 @@ export function StaffChildScreen({ id, role }: { id: number; role: Role }) {
         {(child) => (
           <>
             <Header child={child} />
+            {can(role, "vaccine.readTimeline") ? (
+              <ButtonLink
+                href={staffHref({ name: "vaccine-card", id: child.id })}
+                variant="secondary"
+                className="no-print w-fit"
+              >
+                {t("card.print")}
+              </ButtonLink>
+            ) : null}
             {can(role, "visit.open") ? <CheckInCard child={child} /> : null}
             {can(role, "guardian.invite") ? <GuardiansCard childId={child.id} /> : null}
             {child.allergies !== null ? <ClinicalPart child={child} /> : null}

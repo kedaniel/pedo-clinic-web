@@ -36,9 +36,7 @@ Each item says why it waits. Remove it when done, in the same PR.
   (`apps/backend/src/lib/reminders/channels.ts`); the request route and screen are still to do.
 - GitHub pauses scheduled workflows after 60 days without repository activity: if reminders stop, re-enable
   "Daily jobs" in the Actions tab.
-- Sticker reveal and sticker book (ui.md 4): plan B5 now records real doses.
-- Printed vaccine schedule with the invitation QR code (vaccinations.md 6): invitation codes and the QR component
-  (`apps/web/src/design/qr.tsx`, uqr approved 2026-12-09) exist now; the print layout is left.
+- Sticker reveal after a vaccine (ui.md 4, E-Celebrate mock-up); the sticker book is built.
 - Refresh request timeout (15 s) in `apps/web/src/api/client.ts`; today a hung refresh waits for the browser.
 
 - Staff invite screen inside the app (a second doctor or receptionist): not ruled; the "Create staff account"

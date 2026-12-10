@@ -15,9 +15,16 @@ export type StaffRoute =
   | { name: "child"; id: number }
   | { name: "visit"; id: number }
   | { name: "print"; id: number }
-  | { name: "bill"; id: number };
+  | { name: "bill"; id: number }
+  | { name: "vaccine-card"; id: number };
 
-const BY_ID = { children: "child", visits: "visit", print: "print", bill: "bill" } as const;
+const BY_ID = {
+  children: "child",
+  visits: "visit",
+  print: "print",
+  bill: "bill",
+  "vaccine-card": "vaccine-card",
+} as const;
 const PLAIN = ["children", "medicines", "vaccines", "desk", "calls", "register", "my-expenses"] as const;
 
 export function parseStaffRoute(hash: string): StaffRoute {
@@ -36,6 +43,7 @@ export function staffHref(route: StaffRoute): string {
   if (route.name === "visit") return `#/visits/${route.id}`;
   if (route.name === "print") return `#/print/${route.id}`;
   if (route.name === "bill") return `#/bill/${route.id}`;
+  if (route.name === "vaccine-card") return `#/vaccine-card/${route.id}`;
   if (route.name === "finance") return route.tab === "report" ? "#/finance" : `#/finance/${route.tab}`;
   return `#/${route.name}`;
 }

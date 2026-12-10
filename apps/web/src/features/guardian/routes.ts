@@ -15,6 +15,7 @@ export type Route =
   | { name: "guide" }
   | { name: "growth" }
   | { name: "growth-chart" }
+  | { name: "stickers" }
   | { name: "me" }
   | { name: "catalogue" };
 
@@ -32,6 +33,7 @@ const SIMPLE = new Set<Route["name"]>([
   "guide",
   "growth",
   "growth-chart",
+  "stickers",
   "me",
   "catalogue",
 ]);

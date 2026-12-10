@@ -8,6 +8,8 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
    later. (His real name is entered in the live app only, never in this public repo.)
 2. **One admin account, run by the receptionist.** It registers children and sends invitations in every branch.
    It never sees visit comments or finance totals. It sees the bill it collects (`docs/rules/finance.md`).
+   It reads each child's vaccine schedule (no notes, no money) to print the vaccine card with the invitation QR
+   right after inviting a parent (Karen, 2026-12-10); only the doctor plans or changes the schedule.
 3. **Several guardians per child** (mother, father, grandmother), each with their own account, each invited
    separately by the receptionist. One guardian can hold several children. Guardians never see each other's
    details. A guardian sees only the children linked to them; scope lives in the query.

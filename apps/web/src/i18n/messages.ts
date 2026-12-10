@@ -3,6 +3,7 @@
 
 import { staffAr, staffEn } from "./staff-messages.ts";
 import { finAr, finEn } from "./finance-messages.ts";
+import { cardAr, cardEn } from "./card-messages.ts";
 import { growthAr, growthEn } from "./growth-messages.ts";
 import { recAr, recEn } from "./reception-messages.ts";
 import { vaxAr, vaxEn } from "./vaccine-messages.ts";
@@ -100,6 +101,21 @@ export const en = {
   "doc.birth": "Date of birth",
   "doc.signature": "Doctor's signature and stamp",
   "vaccines.title": "{name}'s vaccines",
+  "stickers.title": "{name}'s sticker book",
+  "stickers.atBirth": "At birth",
+  "stickers.soon": "Coming soon",
+  "stickers.braveNext": "{name} has been so brave! Next one on {date}.",
+  "stickers.brave": "{name} has been so brave!",
+  "stickers.first": "{name}'s first sticker comes with the next vaccine.",
+  "stickers.fullScreen": "Show {name} full screen",
+  "sticker.0": "Brave Star",
+  "sticker.1": "Big Heart",
+  "sticker.2": "Rocket",
+  "sticker.3": "Moon",
+  "sticker.4": "Flower",
+  "sticker.5": "Sunny Day",
+  "sticker.6": "Balloon",
+  "sticker.7": "Little Fish",
   "path.title": "{name}'s vaccine path",
   "path.stickers": "{n} stickers",
   "path.intro": "Every vaccine visit earns {name} a sticker.",
@@ -166,6 +182,7 @@ export const en = {
   ...finEn,
   ...recEn,
   ...growthEn,
+  ...cardEn,
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -263,6 +280,21 @@ export const ar: Record<MessageKey, string> = {
   "doc.birth": "تاريخ الميلاد",
   "doc.signature": "توقيع الطبيب والختم",
   "vaccines.title": "تطعيمات {name}",
+  "stickers.title": "كتاب ملصقات {name}",
+  "stickers.atBirth": "عند الولادة",
+  "stickers.soon": "قريبًا",
+  "stickers.braveNext": "{name} كان شجاعًا جدًا! الملصق القادم يوم {date}.",
+  "stickers.brave": "{name} كان شجاعًا جدًا!",
+  "stickers.first": "أول ملصق لـ{name} يأتي مع التطعيم القادم.",
+  "stickers.fullScreen": "اعرضيها لـ{name} على الشاشة كلها",
+  "sticker.0": "نجمة الشجاعة",
+  "sticker.1": "قلب كبير",
+  "sticker.2": "صاروخ",
+  "sticker.3": "قمر",
+  "sticker.4": "زهرة",
+  "sticker.5": "يوم مشمس",
+  "sticker.6": "بالونة",
+  "sticker.7": "سمكة صغيرة",
   "path.title": "طريق تطعيمات {name}",
   "path.stickers": "{n} ملصقات",
   "path.intro": "كل زيارة تطعيم تكسب {name} ملصقًا.",
@@ -329,4 +361,5 @@ export const ar: Record<MessageKey, string> = {
   ...finAr,
   ...recAr,
   ...growthAr,
+  ...cardAr,
 };

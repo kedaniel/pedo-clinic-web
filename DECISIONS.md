@@ -140,3 +140,9 @@ a new entry that supersedes it.
     staff app is open; the contrast test checks both palettes in light and dark. The top bar became a navy
     sidebar (a top bar on phones), and the visit screen has the A-Doctor header and two columns. No font is
     added: Inter would be a new dependency, and the system font is close.
+37. **The vaccine card's invitation code stays in the browser tab** (2026-12-10). Codes are stored hashed, so a
+    card can only carry a code the receptionist has just created. Her guardians card keeps it in
+    `sessionStorage` for that child and opens the card, which reads it from there: the code is never put in the
+    URL (it would sit in the browser history) and never sent back to the server. Karen chose the receptionist as
+    the one who prints, so she now reads the vaccine schedule (`vaccine.readTimeline`), without notes or money.
+    One sticker per visit day, on the path and in the sticker book, so the two always show the same count.

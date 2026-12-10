@@ -17,6 +17,7 @@ test("staff routes parse and print back; anything else is the queue", () => {
     { name: "finance", tab: "prices" },
     { name: "child", id: 12 },
     { name: "visit", id: 7 },
+    { name: "vaccine-card", id: 4 },
   ] as const) {
     assert.deepEqual(parseStaffRoute(staffHref(route)), route);
   }

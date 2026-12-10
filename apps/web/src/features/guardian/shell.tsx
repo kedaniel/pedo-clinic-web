@@ -13,6 +13,7 @@ import { MeScreen, WelcomeScreen } from "./more.tsx";
 import { ProfileScreen } from "./profile.tsx";
 import { LangButton } from "./parts.tsx";
 import { PUBLIC_ROUTES, parseRoute, type Route } from "./routes.ts";
+import { StickersScreen } from "./stickers.tsx";
 import { ReportDoseScreen, VaccinesScreen } from "./vaccines.tsx";
 import { DocumentScreen, VisitsScreen } from "./visits.tsx";
 
@@ -34,6 +35,7 @@ const SCREENS: Record<Exclude<Route["name"], "document">, () => ReactNode> = {
   guide: () => <GuideScreen />,
   growth: () => <GrowthScreen />,
   "growth-chart": () => <GrowthChartScreen />,
+  stickers: () => <StickersScreen />,
   me: () => <MeScreen />,
   catalogue: () => <CataloguePage />,
   home: () => <HomeScreen />,
@@ -57,6 +59,7 @@ const TAB_OF: Partial<Record<Route["name"], (typeof TABS)[number]["name"]>> = {
   book: "home",
   welcome: "home",
   "growth-chart": "growth",
+  stickers: "vaccines",
   visits: "me",
   "report-dose": "vaccines",
   document: "me",

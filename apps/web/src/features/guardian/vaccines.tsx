@@ -4,7 +4,7 @@ import type { ChildSummary, VaccineTimeline } from "@pedo/shared";
 import { useState, type FormEvent } from "react";
 import { Avatar } from "../../design/art.tsx";
 import { Button, ButtonLink } from "../../design/button.tsx";
-import { Callout, Card, Pill } from "../../design/card.tsx";
+import { Callout, Card } from "../../design/card.tsx";
 import { Field } from "../../design/field.tsx";
 import { errorCodeOf } from "../../hooks/errors.ts";
 import { useMyChildren, useReportDose, useVaccineTimeline } from "../../hooks/use-guardian.ts";
@@ -16,7 +16,9 @@ import { VaccineRoad } from "./vaccine-path.tsx";
 
 function Path({ timeline, child }: { timeline: VaccineTimeline; child: ChildSummary }) {
   const { lang, t } = useLang();
-  const { stops, stickers, next } = vaccinePath(timeline);
+  const { stops, next } = vaccinePath(timeline);
+  const visits = pathVisits(stops, next);
+  const stickers = visits.filter((v) => v.state === "done").length;
   const name = childName(lang, child);
   return (
     <>
@@ -24,15 +26,13 @@ function Path({ timeline, child }: { timeline: VaccineTimeline; child: ChildSumm
         <div className="flex items-center gap-2">
           <Avatar kind={child.avatar} colour={child.colour} size={48} />
           <h1 className="flex-1 text-2xl font-black">{t("path.title", { name })}</h1>
-          <Pill tone="butter">{t("path.stickers", { n: stickers })}</Pill>
+          <a href="#/stickers" className="flex min-h-11 items-center rounded-control bg-butter px-3 text-sm font-black">
+            {t("path.stickers", { n: stickers })}
+          </a>
         </div>
         <p className="text-text-muted">{t("path.intro", { name })}</p>
       </div>
-      {stops.length ? (
-        <VaccineRoad visits={pathVisits(stops, next)} child={child} />
-      ) : (
-        <Card tone="sky">{t("vaccines.empty")}</Card>
-      )}
+      {stops.length ? <VaccineRoad visits={visits} child={child} /> : <Card tone="sky">{t("vaccines.empty")}</Card>}
       <ButtonLink href="#/report-dose" wide>
         {t("path.report")}
       </ButtonLink>

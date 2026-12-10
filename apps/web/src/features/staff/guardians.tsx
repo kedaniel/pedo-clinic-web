@@ -12,6 +12,8 @@ import { useGuardianEdit, useGuardians } from "../../hooks/use-reception.ts";
 import { useLang } from "../../i18n/i18n.ts";
 import { QrCode } from "../../design/qr.tsx";
 import { callLink, codeLink, codeMessage, whatsappLink } from "./reception-models.ts";
+import { staffHref } from "./routes.ts";
+import { keepCardCode } from "./vaccine-card.tsx";
 
 type Guardian = ChildGuardians["guardians"][number];
 type Sent = { kind: "invite" | "reset"; phone: string; code: string };
@@ -19,7 +21,7 @@ type Sent = { kind: "invite" | "reset"; phone: string; code: string };
 const RELATIONSHIPS = ["MOTHER", "FATHER", "GRANDPARENT", "OTHER"] as const;
 const STATUS_TONE = { INVITED: "butter", ACTIVE: "mint", CLOSED: "sunken" } as const;
 
-function CodeBox({ sent }: { sent: Sent }) {
+function CodeBox({ sent, childId }: { sent: Sent; childId: number }) {
   const { t } = useLang();
   const site = window.location.origin;
   const message = codeMessage(sent.kind, sent.code, site);
@@ -33,6 +35,15 @@ function CodeBox({ sent }: { sent: Sent }) {
           <ButtonLink href={whatsappLink(sent.phone, message)} target="_blank" rel="noreferrer">
             {t("guard.sendWhatsapp")}
           </ButtonLink>
+          {sent.kind === "invite" ? (
+            <ButtonLink
+              variant="secondary"
+              href={staffHref({ name: "vaccine-card", id: childId })}
+              onClick={() => keepCardCode(childId, sent.code)}
+            >
+              {t("card.print")}
+            </ButtonLink>
+          ) : null}
         </div>
       </div>
     </Callout>
@@ -215,7 +226,7 @@ export function GuardiansCard({ childId }: { childId: number }) {
   return (
     <Card title={t("guard.title")}>
       <div className="grid gap-4">
-        {sent ? <CodeBox sent={sent} /> : null}
+        {sent ? <CodeBox sent={sent} childId={childId} /> : null}
         {guardians.length === 0 ? <p className="text-text-muted">{t("guard.none")}</p> : null}
         <ul className="grid gap-2">
           {guardians.map((g) => (

@@ -77,7 +77,7 @@ const EXPECTED: Record<string, string> = {
   "vaccine.manageProducts": "x . .",
   "vaccine.planChild": "x . .",
   "vaccine.verifyDose": "x . .",
-  "vaccine.readTimeline": "x . x",
+  "vaccine.readTimeline": "x x x",
   "vaccine.reportDose": ". . x",
   "price.set": "x . .",
   "branch.settings": "x . .",
