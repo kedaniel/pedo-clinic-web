@@ -11,7 +11,7 @@ import { HomeScreen } from "./home.tsx";
 import { GuideScreen } from "./guide-screen.tsx";
 import { MeScreen, WelcomeScreen } from "./more.tsx";
 import { ProfileScreen } from "./profile.tsx";
-import { LangButton } from "./parts.tsx";
+import { TopBar } from "./parts.tsx";
 import { PUBLIC_ROUTES, parseRoute, type Route } from "./routes.ts";
 import { StickersScreen } from "./stickers.tsx";
 import { ReportDoseScreen, VaccinesScreen } from "./vaccines.tsx";
@@ -81,12 +81,7 @@ export function GuardianApp() {
   }));
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col gap-4 px-4 pt-3 pb-24">
-      {signedIn ? null : (
-        <header className="no-print flex items-center justify-between">
-          <span className="text-lg font-black">{t("appName")}</span>
-          <LangButton />
-        </header>
-      )}
+      <TopBar>{signedIn ? null : <span className="text-lg font-black">{t("appName")}</span>}</TopBar>
       <main>{screenOf(route)}</main>
       {signedIn ? <BottomNav items={items} label={t("appName")} /> : null}
     </div>

@@ -146,3 +146,8 @@ a new entry that supersedes it.
     URL (it would sit in the browser history) and never sent back to the server. Karen chose the receptionist as
     the one who prints, so she now reads the vaccine schedule (`vaccine.readTimeline`), without notes or money.
     One sticker per visit day, on the path and in the sticker book, so the two always show the same count.
+38. **Staff screens use the mothers' look after all; light by default; language switch top right** (Karen,
+    2026-12-10, replacing the staff palette of 36). She did not like the navy A-Doctor style, so the staff
+    palette is gone and staff screens use the same tokens, font and pills as the mothers' app, with a white
+    sidebar. The theme is light unless dark is chosen on the Me screen (the phone's dark setting no longer
+    decides). The language switch is small and always at the top right, in Arabic too, on every screen.

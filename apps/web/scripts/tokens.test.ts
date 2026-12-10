@@ -41,7 +41,7 @@ const PAIRS: [string, string, number][] = [
   ["nav-muted", "nav", 4.5],
 ];
 
-const PALETTES = { guardian: readTokens(), staff: readTokens().staff };
+const PALETTES = { app: readTokens() };
 
 for (const [app, palette] of Object.entries(PALETTES)) {
   for (const mode of ["light", "dark"] as const) {

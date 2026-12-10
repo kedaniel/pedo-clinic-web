@@ -7,8 +7,7 @@ type Palette = {
   radius: Record<string, string>;
   font: Record<string, string>;
 };
-/** The guardian palette at the top level; the staff palette (ui.md 6) under `staff`, applied by data-app. */
-type Tokens = Palette & { staff: Palette };
+type Tokens = Palette;
 
 const TOKENS_JSON = fileURLToPath(new URL("../src/design/tokens.json", import.meta.url));
 export const TOKENS_CSS = fileURLToPath(new URL("../src/design/tokens.css", import.meta.url));
@@ -44,8 +43,6 @@ export function renderTokensCss(tokens = readTokens()): string {
     `@theme inline {\n${theme}\n}`,
     `:root {\n  color-scheme: light;\n${vars(tokens.color.light)}\n${shape(tokens)}\n}`,
     `:root[data-theme="dark"] {\n  color-scheme: dark;\n${vars(tokens.color.dark)}\n}`,
-    `:root[data-app="staff"] {\n${vars(tokens.staff.color.light)}\n${shape(tokens.staff)}\n}`,
-    `:root[data-app="staff"][data-theme="dark"] {\n${vars(tokens.staff.color.dark)}\n}`,
     "",
   ].join("\n\n");
 }

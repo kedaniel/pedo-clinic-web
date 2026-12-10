@@ -50,8 +50,8 @@ export function Async<T>({
   );
 }
 
-/** The round language switch in the top corner (E-Home mock-up): shows the other language's name. */
-export function LangButton() {
+/** The small language switch, always at the top right (Karen, 2026-12-10): shows the other language's name. */
+function LangButton() {
   const { lang, t } = useLang();
   const setLanguage = useSetLanguage();
   return (
@@ -59,9 +59,19 @@ export function LangButton() {
       type="button"
       lang={lang === "ar" ? "en" : "ar"}
       onClick={() => setLanguage.mutate(lang === "ar" ? "en" : "ar")}
-      className="min-h-12 shrink-0 rounded-control bg-surface-sunken px-4 font-extrabold"
+      className="min-h-9 shrink-0 rounded-control bg-surface-sunken px-3 text-sm font-extrabold"
     >
       {t("lang.switch")}
     </button>
+  );
+}
+
+/** The top row of every screen: optional words on the left, the language switch on the right in both languages. */
+export function TopBar({ children }: { children?: ReactNode }) {
+  return (
+    <div dir="ltr" className="no-print flex min-h-9 items-center justify-between gap-2">
+      <div dir="auto">{children}</div>
+      <LangButton />
+    </div>
   );
 }
