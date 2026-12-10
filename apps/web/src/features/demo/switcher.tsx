@@ -36,6 +36,25 @@ function useDemoSwitch(onDone: () => void) {
   return { pick, pending: signIn.isPending, failed: signIn.isError };
 }
 
+/** Two people with a swap arrow: "switch account" without words, so the button stays small. */
+function SwitchIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="22"
+      height="22"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
+      <circle cx="8" cy="8" r="3" />
+      <path d="M2.5 19a5.5 5.5 0 0 1 11 0" strokeLinecap="round" />
+      <path d="M16 5h5m0 0-2-2m2 2-2 2M21 13h-5m0 0 2-2m-2 2 2 2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function Switcher() {
   const { t } = useLang();
   const [open, setOpen] = useState(false);
@@ -68,10 +87,12 @@ function Switcher() {
       <button
         type="button"
         aria-expanded={open}
+        aria-label={t("demo.title")}
+        title={t("demo.title")}
         onClick={() => setOpen(!open)}
-        className="min-h-11 rounded-control border-2 border-border bg-attention px-4 font-extrabold text-on-attention shadow-lg"
+        className="grid h-11 w-11 place-items-center rounded-full border-2 border-border bg-attention text-on-attention shadow-lg"
       >
-        {t("demo.title")}
+        <SwitchIcon />
       </button>
     </div>
   );
