@@ -1,4 +1,3 @@
-import { DemoSwitcher } from "./features/demo/switcher.tsx";
 import { GuardianApp } from "./features/guardian/shell.tsx";
 import { StaffApp } from "./features/staff/shell.tsx";
 import { useSession } from "./hooks/use-session.ts";
@@ -7,10 +6,5 @@ import { useSession } from "./hooks/use-session.ts";
 export function App() {
   const session = useSession();
   const role = session?.user.role;
-  return (
-    <>
-      {role && role !== "GUARDIAN" ? <StaffApp role={role} /> : <GuardianApp />}
-      <DemoSwitcher />
-    </>
-  );
+  return role && role !== "GUARDIAN" ? <StaffApp role={role} /> : <GuardianApp />;
 }

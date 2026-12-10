@@ -21,7 +21,11 @@ function Chips({ stageId, onPick }: { stageId: string; onPick: (id: string) => v
     chosen.current?.scrollIntoView({ block: "nearest", inline: "center" });
   }, []);
   return (
-    <div role="tablist" aria-label={t("guide.stage")} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+    <div
+      role="tablist"
+      aria-label={t("guide.stage")}
+      className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1"
+    >
       {STAGES.map((s) => (
         <button
           key={s.id}
@@ -52,7 +56,7 @@ function Cards({ stage }: { stage: (typeof STAGES)[number] }) {
   };
   return (
     <div className="grid gap-2">
-      <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4" onScroll={onScroll}>
+      <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4" onScroll={onScroll}>
         {stage.topics.map((topic, i) => (
           <article
             key={topic.title.en}

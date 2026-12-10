@@ -62,10 +62,10 @@ function Switcher() {
   const current = session?.user.email ?? session?.user.phone ?? null;
   const { pick, pending, failed } = useDemoSwitch(() => setOpen(false));
   return (
-    <div className="no-print fixed end-3 bottom-24 z-50 grid justify-items-end gap-2">
+    <div dir="auto" className="no-print relative">
       {open ? (
         <ul
-          className="grid gap-1 rounded-card border-2 border-border bg-surface p-2 shadow-lg"
+          className="absolute end-0 top-full z-50 mt-2 grid w-64 gap-1 rounded-card border-2 border-border bg-surface p-2 shadow-lg"
           aria-label={t("demo.title")}
         >
           {ACCOUNTS.map((a) => (
@@ -90,7 +90,7 @@ function Switcher() {
         aria-label={t("demo.title")}
         title={t("demo.title")}
         onClick={() => setOpen(!open)}
-        className="grid h-11 w-11 place-items-center rounded-full border-2 border-border bg-attention text-on-attention shadow-lg"
+        className="grid h-9 w-9 place-items-center rounded-full bg-attention text-on-attention"
       >
         <SwitchIcon />
       </button>

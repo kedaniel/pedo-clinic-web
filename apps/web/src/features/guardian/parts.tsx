@@ -4,6 +4,7 @@ import { Button } from "../../design/button.tsx";
 import { Callout, Skeleton } from "../../design/card.tsx";
 import { useSetLanguage } from "../../hooks/use-session.ts";
 import { useLang } from "../../i18n/i18n.ts";
+import { DemoSwitcher } from "../demo/switcher.tsx";
 
 export function Page({ title, back, children }: { title?: ReactNode; back?: string; children: ReactNode }) {
   const { t } = useLang();
@@ -72,6 +73,7 @@ export function TopBar({ children, end }: { children?: ReactNode; end?: ReactNod
     <div dir="ltr" className="no-print flex min-h-9 items-center justify-between gap-2">
       <div dir="auto">{children}</div>
       <div className="flex items-center gap-2">
+        <DemoSwitcher />
         {end}
         <LangButton />
       </div>

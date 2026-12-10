@@ -5,7 +5,7 @@ import { growthSummary, latestOf, rulerMarks, rulerRange, spreadLabels } from ".
 
 const boy = (measurements: Growth["measurements"]): Growth => ({ sex: "MALE", birthDate: "2026-01-01", measurements });
 
-test("the ruler shows the last three heights, the newest as now", () => {
+test("the ruler shows the last three heights with their days, the newest as now when recent", () => {
   const marks = rulerMarks(
     boy([
       { on: "2026-01-31", weightGrams: 4300, heightMm: 545, headMm: null },
@@ -14,12 +14,15 @@ test("the ruler shows the last three heights, the newest as now", () => {
       { on: "2026-08-15", weightGrams: 8200, heightMm: null, headMm: null },
       { on: "2026-10-01", weightGrams: 8900, heightMm: 712, headMm: null },
     ]),
+    "2026-10-31",
   );
   assert.deepEqual(marks, [
-    { months: 3, cm: 61.2, now: false },
-    { months: 6, cm: 67.2, now: false },
-    { months: 9, cm: 71.2, now: true },
+    { on: "2026-04-02", cm: 61.2, now: false },
+    { on: "2026-07-02", cm: 67.2, now: false },
+    { on: "2026-10-01", cm: 71.2, now: true },
   ]);
+  const old = rulerMarks(boy([{ on: "2026-10-01", weightGrams: 8900, heightMm: 712, headMm: null }]), "2026-11-01");
+  assert.equal(old[0]?.now, false);
   assert.deepEqual(rulerRange(marks), [50, 90]);
   assert.deepEqual(rulerRange([]), [40, 80]);
 });

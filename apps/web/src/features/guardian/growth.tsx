@@ -9,22 +9,44 @@ import { useGrowth } from "../../hooks/use-growth.ts";
 import { useMyChildren } from "../../hooks/use-guardian.ts";
 import { childName, formatDay, useLang } from "../../i18n/i18n.ts";
 import { GrowthCard } from "../growth/growth-card.tsx";
-import { growthSummary, latestOf, rulerMarks } from "../growth/growth-summary.ts";
+import { growthSummary, isRecent, latestOf, rulerMarks } from "../growth/growth-summary.ts";
 import { HeightRuler } from "../growth/height-ruler.tsx";
 import { Async, Page } from "./parts.tsx";
 import { useSelectedChild } from "./selected-child.ts";
+
+const today = () => new Date().toLocaleDateString("en-CA");
+
+/** Shown when the newest measurement is over 30 days old: a calm amber nudge to come in, never an alarm. */
+function CheckUpNudge({ name, on }: { name: string; on: string }) {
+  const { lang, t } = useLang();
+  return (
+    <Card tone="attention">
+      <p className="font-extrabold">{t("growth.lastMeasured", { day: formatDay(lang, on) })}</p>
+      <p className="mb-3">{t("growth.checkUp", { name })}</p>
+      <ButtonLink href="#/book" variant="secondary">
+        {t("growth.book")}
+      </ButtonLink>
+    </Card>
+  );
+}
 
 function Summary({ growth, name }: { growth: Growth; name: string }) {
   const { lang, t } = useLang();
   const summary = growthSummary(growth);
   const last = latestOf(growth, "height") ?? latestOf(growth, "weight");
   if (summary === "none" || !last) return <Card tone="sky">{t("growth.none")}</Card>;
+  const recent = isRecent(last.on, today());
   return (
-    <Card tone={summary === "typical" ? "mint" : "attention"}>
-      <p className="text-xl font-black">{t(`growth.${summary}Title`, { name })}</p>
-      <p>{t(`growth.${summary}Body`, { name })}</p>
-      <p className="mt-1 text-sm font-extrabold">{t("growth.measuredOn", { day: formatDay(lang, last.on) })}</p>
-    </Card>
+    <>
+      <Card tone={summary === "typical" ? "mint" : "attention"}>
+        <p className="text-xl font-black">{t(`growth.${summary}Title`, { name })}</p>
+        <p>{t(`growth.${summary}Body`, { name })}</p>
+        {recent ? (
+          <p className="mt-1 text-sm font-extrabold">{t("growth.measuredOn", { day: formatDay(lang, last.on) })}</p>
+        ) : null}
+      </Card>
+      {recent ? null : <CheckUpNudge name={name} on={last.on} />}
+    </>
   );
 }
 
@@ -35,7 +57,7 @@ const TILES: ["height" | "weight" | "head", number][] = [
 ];
 
 function Tiles({ growth }: { growth: Growth }) {
-  const { t } = useLang();
+  const { lang, t } = useLang();
   return (
     <div className="grid grid-cols-3 gap-2">
       {TILES.map(([indicator, digits]) => {
@@ -46,6 +68,7 @@ function Tiles({ growth }: { growth: Growth }) {
             <p className="text-lg font-black">
               {last ? `${last.value.toFixed(digits)} ${t(`growth.unit${indicator}`)}` : "–"}
             </p>
+            {last ? <p className="text-sm text-text-muted">{formatDay(lang, last.on, false)}</p> : null}
           </div>
         );
       })}
@@ -60,7 +83,7 @@ function GrowthBody({ child }: { child: ChildSummary }) {
   return (
     <Async query={query}>
       {(growth) => {
-        const marks = rulerMarks(growth);
+        const marks = rulerMarks(growth, today());
         const label = t("growth.rulerLabel", {
           name,
           marks: marks.map((m) => `${m.cm} ${t("growth.unitheight")}`).join(", ") || t("growth.none"),

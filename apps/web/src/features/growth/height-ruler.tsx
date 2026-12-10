@@ -1,7 +1,7 @@
 // The guardian's height ruler (ui.md 4): a measuring stick with a pill per visit and the newest one marked
 // "now", beside a decorative giraffe. Token colours only, so it follows light and dark. The geometry stays
 // left to right in Arabic too, like a real ruler on the wall (Ar-Growth mock-up).
-import { useLang } from "../../i18n/i18n.ts";
+import { formatDay, useLang } from "../../i18n/i18n.ts";
 import { rulerRange, spreadLabels, type RulerMark } from "./growth-summary.ts";
 
 const W = 339;
@@ -50,15 +50,12 @@ function Scale({ low, high, y }: { low: number; high: number; y: (cm: number) =>
 
 function Pill({ mark, y, labelY }: { mark: RulerMark; y: number; labelY: number }) {
   const { lang, t } = useLang();
-  const age =
-    mark.months < 24
-      ? t("growth.pillMonths", { n: mark.months })
-      : t("growth.pillYears", { n: Math.floor(mark.months / 12) });
-  const text = mark.now ? t("growth.pillNow", { cm: mark.cm }) : t("growth.pill", { age, cm: mark.cm });
+  const day = formatDay(lang, mark.on, false);
+  const text = mark.now ? t("growth.pillNow", { day, cm: mark.cm }) : t("growth.pill", { day, cm: mark.cm });
   return (
     <g>
       <path
-        d={`M0 ${y}h44L56 ${labelY}h84`}
+        d={`M0 ${y}h44L56 ${labelY}h150`}
         fill="none"
         className={mark.now ? "stroke-primary" : "stroke-border"}
         strokeWidth="3"
@@ -68,14 +65,14 @@ function Pill({ mark, y, labelY }: { mark: RulerMark; y: number; labelY: number 
       <rect
         x="56"
         y={labelY - 15}
-        width="100"
+        width="150"
         height="30"
         rx="15"
         className={mark.now ? "fill-primary" : "fill-surface stroke-border"}
         strokeWidth="1.5"
       />
       <text
-        x="106"
+        x="131"
         y={labelY + 5}
         textAnchor="middle"
         direction={lang === "ar" ? "rtl" : "ltr"}
@@ -100,7 +97,7 @@ export function HeightRuler({ marks, label, title }: { marks: RulerMark[]; label
       <Scale low={low} high={high} y={y} />
       <Giraffe />
       {marks.map((m, i) => (
-        <Pill key={`${m.months}-${m.cm}`} mark={m} y={y(m.cm)} labelY={labels[i] ?? y(m.cm)} />
+        <Pill key={m.on} mark={m} y={y(m.cm)} labelY={labels[i] ?? y(m.cm)} />
       ))}
       <path d={`M0 340h${W}`} className="stroke-mint" strokeWidth="8" strokeLinecap="round" />
       <text x={W} y="30" textAnchor="end" className="fill-text-muted text-[12px] font-extrabold">
