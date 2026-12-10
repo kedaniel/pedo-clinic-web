@@ -34,6 +34,7 @@ export const growthEn = {
   "growth.pillMonths": "{n} mo",
   "growth.pillYears": "{n} y",
   "growth.fullChart": "See full chart",
+  "growth.noHeight": "The ruler fills in once the clinic measures length or height at a visit.",
   "visit.height": "Length or height (cm)",
   "visit.head": "Head circumference (cm)",
 };
@@ -72,6 +73,7 @@ export const growthAr: Record<keyof typeof growthEn, string> = {
   "growth.pillMonths": "{n} شهور",
   "growth.pillYears": "{n} سنوات",
   "growth.fullChart": "عرض الرسم الكامل",
+  "growth.noHeight": "تمتلئ المسطرة بعد أن تقيس العيادة الطول في زيارة.",
   "visit.height": "الطول (سم)",
   "visit.head": "محيط الرأس (سم)",
 };

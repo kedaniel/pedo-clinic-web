@@ -9,7 +9,7 @@ import { config } from "../src/lib/config.ts";
 import { db, disconnectDb } from "../src/lib/db.ts";
 import { clinicDayRange } from "../src/lib/days.ts";
 import { createCatalogue } from "./demo/catalogue.ts";
-import { createFamilies } from "./demo/families.ts";
+import { createFamilies, measuresOf } from "./demo/families.ts";
 import { openTodaysQueue } from "./demo/queue.ts";
 import { assertDemoTarget } from "./demo/guard.ts";
 
@@ -34,6 +34,24 @@ async function assertNoRealAccounts(): Promise<void> {
     throw new Error(`Refusing: this database has ${real} real account(s). Demo data is for before launch only.`);
 }
 
+/**
+ * Demo data loaded before the growth chart (PR 12) has weights but no length or head: fill them in on the
+ * weighed demo visits that lack both, so re-running the loader makes the growth screens show points.
+ */
+async function backfillMeasures(): Promise<number> {
+  const visits = await db().visit.findMany({
+    where: { weightGrams: { not: null }, heightMm: null, headMm: null },
+    select: { id: true, childId: true, openedAt: true },
+  });
+  for (const v of visits) {
+    const on = dayInZone(v.openedAt, config().clinicTimeZone);
+    await db().$transaction(async (tx) =>
+      tx.visit.update({ where: { id: v.id }, data: await measuresOf(tx, v.childId, on) }),
+    );
+  }
+  return visits.length;
+}
+
 const today = () => dayInZone(new Date(), config().clinicTimeZone);
 
 async function main(): Promise<void> {
@@ -42,7 +60,9 @@ async function main(): Promise<void> {
   if (process.env.DEMO_TARGET === "production-prelaunch") await assertNoRealAccounts();
   if ((await db().branch.count()) > 0) {
     const opened = await db().$transaction((tx) => openTodaysQueue(tx, clinicDayRange(today()).from, new Date()));
+    const measured = await backfillMeasures();
     console.log(`This database already has clinic data. Opened ${opened} visits in today's queue.`);
+    console.log(`Added demo length and head to ${measured} weighed visits.`);
     return;
   }
   const staff = {

@@ -50,7 +50,7 @@ type VisitSeed = {
 };
 
 /** Length and head a little above the WHO median for the child's age, so the demo growth chart has points. */
-async function measuresOf(tx: Tx, childId: number, on: string) {
+export async function measuresOf(tx: Tx, childId: number, on: string) {
   const c = await tx.child.findUniqueOrThrow({ where: { id: childId }, select: { birthDate: true, sex: true } });
   const age = Math.round((day(on).getTime() - c.birthDate.getTime()) / 86_400_000);
   const mm = (cm: number | null) => (cm === null ? null : Math.round(cm * 10));

@@ -68,9 +68,8 @@ function GrowthBody({ child }: { child: ChildSummary }) {
         return (
           <div className="grid gap-4">
             <Summary growth={growth} name={name} />
-            {marks.length > 0 ? (
-              <HeightRuler marks={marks} label={label} title={t("growth.rulerTitle", { name })} />
-            ) : null}
+            <HeightRuler marks={marks} label={label} title={t("growth.rulerTitle", { name })} />
+            {marks.length === 0 ? <p className="text-text-muted">{t("growth.noHeight")}</p> : null}
             <Tiles growth={growth} />
             <ButtonLink href="#/growth-chart" wide>
               {t("growth.fullChart")}
