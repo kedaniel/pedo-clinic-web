@@ -14,7 +14,7 @@ import { growthSummary } from "../growth/growth-summary.ts";
 import { stageFor } from "./guide.ts";
 import { ageText, monthsOld, nextUp } from "./models.ts";
 import { missingParents, ParentPhonesForm } from "./parent-phones.tsx";
-import { Async, LangButton, Page } from "./parts.tsx";
+import { Async, Page } from "./parts.tsx";
 import { selectChild, useSelectedChild } from "./selected-child.ts";
 
 function Switcher({ items, current }: { items: ChildSummary[]; current: ChildSummary }) {
@@ -168,10 +168,7 @@ export function HomeScreen() {
         {({ today, children: list }) =>
           current ? (
             <div className="grid gap-4">
-              <div className="flex items-center justify-between gap-2">
-                <Switcher items={list} current={current} />
-                <LangButton />
-              </div>
+              <Switcher items={list} current={current} />
               <ParentsFirst child={current}>
                 <Hero child={current} today={today} />
                 <Async query={dueSoon}>{(due) => <NextUp dueSoon={due} child={current} />}</Async>

@@ -1,10 +1,11 @@
-// The staff app (plan B, A-Doctor mock-up): a navy sidebar with the sections, language and sign out, on the
-// staff palette (ui.md 6). On a phone the sidebar becomes a top bar; still usable at 360 px.
+// The staff app (plan B): the mothers' storybook look (Karen, 2026-12-10), a sidebar with the sections and sign
+// out, the language switch top right. On a phone the sidebar becomes a top bar; still usable at 360 px.
 import { can, type Capability, type Role } from "@pedo/shared";
-import { useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { Card } from "../../design/card.tsx";
-import { useSetLanguage, useSignOut } from "../../hooks/use-session.ts";
+import { useSignOut } from "../../hooks/use-session.ts";
 import { useLang } from "../../i18n/i18n.ts";
+import { TopBar } from "../guardian/parts.tsx";
 import type { MessageKey } from "../../i18n/messages.ts";
 import { BillScreen } from "./bill.tsx";
 import { CallListScreen } from "./call-list.tsx";
@@ -68,40 +69,19 @@ function screenOf(route: StaffRoute, role: Role, denied: ReactNode): ReactNode {
   return can(role, "visit.open") ? <DeskScreen /> : denied;
 }
 
-function AccountButtons() {
-  const { lang, t } = useLang();
-  const setLanguage = useSetLanguage();
+function SignOutButton() {
+  const { t } = useLang();
   const signOut = useSignOut();
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <button
-        type="button"
-        lang={lang === "ar" ? "en" : "ar"}
-        onClick={() => setLanguage.mutate(lang === "ar" ? "en" : "ar")}
-        className="min-h-11 rounded-control bg-on-nav/10 px-4 font-bold text-on-nav"
-      >
-        {t("lang.switch")}
-      </button>
-      <button
-        type="button"
-        onClick={() => signOut.mutate()}
-        disabled={signOut.isPending}
-        className="min-h-11 rounded-control px-3 font-bold text-nav-muted underline underline-offset-4"
-      >
-        {t("staff.signOut")}
-      </button>
-    </div>
+    <button
+      type="button"
+      onClick={() => signOut.mutate()}
+      disabled={signOut.isPending}
+      className="min-h-11 rounded-control px-3 font-bold text-primary underline underline-offset-4"
+    >
+      {t("staff.signOut")}
+    </button>
   );
-}
-
-/** The staff palette (ui.md 6) is switched on the root element while the staff app is open. */
-function useStaffPalette() {
-  useEffect(() => {
-    document.documentElement.dataset.app = "staff";
-    return () => {
-      delete document.documentElement.dataset.app;
-    };
-  }, []);
 }
 
 const SECTIONS: { route: StaffRoute; label: MessageKey; cap: Capability }[] = [
@@ -126,31 +106,31 @@ function sectionOf(route: StaffRoute): StaffRoute["name"] {
 export function StaffApp({ role }: { role: Role }) {
   const hash = useSyncExternalStore(subscribeHash, () => window.location.hash);
   const { t } = useLang();
-  useStaffPalette();
   const route = parseStaffRoute(hash);
   const sections = SECTIONS.filter((s) => can(role, s.cap));
   const current = sectionOf(route);
   return (
     <div className="flex min-h-dvh flex-col md:flex-row">
-      <aside className="no-print flex shrink-0 flex-col gap-3 bg-nav p-4 text-on-nav md:w-56">
-        <span className="px-2 text-lg font-bold">{t("appName")}</span>
+      <aside className="no-print flex shrink-0 flex-col gap-3 border-surface-sunken bg-surface p-4 max-md:border-b-2 md:w-56 md:border-e-2">
+        <span className="px-2 text-lg font-black">{t("appName")}</span>
         <nav aria-label={t("appName")} className="flex gap-1 overflow-x-auto md:flex-col">
           {sections.map((s) => (
             <a
               key={s.route.name}
               href={staffHref(s.route)}
               aria-current={current === s.route.name ? "page" : undefined}
-              className={`flex min-h-11 shrink-0 items-center rounded-control px-3 ${current === s.route.name ? "bg-on-nav/10 font-bold text-on-nav" : "text-nav-muted"}`}
+              className={`flex min-h-11 shrink-0 items-center rounded-control px-4 font-extrabold ${current === s.route.name ? "bg-mint text-primary" : "text-text-muted"}`}
             >
               {t(s.label)}
             </a>
           ))}
         </nav>
         <div className="md:mt-auto">
-          <AccountButtons />
+          <SignOutButton />
         </div>
       </aside>
-      <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 p-4 pb-10 md:p-6">
+      <main className="mx-auto grid w-full max-w-6xl min-w-0 flex-1 content-start gap-2 p-4 pb-10 md:p-6">
+        <TopBar />
         {screenOf(route, role, <Card>{t("staff.notAllowed")}</Card>)}
       </main>
     </div>

@@ -27,11 +27,11 @@ design tokens as data. Read `docs/rules/` for the feature before building its sc
   (`bg-surface`, `text-text-muted`, `bg-primary text-on-primary`, ...). Never hex or raw colours in components.
 - Light and dark from screen one. `index.html` sets `data-theme` before paint; `src/design/theme.ts` keeps it
   in step (hand-rolled, no theme library). Check both themes on every screen.
-- Two palettes: the guardians' storybook one at the top of `tokens.json`, and the staff one under `staff`
-  (A-Doctor mock-up), switched on by `data-app="staff"` on the root while the staff app is open. Screens copy
-  the Option A mock-ups layout for layout (`DECISIONS.md` 35, 36). After Prettier, re-run `tokens`.
-- `scripts/tokens.test.ts` checks contrast (4.5:1 text, 3:1 borders and focus) in both palettes and themes and
-  that `tokens.css` is fresh.
+- One palette for everyone: staff screens use the mothers' storybook look too (`DECISIONS.md` 38). Guardian
+  screens copy the Option A mock-ups layout for layout (`DECISIONS.md` 35). Light is the default; dark only when
+  chosen. After Prettier, re-run `tokens`.
+- `scripts/tokens.test.ts` checks contrast (4.5:1 text, 3:1 borders and focus) in both themes and that
+  `tokens.css` is fresh.
 - `#/catalogue` shows every kit component state. Add each new component and state there.
 - Mobile first at 360 px; touch targets at least 44 px (`min-h-11`); `min-h-dvh`, not `100vh`. Every list
   gets an empty state, every async boundary a skeleton, every action button a pending state.

@@ -9,8 +9,8 @@
     <script>
       // Set the theme before first paint so there is no flash. Kept in sync with src/design/theme.ts.
       (function () {
-        var saved = localStorage.getItem("theme");
-        var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        // Light unless dark was chosen on the Me screen (Karen, 2026-12-10).
+        var dark = localStorage.getItem("theme") === "dark";
         document.documentElement.dataset.theme = dark ? "dark" : "light";
         // Language before paint too (src/i18n/i18n.ts): Arabic, right to left, unless English was chosen.
         var en = localStorage.getItem("lang") === "en";
