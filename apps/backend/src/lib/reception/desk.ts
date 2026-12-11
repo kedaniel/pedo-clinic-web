@@ -41,6 +41,7 @@ export async function readDesk(today: string): Promise<Desk> {
         child: { select: { id: true, nameAr: true, nameEn: true, avatar: true, colour: true } },
         bill: { select: { collectedAt: true } },
         calledInAt: true,
+        finishedAt: true,
       },
     }),
   ]);
@@ -48,11 +49,12 @@ export async function readDesk(today: string): Promise<Desk> {
     today,
     branches,
     visitTypes,
-    visits: visits.map(({ bill, openedAt, calledInAt, ...v }) => ({
+    visits: visits.map(({ bill, openedAt, calledInAt, finishedAt, ...v }) => ({
       ...v,
       openedAt: openedAt.toISOString(),
       collected: Boolean(bill?.collectedAt),
       inRoom: calledInAt !== null,
+      seen: finishedAt !== null,
     })),
   };
 }

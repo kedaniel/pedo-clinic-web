@@ -9,10 +9,12 @@ import {
   parentPhonesSchema,
   reportDoseRequestSchema,
   setParentPhonesRequestSchema,
+  type ChildDirectory,
   type ChildProfile,
   type ChildSummary,
   type Growth,
   type ParentPhones,
+  type RecentChildren,
   type SharedVisits,
   type VaccineTimeline,
 } from "@pedo/shared";
@@ -24,6 +26,7 @@ import { clinicToday } from "../lib/days.ts";
 import { idParam, notFound, parseOr400 } from "../lib/http/helpers.ts";
 import { noContent, ok } from "../lib/http/respond.ts";
 import { requireCapability } from "../lib/permissions/gates.ts";
+import { childDirectory, recentChildren } from "../lib/queries/child-directory.ts";
 import { childInScope, findChildProfile, listChildren } from "../lib/queries/children.ts";
 import { findGrowth } from "../lib/queries/growth.ts";
 import { listSharedVisits } from "../lib/queries/shared-visits.ts";
@@ -38,6 +41,19 @@ childrenRouter.get("/children", ...requireCapability("child.read"), async (req, 
     today: clinicToday(),
     children: await listChildren(authOf(res), text),
   });
+});
+
+/** The staff Children page: everyone A to Z, 50 at a time, narrowed by a search (Karen, 2026-12-11). */
+childrenRouter.get("/children-directory", ...requireCapability("child.read"), async (req, res) => {
+  const text = typeof req.query.q === "string" ? req.query.q.slice(0, 50) : "";
+  const skip = Math.min(Math.max(Number(req.query.skip) || 0, 0), 100_000);
+  ok<ChildDirectory>(res, { today: clinicToday(), ...(await childDirectory(authOf(res), text, skip)) });
+});
+
+/** The staff Children page's top: children seen today and in the last two weeks. */
+childrenRouter.get("/children-recent", ...requireCapability("child.read"), async (_req, res) => {
+  const today = clinicToday();
+  ok<RecentChildren>(res, { today, children: await recentChildren(authOf(res), today) });
 });
 
 childrenRouter.get("/children/:id", ...requireCapability("child.read"), async (req, res) => {

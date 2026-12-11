@@ -112,6 +112,8 @@ export const deskSchema = z.object({
       collected: z.boolean(),
       /** The doctor called the child in (visits.md 10); the desk shows "In room". */
       inRoom: z.boolean(),
+      /** The doctor finished the visit, so the bill is ready (visits.md 11). */
+      seen: z.boolean(),
     }),
   ),
 });

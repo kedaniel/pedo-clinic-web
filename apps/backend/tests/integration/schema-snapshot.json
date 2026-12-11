@@ -1738,6 +1738,14 @@
     },
     {
       "table_name": "Visit",
+      "column_name": "finishedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Visit",
       "column_name": "followUpOn",
       "data_type": "date",
       "datetime_precision": 0,

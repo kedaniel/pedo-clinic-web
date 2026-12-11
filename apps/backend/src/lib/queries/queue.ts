@@ -16,6 +16,7 @@ export async function listQueue(day: string): Promise<Queue["visits"]> {
       reason: true,
       reasonNote: true,
       calledInAt: true,
+      finishedAt: true,
       branch: { select: { id: true, code: true, nameAr: true, nameEn: true } },
       visitType: { select: { nameAr: true, nameEn: true, urgent: true } },
       child: {
@@ -32,10 +33,11 @@ export async function listQueue(day: string): Promise<Queue["visits"]> {
       },
     },
   });
-  return rows.map(({ openedAt, calledInAt, child: { _count, birthDate, ...child }, ...visit }) => ({
+  return rows.map(({ openedAt, calledInAt, finishedAt, child: { _count, birthDate, ...child }, ...visit }) => ({
     ...visit,
     openedAt: openedAt.toISOString(),
     calledInAt: calledInAt?.toISOString() ?? null,
+    finished: finishedAt !== null,
     child: { ...child, birthDate: dayOf(birthDate), allergyCount: _count.allergies },
   }));
 }
