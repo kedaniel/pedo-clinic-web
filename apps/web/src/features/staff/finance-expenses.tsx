@@ -5,6 +5,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "../../design/button.tsx";
 import { Card } from "../../design/card.tsx";
 import { Field } from "../../design/field.tsx";
+import { DateField } from "../../design/date-field.tsx";
 import { errorCodeOf } from "../../hooks/errors.ts";
 import { useExpenseCategories, useExpenseEdit, useExpenses } from "../../hooks/use-finance.ts";
 import { formatDay, formatMoney, useLang } from "../../i18n/i18n.ts";
@@ -83,12 +84,11 @@ export function ExpenseForm({ lists }: { lists: ExpenseCategories }) {
   };
   return (
     <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
-      <Field
+      <DateField
         label={t("fin.spentOn")}
-        type="date"
         max={localToday()}
         value={form.spentOn}
-        onChange={(e) => setForm({ ...form, spentOn: e.target.value })}
+        onChange={(day) => setForm({ ...form, spentOn: day })}
       />
       <Field
         label={t("fin.amount")}

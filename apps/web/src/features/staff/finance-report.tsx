@@ -2,8 +2,10 @@
 // the discounts with their reasons (finance.md 4) and expenses by category.
 import type { FinanceReport } from "@pedo/shared";
 import { Card } from "../../design/card.tsx";
-import { useFinanceReport } from "../../hooks/use-finance.ts";
-import { formatDay, formatMoney, useLang } from "../../i18n/i18n.ts";
+import { Button } from "../../design/button.tsx";
+import { useExpenses, useFinanceReport } from "../../hooks/use-finance.ts";
+import { financeCsv } from "./finance-csv.ts";
+import { formatDay, formatMoney, formatSignedMoney, useLang } from "../../i18n/i18n.ts";
 import { Async } from "../guardian/parts.tsx";
 import { ProfitChart } from "./finance-chart.tsx";
 import type { Range } from "./finance.tsx";
@@ -16,7 +18,7 @@ const ROWS = [
   ["discountsPiastres", "fin.discounts"],
   ["incomePiastres", "fin.income"],
   ["expensesPiastres", "fin.expensesTotal"],
-  ["netPiastres", "fin.net"],
+  ["netPiastres", "fin.profit"],
 ] as const;
 
 const DEDUCTIONS = new Set<string>(["discountsPiastres", "expensesPiastres"]);
@@ -34,7 +36,9 @@ function MoneyRows({ columns }: { columns: Column[] }) {
           </th>
           {columns.map((c) => (
             <td key={c.key} className="p-3">
-              {(DEDUCTIONS.has(key) && c.totals[key] > 0 ? "−" : "") + formatMoney(lang, c.totals[key])}
+              {key === "netPiastres"
+                ? formatSignedMoney(lang, c.totals[key])
+                : (DEDUCTIONS.has(key) && c.totals[key] > 0 ? "−" : "") + formatMoney(lang, c.totals[key])}
             </td>
           ))}
         </tr>
@@ -122,12 +126,55 @@ function Details({ report }: { report: FinanceReport }) {
   );
 }
 
+/** Download the chosen days as a CSV file (Karen, 2026-12-11), built in the browser from what is on screen. */
+function DownloadCsv({ report, range }: { report: FinanceReport; range: Range }) {
+  const { lang, t } = useLang();
+  const expenses = useExpenses(range);
+  const name = (id: number) => {
+    const b = report.branches.find((x) => x.id === id);
+    return b ? (lang === "ar" ? b.nameAr : b.nameEn) : "";
+  };
+  const download = () => {
+    const csv = financeCsv(
+      report,
+      expenses.data?.expenses ?? [],
+      {
+        title: t("fin.title"),
+        total: t("fin.total"),
+        rows: [["bills", "fin.bills"] as const, ...ROWS].map(([key, label]) => ({ key, label: t(label) })),
+        discounts: [t("fin.day"), t("fin.branch"), t("fin.amount"), t("fin.reason")],
+        expenses: [
+          t("fin.day"),
+          t("fin.branch"),
+          t("fin.category"),
+          t("fin.amount"),
+          t("fin.noteCol"),
+          t("fin.recordedBy"),
+        ],
+      },
+      name,
+    );
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `finances-${report.from}-${report.to}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+  return (
+    <Button variant="secondary" className="w-fit" disabled={!expenses.data} onClick={download}>
+      {t("fin.download")}
+    </Button>
+  );
+}
+
 export function ReportTab({ range }: { range: Range }) {
   const query = useFinanceReport(range);
   return (
     <Async query={query}>
       {(report) => (
         <>
+          <DownloadCsv report={report} range={range} />
           <ProfitChart report={report} />
           <TotalsTable report={report} />
           <Details report={report} />

@@ -1,20 +1,38 @@
-// The visit screen's patient header (Karen, 2026-12-10): stays on screen while the doctor scrolls, never behind a
-// tab. Avatar, name and age; the last weight with its day; vaccines given and the next or overdue one; the last
-// visit; then the red allergy banner (ui.md 6).
+// The visit screen's patient header (Karen, 2026-12-10, 2026-12-11): stays on screen while the doctor scrolls, never
+// behind a tab. Avatar, name and age; new visit or follow-up as two buttons; allergy and condition chips; the weight
+// (amber with "Weigh today" when over 30 days old); vaccines and the last visit. On a phone it is one compact line.
 import type { ChildVaccinePlan, VisitDetail } from "@pedo/shared";
 import { useChildProfile } from "../../hooks/use-guardian.ts";
 import { useChildVaccinePlan } from "../../hooks/use-vaccines.ts";
 import { useChildVisits } from "../../hooks/use-visits.ts";
 import { formatDay, useLang, type T } from "../../i18n/i18n.ts";
-import { AllergyBanner, ChildRow } from "./parts.tsx";
+import { isWeightStale } from "./models.ts";
+import { ChildRow, SafetyChips } from "./parts.tsx";
+import { VisitKind } from "./visit-kind.tsx";
 import { staffHref } from "./routes.ts";
 
-function Fact({ label, value }: { label: string; value: string }) {
+function Fact({ label, value, amber = false }: { label: string; value: string; amber?: boolean }) {
   return (
-    <div className="grid min-w-0">
-      <span className="text-sm font-bold text-text-muted">{label}</span>
+    <div className={`grid min-w-0 ${amber ? "rounded-control bg-attention px-3 text-on-attention" : ""}`}>
+      <span className={`text-sm font-bold ${amber ? "" : "text-text-muted"}`}>{label}</span>
       <span className="text-base font-extrabold">{value}</span>
     </div>
+  );
+}
+
+function WeighToday() {
+  const { t } = useLang();
+  return (
+    <a
+      href="#measurements"
+      onClick={(e) => {
+        e.preventDefault();
+        document.getElementById("measurements")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }}
+      className="flex min-h-9 w-fit items-center rounded-control bg-attention px-3 text-sm font-extrabold text-on-attention"
+    >
+      {t("header.weighToday")}
+    </a>
   );
 }
 
@@ -41,32 +59,58 @@ function vaccinesOf(plan: ChildVaccinePlan | undefined, t: T, lang: "ar" | "en")
 }
 
 export function VisitHeader({ visit }: { visit: VisitDetail }) {
+  return (
+    <>
+      <PatientBar visit={visit} />
+      <div className="flex flex-wrap items-center gap-2">
+        <VisitKind visit={visit} />
+        {isWeightStale(visit.weightGrams, visit.lastWeight, visit.on) && visit.editable ? <WeighToday /> : null}
+      </div>
+    </>
+  );
+}
+
+/** The part that stays on screen while scrolling: compact on a phone (name, weight, chips, one summary line). */
+function PatientBar({ visit }: { visit: VisitDetail }) {
   const { lang, t } = useLang();
   const child = useChildProfile(visit.childId);
   const plan = useChildVaccinePlan(visit.childId);
   const visits = useChildVisits(visit.childId);
   const last = visits.data?.visits.find((v) => v.on < visit.on);
-  const kind =
-    visit.kind === "NEW" ? "staff.kindNew" : visit.kind === "FOLLOW_UP" ? "staff.kindFollowUp" : "staff.kindUnset";
+  const stale = isWeightStale(visit.weightGrams, visit.lastWeight, visit.on);
+  const weight = weightOf(visit, t, lang);
+  const facts = [
+    { label: t("header.vaccines"), value: vaccinesOf(plan.data, t, lang) },
+    { label: t("header.lastVisit"), value: last ? formatDay(lang, last.on) : t("header.firstVisit") },
+  ];
   return (
-    <header className="z-20 md:sticky md:top-0 -mx-4 grid gap-3 border-b-2 border-surface-sunken bg-bg px-4 py-3 md:-mx-6 md:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <header className="sticky top-0 z-20 -mx-4 grid gap-2 border-b-2 border-surface-sunken bg-bg px-4 py-2 md:-mx-6 md:gap-3 md:px-6 md:py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         {child.data ? (
           <a href={staffHref({ name: "child", id: visit.childId })} className="w-fit">
             <ChildRow child={child.data} today={child.data.today} />
           </a>
         ) : null}
-        <p className="text-base text-text-muted">
+        <span
+          className={`text-sm font-extrabold md:hidden ${stale ? "rounded-control bg-attention px-2 text-on-attention" : ""}`}
+        >
+          {weight}
+        </span>
+        <p className="text-base text-text-muted max-md:hidden">
           {t("visit.title", { day: formatDay(lang, visit.on) })} ·{" "}
-          {lang === "ar" ? visit.branch.nameAr : visit.branch.nameEn} · <span className="font-bold">{t(kind)}</span>
+          {lang === "ar" ? visit.branch.nameAr : visit.branch.nameEn}
         </p>
       </div>
-      <div className="grid grid-cols-2 gap-3 rounded-card bg-surface px-4 py-3 md:grid-cols-3">
-        <Fact label={t("header.weight")} value={weightOf(visit, t, lang)} />
-        <Fact label={t("header.vaccines")} value={vaccinesOf(plan.data, t, lang)} />
-        <Fact label={t("header.lastVisit")} value={last ? formatDay(lang, last.on) : t("header.firstVisit")} />
+      {child.data ? <SafetyChips child={child.data} /> : null}
+      <p className="truncate text-sm text-text-muted md:hidden">
+        {facts.map((f) => `${f.label}: ${f.value}`).join(" · ")}
+      </p>
+      <div className="grid grid-cols-3 gap-3 rounded-card bg-surface px-4 py-3 max-md:hidden">
+        <Fact label={t("header.weight")} value={weight} amber={stale} />
+        {facts.map((f) => (
+          <Fact key={f.label} label={f.label} value={f.value} />
+        ))}
       </div>
-      {child.data ? <AllergyBanner allergies={child.data.allergies ?? []} /> : null}
     </header>
   );
 }

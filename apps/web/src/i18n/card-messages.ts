@@ -25,7 +25,7 @@ export const cardEn = {
 };
 
 export const cardAr: Record<keyof typeof cardEn, string> = {
-  "card.print": "اطبعي كارت التطعيمات",
+  "card.print": "طباعة كارت التطعيمات",
   "card.title": "جدول التطعيمات",
   "card.printedOn": "طُبع يوم {date}",
   "card.age": "العمر",

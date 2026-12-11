@@ -1,5 +1,6 @@
-// The staff app (plan B): the mothers' storybook look and a sidebar with the sections; sign out sits beside the
-// language switch at the top right (Karen, 2026-12-10). On a phone the sidebar becomes a top bar; usable at 360 px.
+// The staff app (plan B): the mothers' storybook look and a sidebar with the brand block and the sections; sign out
+// sits beside the language switch at the top right (Karen, 2026-12-10). On a phone a 56 px top bar carries the brand
+// and those buttons above the section tabs (Karen, 2026-12-11). A stripe shows the chosen branch's colour.
 import { can, type Capability, type Role } from "@pedo/shared";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { Card } from "../../design/card.tsx";
@@ -22,6 +23,7 @@ import { SearchScreen } from "./search.tsx";
 import { VaccineCardScreen } from "./vaccine-card.tsx";
 import { VaccineCatalogueScreen } from "./vaccine-catalogue.tsx";
 import { VisitScreen } from "./visit.tsx";
+import { BrandBlock, BranchStripe } from "./brand.tsx";
 
 function subscribeHash(cb: () => void): () => void {
   window.addEventListener("hashchange", cb);
@@ -69,7 +71,8 @@ function screenOf(route: StaffRoute, role: Role, denied: ReactNode): ReactNode {
   return can(role, "visit.open") ? <DeskScreen /> : denied;
 }
 
-function SignOutButton() {
+/** Sign out: a word on a laptop, a round icon in the phone's top bar where space is short (still named for readers). */
+function SignOutButton({ icon = false }: { icon?: boolean }) {
   const { t } = useLang();
   const signOut = useSignOut();
   return (
@@ -77,9 +80,17 @@ function SignOutButton() {
       type="button"
       onClick={() => signOut.mutate()}
       disabled={signOut.isPending}
-      className="min-h-9 shrink-0 rounded-control bg-surface-sunken px-3 text-sm font-extrabold"
+      aria-label={icon ? t("staff.signOut") : undefined}
+      title={icon ? t("staff.signOut") : undefined}
+      className={`min-h-9 shrink-0 rounded-control bg-surface-sunken text-sm font-extrabold ${icon ? "grid size-9 place-items-center" : "px-3"}`}
     >
-      {t("staff.signOut")}
+      {icon ? (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 fill-none stroke-current stroke-2">
+          <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10" />
+        </svg>
+      ) : (
+        t("staff.signOut")
+      )}
     </button>
   );
 }
@@ -113,26 +124,37 @@ export function StaffApp({ role }: { role: Role }) {
   );
   const current = sectionOf(route);
   return (
-    <div className="flex min-h-dvh flex-col md:flex-row">
-      <aside className="no-print flex shrink-0 flex-col gap-3 border-surface-sunken bg-surface p-4 max-md:border-b-2 md:w-56 md:border-e-2">
-        <span className="px-2 text-lg font-black">{t("appName")}</span>
-        <nav aria-label={t("appName")} className="no-scrollbar flex gap-1 overflow-x-auto md:flex-col">
-          {sections.map((s) => (
-            <a
-              key={s.route.name}
-              href={staffHref(s.route)}
-              aria-current={current === s.route.name ? "page" : undefined}
-              className={`flex min-h-11 shrink-0 items-center rounded-control px-4 font-extrabold ${current === s.route.name ? "bg-mint text-primary" : "text-text-muted"}`}
-            >
-              {t(s.label)}
-            </a>
-          ))}
-        </nav>
-      </aside>
-      <main className="mx-auto grid w-full max-w-6xl min-w-0 flex-1 content-start gap-2 p-4 pb-10 md:p-6">
-        <TopBar end={<SignOutButton />} />
-        {screenOf(route, role, <Card>{t("staff.notAllowed")}</Card>)}
-      </main>
+    <div className="flex min-h-dvh flex-col">
+      <BranchStripe />
+      <div className="flex flex-1 flex-col md:flex-row">
+        <aside className="no-print flex shrink-0 flex-col gap-3 border-surface-sunken bg-surface p-4 max-md:border-b-2 max-md:pt-2 md:w-60 md:border-e-2">
+          <div className="hidden md:block">
+            <BrandBlock />
+          </div>
+          <div className="flex min-h-14 items-center justify-between gap-2 md:hidden">
+            <BrandBlock compact />
+            <TopBar end={<SignOutButton icon />} />
+          </div>
+          <nav aria-label={t("appName")} className="no-scrollbar flex gap-1 overflow-x-auto md:flex-col">
+            {sections.map((s) => (
+              <a
+                key={s.route.name}
+                href={staffHref(s.route)}
+                aria-current={current === s.route.name ? "page" : undefined}
+                className={`flex min-h-11 shrink-0 items-center rounded-control px-4 font-extrabold ${current === s.route.name ? "bg-mint text-primary" : "text-text-muted"}`}
+              >
+                {t(s.label)}
+              </a>
+            ))}
+          </nav>
+        </aside>
+        <main className="mx-auto grid w-full max-w-6xl min-w-0 flex-1 content-start gap-2 p-4 pb-10 md:p-6">
+          <div className="max-md:hidden">
+            <TopBar end={<SignOutButton />} />
+          </div>
+          {screenOf(route, role, <Card>{t("staff.notAllowed")}</Card>)}
+        </main>
+      </div>
     </div>
   );
 }

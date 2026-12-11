@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { Avatar } from "../../design/art.tsx";
 import { Button, ButtonLink } from "../../design/button.tsx";
 import { Callout, Card } from "../../design/card.tsx";
-import { Field } from "../../design/field.tsx";
+import { DateField } from "../../design/date-field.tsx";
 import { errorCodeOf } from "../../hooks/errors.ts";
 import { useMyChildren, useReportDose, useVaccineTimeline } from "../../hooks/use-guardian.ts";
 import { childName, useLang, type T } from "../../i18n/i18n.ts";
@@ -120,13 +120,12 @@ function ReportForm({ child, timeline }: { child: ChildSummary; timeline: Vaccin
     <form onSubmit={submit} className="grid gap-4">
       <p>{t("vaccines.reportIntro")}</p>
       <DosePicker options={options} choice={choice} onChange={setChoice} t={t} />
-      <Field
+      <DateField
         label={t("vaccines.reportDate")}
-        type="date"
         value={givenOn}
         min={child.birthDate}
         max={timeline.today}
-        onChange={(e) => setGivenOn(e.target.value)}
+        onChange={setGivenOn}
         required
       />
       {failure ? <Callout>{failure}</Callout> : null}

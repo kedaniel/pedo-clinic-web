@@ -58,7 +58,8 @@ export function GrowthChart({ growth, indicator, today, labelled, label }: Props
             <path
               d={pathOf(l.points, x, y)}
               fill="none"
-              className={l.p === 50 ? "stroke-success" : "stroke-text-muted"}
+              className="stroke-border"
+              strokeOpacity={0.7}
               strokeWidth={l.p === 50 ? 2 : 1}
               strokeDasharray={l.p === 50 || labelled ? undefined : "4 4"}
             />

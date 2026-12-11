@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { canSetFollowUp, feeOf, gramsOf, kgOf, lineWarnings, mmOf } from "./models.ts";
+import { canSetFollowUp, feeOf, gramsOf, isWeightStale, kgOf, lineWarnings, mmOf, suggestedKind } from "./models.ts";
 
 test("the follow-up rule decides the fee and whether a follow-up can be set", () => {
   assert.deepEqual(feeOf(null, "2026-01-10", "2026-01-01"), { status: "UNMARKED" });
@@ -36,4 +36,17 @@ test("centimetres to millimetres, in either digit set, inside the allowed range"
   assert.equal(mmOf("٤٥٫٥", 25, 65), 455);
   assert.equal(mmOf("12", 30, 220), null);
   assert.equal(mmOf("", 30, 220), null);
+});
+
+test("the visit kind is suggested from the free follow-up window", () => {
+  assert.equal(suggestedKind("2026-12-11", "2026-12-01"), "FOLLOW_UP");
+  assert.equal(suggestedKind("2026-12-11", "2026-11-01"), "NEW");
+  assert.equal(suggestedKind("2026-12-11", null), "NEW");
+});
+
+test("an old or missing weight asks for today's weight", () => {
+  assert.equal(isWeightStale(null, { grams: 9000, on: "2026-12-01" }, "2026-12-11"), false);
+  assert.equal(isWeightStale(null, { grams: 9000, on: "2026-10-01" }, "2026-12-11"), true);
+  assert.equal(isWeightStale(null, null, "2026-12-11"), true);
+  assert.equal(isWeightStale(9100, null, "2026-12-11"), false);
 });

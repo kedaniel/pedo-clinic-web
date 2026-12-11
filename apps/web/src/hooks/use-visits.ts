@@ -51,6 +51,18 @@ export function useVisitEdit(visitId: number, childId: number) {
   };
 }
 
+/** Finish visit (visits.md 11): reloads the visit, the queue and the desk so the bill shows as ready. */
+export function useFinishVisit(visitId: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => apiSend(z.undefined(), "POST", `/visits/${visitId}/finish`, {}),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: queryKeys.visit(visitId) });
+      await client.invalidateQueries({ queryKey: queryKeys.queue() });
+    },
+  });
+}
+
 export function useVisitDocuments(visitId: number) {
   return useQuery({
     queryKey: queryKeys.visitDocuments(visitId),

@@ -1,8 +1,10 @@
-// A child's vaccines for the doctor (plan B5): tick the products he plans, see each dose's date with catch-up,
-// move one date, and verify or reject what a guardian reported (vaccinations.md 3-5, 8).
+// A child's vaccines for the doctor (plan B5): a ready set or a tick per product (Karen chose both, 2026-12-11), the
+// planned doses by date, each dose's date with catch-up, move one date, and verify or reject what a guardian
+// reported (vaccinations.md 3-5, 8). Three short steps explain how it works.
 import type { ChildVaccinePlan } from "@pedo/shared";
 import { useState } from "react";
 import { Button } from "../../design/button.tsx";
+import { DateField } from "../../design/date-field.tsx";
 import { Card, Pill, type Tone } from "../../design/card.tsx";
 import { useChildVaccinePlan, useVaccinePlanEdit } from "../../hooks/use-vaccines.ts";
 import { formatDay, useLang } from "../../i18n/i18n.ts";
@@ -42,15 +44,7 @@ function DoseRow({ childId, product, dose }: { childId: number; product: Product
         </Button>
       ) : null}
       {moving ? (
-        <label className="flex items-center gap-2">
-          <span className="sr-only">{t("vax.moveTo")}</span>
-          <input
-            type="date"
-            defaultValue={dose.on ?? ""}
-            onChange={(e) => e.target.value && save(e.target.value)}
-            className="min-h-11 rounded-control border-2 border-border bg-surface px-3"
-          />
-        </label>
+        <DateField compact label={t("vax.moveTo")} value={dose.on ?? ""} onChange={(day) => day && save(day)} />
       ) : null}
       {dose.overridden ? (
         <Button variant="quiet" onClick={() => save(null)}>
@@ -75,15 +69,7 @@ function ReportRow({ childId, record }: { childId: number; record: Record_ }) {
       <span className="font-bold">
         {t("vax.reportedLine", { n: record.doseNumber, date: formatDay(lang, record.givenOn) })}
       </span>
-      <label className="flex items-center gap-2">
-        <span className="text-sm">{t("vax.correctDate")}</span>
-        <input
-          type="date"
-          value={givenOn}
-          onChange={(e) => e.target.value && setGivenOn(e.target.value)}
-          className="min-h-11 rounded-control border-2 border-border bg-surface px-3"
-        />
-      </label>
+      <DateField compact label={t("vax.correctDate")} value={givenOn} onChange={(day) => day && setGivenOn(day)} />
       <Button variant="secondary" disabled={review.isPending} onClick={verify}>
         {t("vax.verify")}
       </Button>
@@ -111,39 +97,99 @@ function Reports({ childId, product }: { childId: number; product: Product }) {
   );
 }
 
+function HowTo({ plan, childId }: { plan: ChildVaccinePlan; childId: number }) {
+  const { t } = useLang();
+  const { setPlan } = useVaccinePlanEdit(childId);
+  const all = plan.products.map((p) => p.id);
+  const government = plan.products.filter((p) => p.programme === "GOVERNMENT").map((p) => p.id);
+  return (
+    <div className="grid gap-3 rounded-card bg-sky p-4">
+      <h3 className="font-black">{t("vax.howTitle")}</h3>
+      <ol className="grid list-decimal gap-1 ps-6">
+        <li>{t("vax.how1")}</li>
+        <li>{t("vax.how2")}</li>
+        <li>{t("vax.how3")}</li>
+      </ol>
+      <span className="flex flex-wrap gap-2">
+        <Button pending={setPlan.isPending} onClick={() => setPlan.mutate(all)}>
+          {t("vax.setAll")}
+        </Button>
+        {government.length ? (
+          <Button variant="secondary" disabled={setPlan.isPending} onClick={() => setPlan.mutate(government)}>
+            {t("vax.setGovernment")}
+          </Button>
+        ) : null}
+      </span>
+    </div>
+  );
+}
+
+/** Every dose still to come on the planned vaccines, soonest first. */
+function ByDate({ plan }: { plan: ChildVaccinePlan }) {
+  const { lang, t } = useLang();
+  const doses = plan.products
+    .filter((p) => p.planned)
+    .flatMap((p) => p.doses.filter((d) => d.status !== "GIVEN" && d.status !== "SKIPPED").map((d) => ({ p, d })))
+    .sort((a, b) => (a.d.on ?? "9999").localeCompare(b.d.on ?? "9999"));
+  return (
+    <section className="grid gap-2">
+      <h3 className="font-black">{t("vax.byDate")}</h3>
+      {doses.length === 0 ? (
+        <p className="text-text-muted">{t("vax.nothingPlanned")}</p>
+      ) : (
+        <ol className="grid gap-1">
+          {doses.map(({ p, d }) => (
+            <li key={`${p.id}-${d.doseNumber}`} className="flex flex-wrap items-center gap-2">
+              <span className="min-w-28 font-bold tabular-nums">{d.on ? formatDay(lang, d.on) : "—"}</span>
+              <span>
+                {p.name} · {t("vaccines.dose", { n: d.doseNumber })}
+              </span>
+              <Pill tone={STATUS_TONE[d.status]}>{t(`vax.status${d.status}`)}</Pill>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}
+
 function PlanBody({ childId, plan }: { childId: number; plan: ChildVaccinePlan }) {
   const { t } = useLang();
   const { setPlan } = useVaccinePlanEdit(childId);
   const planned = plan.products.filter((p) => p.planned).map((p) => p.id);
   const toggle = (id: number, on: boolean) => setPlan.mutate(on ? [...planned, id] : planned.filter((x) => x !== id));
   return (
-    <ul className="grid gap-3">
-      {plan.products.map((p) => (
-        <li key={p.id} className="grid gap-2 rounded-card bg-surface-sunken p-3">
-          <label className="flex min-h-11 items-center gap-3 font-extrabold">
-            <input
-              type="checkbox"
-              className="h-5 w-5 accent-primary"
-              checked={p.planned}
-              disabled={setPlan.isPending}
-              onChange={(e) => toggle(p.id, e.target.checked)}
-            />
-            {p.name}
-            <Pill tone={p.programme === "GOVERNMENT" ? "sky" : "butter"}>
-              {t(p.programme === "GOVERNMENT" ? "vaccines.programme" : "vax.private")}
-            </Pill>
-          </label>
-          {p.doses.length ? (
-            <ul className="grid gap-1 ps-8">
-              {p.doses.map((d) => (
-                <DoseRow key={d.doseNumber} childId={childId} product={p} dose={d} />
-              ))}
-            </ul>
-          ) : null}
-          <Reports childId={childId} product={p} />
-        </li>
-      ))}
-    </ul>
+    <div className="grid gap-4">
+      <HowTo plan={plan} childId={childId} />
+      <ByDate plan={plan} />
+      <ul className="grid gap-3">
+        {plan.products.map((p) => (
+          <li key={p.id} className="grid gap-2 rounded-card bg-surface-sunken p-3">
+            <label className="flex min-h-11 items-center gap-3 font-extrabold">
+              <input
+                type="checkbox"
+                className="h-5 w-5 accent-primary"
+                checked={p.planned}
+                disabled={setPlan.isPending}
+                onChange={(e) => toggle(p.id, e.target.checked)}
+              />
+              {p.name}
+              <Pill tone={p.programme === "GOVERNMENT" ? "sky" : "butter"}>
+                {t(p.programme === "GOVERNMENT" ? "vaccines.programme" : "vax.private")}
+              </Pill>
+            </label>
+            {p.doses.length ? (
+              <ul className="grid gap-1 ps-8">
+                {p.doses.map((d) => (
+                  <DoseRow key={d.doseNumber} childId={childId} product={p} dose={d} />
+                ))}
+              </ul>
+            ) : null}
+            <Reports childId={childId} product={p} />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

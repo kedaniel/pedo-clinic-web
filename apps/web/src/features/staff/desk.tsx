@@ -1,17 +1,15 @@
 // The receptionist's desk (plan C2, visits.md 1): today's visits in every branch, whether each bill is
 // collected, and the way to each bill. No clinical detail. Children are checked in from their profile.
 import type { Desk } from "@pedo/shared";
-import { useState } from "react";
 import { Avatar } from "../../design/art.tsx";
 import { ButtonLink } from "../../design/button.tsx";
 import { Card, Pill } from "../../design/card.tsx";
 import { useDesk } from "../../hooks/use-reception.ts";
 import { childName, useLang } from "../../i18n/i18n.ts";
 import { Async, Page } from "../guardian/parts.tsx";
+import { BranchChips } from "./branch-chips.tsx";
 import { staffHref } from "./routes.ts";
-
-const pill = (on: boolean) =>
-  `flex min-h-11 items-center rounded-control px-4 font-extrabold ${on ? "bg-primary text-on-primary" : "bg-surface-sunken"}`;
+import { useSelectedBranch } from "./selected-branch.ts";
 
 function VisitRow({ v, desk }: { v: Desk["visits"][number]; desk: Desk }) {
   const { lang, t } = useLang();
@@ -36,7 +34,9 @@ function VisitRow({ v, desk }: { v: Desk["visits"][number]; desk: Desk }) {
           </span>
         </span>
         {v.collected ? null : (
-          <Pill tone={v.inRoom ? "mint" : "sky"}>{t(v.inRoom ? "desk.inRoom" : "desk.waiting")}</Pill>
+          <Pill tone={v.seen ? "butter" : v.inRoom ? "mint" : "sky"}>
+            {t(v.seen ? "desk.seen" : v.inRoom ? "desk.inRoom" : "desk.waiting")}
+          </Pill>
         )}
         <Pill tone={v.collected ? "mint" : "butter"}>{t(v.collected ? "desk.collected" : "desk.toCollect")}</Pill>
       </a>
@@ -45,32 +45,13 @@ function VisitRow({ v, desk }: { v: Desk["visits"][number]; desk: Desk }) {
 }
 
 function DeskBody({ desk }: { desk: Desk }) {
-  const { lang, t } = useLang();
-  const [branch, setBranch] = useState<number | null>(null);
+  const { t } = useLang();
+  const chosen = useSelectedBranch();
+  const branch = desk.branches.some((b) => b.id === chosen?.id) ? (chosen?.id ?? null) : null;
   const visits = desk.visits.filter((v) => branch === null || v.branchId === branch);
   return (
     <>
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          aria-pressed={branch === null}
-          className={pill(branch === null)}
-          onClick={() => setBranch(null)}
-        >
-          {t("staff.allBranches")}
-        </button>
-        {desk.branches.map((b) => (
-          <button
-            key={b.id}
-            type="button"
-            aria-pressed={branch === b.id}
-            className={pill(branch === b.id)}
-            onClick={() => setBranch(b.id)}
-          >
-            {lang === "ar" ? b.nameAr : b.nameEn}
-          </button>
-        ))}
-      </div>
+      <BranchChips branches={desk.branches} value={branch} />
       {visits.length === 0 ? (
         <Card>{t("desk.empty")}</Card>
       ) : (

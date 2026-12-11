@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { Avatar } from "../../design/art.tsx";
 import { Button } from "../../design/button.tsx";
 import { Card } from "../../design/card.tsx";
+import { DateField } from "../../design/date-field.tsx";
 import { Field, SelectField } from "../../design/field.tsx";
 import { useDesk, useRegisterChild } from "../../hooks/use-reception.ts";
 import { useLang } from "../../i18n/i18n.ts";
@@ -109,12 +110,11 @@ function RegisterForm({ branches }: { branches: Branch[] }) {
         value={draft.nameEn}
         onChange={(e) => set({ nameEn: e.target.value })}
       />
-      <Field
+      <DateField
         label={t("reg.birthDate")}
-        type="date"
         max={localToday()}
         value={draft.birthDate}
-        onChange={(e) => set({ birthDate: e.target.value })}
+        onChange={(day) => set({ birthDate: day })}
       />
       <Pickers draft={draft} set={set} branches={branches} />
       <AvatarPicker draft={draft} set={set} />

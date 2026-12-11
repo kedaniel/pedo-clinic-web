@@ -2,7 +2,7 @@
 // shows its colour as a stripe at the top (Karen, 2026-12-11); null means all branches and no stripe.
 import { useSyncExternalStore } from "react";
 
-export type BranchChoice = { id: number; code: string };
+type BranchChoice = { id: number; code: string };
 
 const KEY = "branch";
 const listeners = new Set<() => void>();
