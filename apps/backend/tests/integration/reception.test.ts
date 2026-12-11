@@ -3,7 +3,15 @@
 // call list. Guardians reach none of it; the doctor does not collect bills.
 import assert from "node:assert/strict";
 import { before, test } from "node:test";
-import { billSchema, callListSchema, childGuardiansSchema, codeResultSchema, deskSchema } from "@pedo/shared";
+import {
+  billSchema,
+  callListSchema,
+  childDirectorySchema,
+  childGuardiansSchema,
+  codeResultSchema,
+  deskSchema,
+  recentChildrenSchema,
+} from "@pedo/shared";
 import { db } from "../../src/lib/db.ts";
 import { clinicToday } from "../../src/lib/days.ts";
 import { useServer } from "./helpers.ts";
@@ -102,6 +110,27 @@ test("check-in opens one visit a day and the desk shows it without clinical deta
   assert.equal((await send("POST", `/visits/${row.id}/call-in`, {}, "doctor")).status, 204);
   const after = deskSchema.parse(data(await send("GET", "/desk")));
   assert.equal(after.visits.find((v) => v.child.id === id)!.inRoom, true);
+  assert.equal(after.visits.find((v) => v.child.id === id)!.seen, false);
+  assert.equal((await send("POST", `/visits/${row.id}/finish`, {})).status, 403, "only the doctor finishes");
+  assert.equal((await send("POST", `/visits/${row.id}/finish`, {}, "doctor")).status, 204);
+  assert.equal((await send("POST", `/visits/${row.id}/finish`, {}, "doctor")).status, 204, "repeating is harmless");
+  const done = deskSchema.parse(data(await send("GET", "/desk")));
+  assert.equal(done.visits.find((v) => v.child.id === id)!.seen, true);
+});
+
+test("the Children page lists everyone A to Z and today's patients, with nothing clinical", async () => {
+  const page = childDirectorySchema.parse(data(await send("GET", "/children-directory")));
+  const names = page.children.map((c) => c.nameAr);
+  assert.deepEqual(
+    names,
+    [...names].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)),
+  );
+  assert.ok(page.children.every((c) => !("allergies" in c) && !("weightGrams" in c)));
+  const found = childDirectorySchema.parse(data(await send("GET", "/children-directory?q=Demo%20Desk")));
+  assert.ok(found.children.length >= 1);
+  const recent = recentChildrenSchema.parse(data(await send("GET", "/children-recent", undefined, "doctor")));
+  assert.ok(recent.children.some((c) => c.lastVisitOn === recent.today));
+  assert.equal((await send("GET", "/children-directory?skip=-5", undefined, "doctor")).status, 200);
 });
 
 test("the bill waits for the doctor's marking, takes a reasoned discount, and is collected once", async () => {

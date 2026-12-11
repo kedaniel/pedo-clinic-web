@@ -1,10 +1,11 @@
-// The doctor's visit screen (plan B2): the sticky patient header (visit-header.tsx), new visit or follow-up with
-// the free-window rule, today's weight, the follow-up date on a paid visit, and comments (visits.md 3-5).
+// The doctor's visit screen (plan B2, Karen 2026-12-11): the sticky patient header (visit-header.tsx) with new visit
+// or follow-up, then in order: measurements, notes with the mother preview, prescriptions, vaccines, the follow-up
+// date on a paid visit (visits.md 3-5), and one Finish visit at the end (visits.md 11).
 import { addDays, type VisitDetail } from "@pedo/shared";
 import { Button } from "../../design/button.tsx";
 import { Callout, Card } from "../../design/card.tsx";
-import { Field } from "../../design/field.tsx";
-import { useVisit, useVisitEdit } from "../../hooks/use-visits.ts";
+import { DateField } from "../../design/date-field.tsx";
+import { useFinishVisit, useVisit, useVisitEdit } from "../../hooks/use-visits.ts";
 import { formatDay, useLang } from "../../i18n/i18n.ts";
 import { Async, Page } from "../guardian/parts.tsx";
 import { Comments } from "./comments.tsx";
@@ -22,36 +23,6 @@ function FeeNote({ fee }: { fee: Fee }) {
   return null;
 }
 
-function KindPicker({ visit }: { visit: VisitDetail }) {
-  const { t } = useLang();
-  const { update } = useVisitEdit(visit.id, visit.childId);
-  const options = [
-    { kind: "NEW", label: t("staff.kindNew") },
-    { kind: "FOLLOW_UP", label: t("staff.kindFollowUp") },
-  ] as const;
-  return (
-    <fieldset className="grid gap-2" disabled={!visit.editable || update.isPending}>
-      <legend className="mb-1 font-bold">{t("visit.kind")}</legend>
-      <div className="flex flex-wrap gap-2">
-        {options.map((o) => (
-          <label
-            key={o.kind}
-            className={`flex min-h-12 cursor-pointer items-center rounded-control px-5 font-extrabold ${visit.kind === o.kind ? "bg-primary text-on-primary" : "bg-surface-sunken"}`}
-          >
-            <input
-              type="radio"
-              className="sr-only"
-              checked={visit.kind === o.kind}
-              onChange={() => update.mutate({ kind: o.kind })}
-            />
-            {o.label}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
 function FollowUpForm({ visit, fee }: { visit: VisitDetail; fee: Fee }) {
   const { t } = useLang();
   const { update } = useVisitEdit(visit.id, visit.childId);
@@ -59,20 +30,47 @@ function FollowUpForm({ visit, fee }: { visit: VisitDetail; fee: Fee }) {
   if (!canSetFollowUp(fee)) return <p className="text-text-muted">{t("visit.followUpNotPaid")}</p>;
   return (
     <div className="grid gap-2">
-      <Field
+      <DateField
         label={t("visit.followUp")}
-        type="date"
         min={addDays(visit.on, 1)}
         value={visit.followUpOn ?? ""}
         disabled={!visit.editable || update.isPending}
         hint={t("visit.followUpHint")}
-        onChange={(e) => e.target.value && update.mutate({ followUpOn: e.target.value })}
+        onChange={(day) => day && update.mutate({ followUpOn: day })}
       />
       {visit.followUpOn && visit.editable ? (
         <Button variant="quiet" onClick={() => update.mutate({ followUpOn: null })}>
           {t("visit.clearFollowUp")}
         </Button>
       ) : null}
+    </div>
+  );
+}
+
+function FinishVisit({ visit }: { visit: VisitDetail }) {
+  const { t } = useLang();
+  const finish = useFinishVisit(visit.id);
+  if (visit.finished)
+    return (
+      <Card tone="mint">
+        <p role="status" className="grid gap-3 font-bold">
+          {t("visit.finished")}
+          <a href="#/queue" className="w-fit font-extrabold text-primary underline">
+            {t("visit.backToQueue")}
+          </a>
+        </p>
+      </Card>
+    );
+  return (
+    <div className="grid gap-2">
+      <Button
+        pending={finish.isPending}
+        onClick={() => finish.mutate(undefined, { onSuccess: () => void (location.hash = "#/queue") })}
+      >
+        {t("visit.finish")}
+      </Button>
+      <p className="text-sm text-text-muted">{t("visit.finishHint")}</p>
+      {finish.isError ? <p role="alert">{t("common.error")}</p> : null}
     </div>
   );
 }
@@ -84,25 +82,19 @@ function VisitBody({ visit }: { visit: VisitDetail }) {
     <>
       <VisitHeader visit={visit} />
       {!visit.editable ? <Callout>{t("visit.locked")}</Callout> : null}
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className="grid gap-4">
-          <Comments visit={visit} />
-          <DocumentsCard visitId={visit.id} />
-        </div>
-        <div className="grid gap-4">
-          <Card>
-            <div className="grid gap-4">
-              <KindPicker visit={visit} />
-              <FeeNote fee={fee} />
-              <FollowUpForm visit={visit} fee={fee} />
-            </div>
-          </Card>
-          <Card>
-            <MeasurementsForm visit={visit} />
-          </Card>
-          <GiveVaccine visit={visit} />
-        </div>
-      </div>
+      <FeeNote fee={fee} />
+      <Card>
+        <MeasurementsForm visit={visit} />
+      </Card>
+      <Comments visit={visit} />
+      <DocumentsCard visitId={visit.id} />
+      <GiveVaccine visit={visit} />
+      {fee.status === "UNMARKED" ? null : (
+        <Card>
+          <FollowUpForm visit={visit} fee={fee} />
+        </Card>
+      )}
+      <FinishVisit visit={visit} />
     </>
   );
 }

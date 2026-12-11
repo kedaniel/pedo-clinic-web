@@ -29,7 +29,8 @@ function Tabs({
 }) {
   const { t } = useLang();
   return (
-    <div role="tablist" className="flex flex-wrap gap-2">
+    // One row on a phone too, so Head sits beside Weight and Length (Karen, 2026-12-11).
+    <div role="tablist" className="grid auto-cols-fr grid-flow-col gap-1 sm:flex sm:flex-wrap sm:gap-2">
       {items.map((i) => (
         <button
           key={i}
@@ -37,7 +38,7 @@ function Tabs({
           role="tab"
           aria-selected={i === current}
           onClick={() => onPick(i)}
-          className={`min-h-11 rounded-control px-4 font-extrabold ${
+          className={`min-h-11 rounded-control px-2 text-sm leading-tight font-extrabold sm:px-4 sm:text-base ${
             i === current ? "bg-primary text-on-primary" : "bg-surface-sunken"
           }`}
         >

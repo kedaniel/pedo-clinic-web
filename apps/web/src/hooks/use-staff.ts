@@ -1,13 +1,14 @@
 // The doctor's data (plan B). Every answer is parsed with the shared contract.
 import {
+  childDirectorySchema,
   importResultSchema,
   medicineListSchema,
-  myChildrenSchema,
   queueSchema,
+  recentChildrenSchema,
   type AddAllergyRequest,
   type MedicineInput,
 } from "@pedo/shared";
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { apiGet, apiSend } from "../api/client.ts";
 import { queryKeys } from "./query-keys.ts";
@@ -29,14 +30,24 @@ export function useCallIn() {
   });
 }
 
-/** Staff search; nothing is fetched until the text is long enough to narrow it. */
-export function useChildSearch(text: string) {
-  const q = text.trim();
-  return useQuery({
-    queryKey: queryKeys.childSearch(q),
-    queryFn: () => apiGet(myChildrenSchema, `/children?q=${encodeURIComponent(q)}`),
-    enabled: q.length >= 2,
+/** The Children page list A to Z, 50 at a time; a search of 2+ characters narrows it (Karen, 2026-12-11). */
+export function useChildDirectory(text: string) {
+  const q = text.trim().length >= 2 ? text.trim() : "";
+  return useInfiniteQuery({
+    queryKey: queryKeys.childDirectory(q),
+    queryFn: ({ pageParam }) =>
+      apiGet(childDirectorySchema, `/children-directory?q=${encodeURIComponent(q)}&skip=${pageParam}`),
+    initialPageParam: 0,
+    getNextPageParam: (last, pages) => (last.more ? pages.length * 50 : undefined),
     placeholderData: keepPreviousData,
+  });
+}
+
+/** Children seen today and in the last two weeks, for the top of the Children page. */
+export function useRecentChildren() {
+  return useQuery({
+    queryKey: queryKeys.recentChildren(),
+    queryFn: () => apiGet(recentChildrenSchema, "/children-recent"),
   });
 }
 

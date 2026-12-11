@@ -385,6 +385,9 @@ model Visit {
   reasonNote   String?
   /// When the doctor tapped Call in: null means waiting, set means in the room (visits.md 10).
   calledInAt   DateTime?      @db.Timestamptz(3)
+  /// When the doctor tapped Finish visit: the child is seen and ready for the bill (visits.md 11). Notes stay
+  /// editable for 24 hours as before.
+  finishedAt   DateTime?      @db.Timestamptz(3)
   openedAt     DateTime       @default(now()) @db.Timestamptz(3)
   openedById   Int?
   /// Today's weight, for dosing (medicines.md 5) and the growth chart (growth.md 1).

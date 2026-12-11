@@ -83,6 +83,46 @@ function Suggestion({ line, ctx, onUse }: { line: Line; ctx: VisitDocuments; onU
   );
 }
 
+/**
+ * A medicine on the allergy list stops the form with a dialog the doctor must answer (Karen, 2026-12-11): keep it
+ * after checking, or remove it. Still a confirmation, not a ban (medicines.md 6).
+ */
+function AllergyDialog({
+  line,
+  onChange,
+  onRemove,
+}: {
+  line: Line;
+  onChange: (l: Line) => void;
+  onRemove: () => void;
+}) {
+  const { t } = useLang();
+  const name = line.medicine ? `${line.medicine.tradeName} ${line.medicine.strength}` : "";
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-text/50 p-4">
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="rx-allergy-title"
+        className="grid w-full max-w-md gap-3 rounded-card bg-surface p-5 shadow-lg"
+      >
+        <h2 id="rx-allergy-title" className="rounded-card bg-danger px-4 py-2 text-lg font-black text-on-danger">
+          ⚠ {t("rx.allergyTitle")}
+        </h2>
+        <p className="font-bold">{t("rx.allergyBody", { medicine: name })}</p>
+        <span className="flex flex-wrap gap-2">
+          <Button variant="secondary" autoFocus onClick={onRemove}>
+            {t("rx.remove")}
+          </Button>
+          <Button variant="quiet" onClick={() => onChange({ ...line, ackAllergy: true })}>
+            {t("rx.keep")}
+          </Button>
+        </span>
+      </div>
+    </div>
+  );
+}
+
 function Warnings({ line, ctx, onChange }: { line: Line; ctx: VisitDocuments; onChange: (l: Line) => void }) {
   const { t } = useLang();
   const warnings = warningsOf(line, ctx);
@@ -98,7 +138,7 @@ function Warnings({ line, ctx, onChange }: { line: Line; ctx: VisitDocuments; on
   return (
     <div role="alert" className="grid gap-1 rounded-card bg-danger px-4 py-2 text-on-danger">
       {allergy ? <p className="font-black">⚠ {t("doc.warnAllergy")}</p> : null}
-      {allergy ? box(line.ackAllergy, (v) => onChange({ ...line, ackAllergy: v })) : null}
+      {allergy && line.ackAllergy ? <p className="font-bold">✓ {t("rx.allergyKept")}</p> : null}
       {over.map((w) => (
         <p key={w.kind} className="font-black">
           ⚠ {t(w.kind === "OVER_MAX_SINGLE" ? "doc.warnSingle" : "doc.warnDaily", { max: "max" in w ? w.max : 0 })}
@@ -166,6 +206,9 @@ export function LineEditor({
         onChange={(e) => onChange({ ...line, instructions: e.target.value })}
       />
       <Warnings line={line} ctx={ctx} onChange={onChange} />
+      {warningsOf(line, ctx).some((w) => w.kind === "ALLERGY") && !line.ackAllergy ? (
+        <AllergyDialog line={line} onChange={onChange} onRemove={onRemove} />
+      ) : null}
     </div>
   );
 }

@@ -22,11 +22,13 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
 8. Prints carry the **letterhead of the visit's branch** and a space for the doctor's signature and stamp.
 9. **Language**: screens in Arabic and English (each user picks; right to left supported). Prescriptions and
    their instructions print in Arabic or English as the mother chooses (default: the guardian's app language;
-   the doctor can switch before printing). The doctor picks Arabic or English for each school report. Trade
+   the doctor switches at the print step; Karen, 2026-12-11). The doctor picks Arabic or English for each school report. Trade
    names stay as written on the box. The child's name is stored in Arabic; English is optional.
 10. **Reason and status** (Karen, 2026-12-10): the receptionist picks the reason at check-in (check-up, vaccine,
     fever, cough or cold, tummy, rash, or other with a few words). The doctor taps **Call in** to move the child
     from waiting to in room; the desk sees the status. Visit types marked urgent show an "Urgent" badge.
+11. **Finish visit** (Karen, 2026-12-11): one button at the end of the visit screen marks the child as seen, so
+    the desk shows the bill is ready. It does not lock anything: notes and documents keep their 24-hour window.
 
 ## Deferred (and why)
 

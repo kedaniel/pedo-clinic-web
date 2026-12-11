@@ -39,6 +39,13 @@ Status: Ruled on 2026-12-06, direction confirmed on 2026-12-07 · Owner: Karen
     follow A in English and Arabic (right-to-left). B and C stay in the mock-ups only as references. If the
     doctor later wants another direction, colours, fonts and spacing are design tokens, so the change is mostly
     a token swap plus new artwork (see `apps/web/CLAUDE.md`).
+13. **Staff header and branch colours** (Karen, 2026-12-11): the staff menu starts with a brand block (the
+    sign-in page's own scene as a small logo, the clinic name, the signed-in name); on a phone a top bar holds it
+    with sign out, language and the demo switcher above the section tabs. Today's queue opens with a yellow
+    welcome band (greeting, date, branch, counters that filter the queue). Branches have colours: Nozha mint,
+    Triumph peach, Gardenia sky, on branch chips, queue pills and a 4 px stripe for the chosen branch.
+    Illustrations stay in the menu header and the welcome band; clinical screens stay plain. Dates always read
+    "1 Dec 2026" or with the Arabic month name.
 
 Brief: Karen's UI brief of 2026-12-06. Mock-ups (private canvas, fake data): "Clinic app UI directions", page
 "Mother app, engaging".

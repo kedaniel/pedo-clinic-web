@@ -87,3 +87,9 @@ export function formatMoney(lang: Lang, piastres: number): string {
     maximumFractionDigits: 2,
   }).format(piastres / 100);
 }
+
+/** Money with its sign, for profit that can go below zero (Karen, 2026-12-11): "+EGP 1,200" or "−EGP 19,950". */
+export function formatSignedMoney(lang: Lang, piastres: number): string {
+  const sign = piastres < 0 ? "−" : piastres > 0 ? "+" : "";
+  return sign + formatMoney(lang, Math.abs(piastres));
+}

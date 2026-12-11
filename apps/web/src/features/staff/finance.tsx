@@ -2,6 +2,7 @@
 // expenses (salaries included) and prices, one tab each. The
 // report and the expenses share a range: today, this month, last month or any days up to a year.
 import { useState } from "react";
+import { DateField } from "../../design/date-field.tsx";
 import { useLang } from "../../i18n/i18n.ts";
 import { Page } from "../guardian/parts.tsx";
 import { ExpensesTab } from "./finance-expenses.tsx";
@@ -31,16 +32,12 @@ function RangePicker({ range, onChange }: { range: Range; onChange: (r: Range) =
   const { t } = useLang();
   const today = localToday();
   const dateBox = (key: keyof Range, label: string) => (
-    <label className="grid gap-1">
-      <span className="text-sm font-bold">{label}</span>
-      <input
-        type="date"
-        max={today}
-        value={range[key]}
-        onChange={(e) => e.target.value && onChange({ ...range, [key]: e.target.value })}
-        className="min-h-11 rounded-control border-2 border-border bg-surface px-3"
-      />
-    </label>
+    <DateField
+      label={label}
+      max={today}
+      value={range[key]}
+      onChange={(day) => day && onChange({ ...range, [key]: day })}
+    />
   );
   return (
     <div className="flex flex-wrap items-end gap-2">

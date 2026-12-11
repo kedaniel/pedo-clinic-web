@@ -50,8 +50,14 @@ export {
   reminderSettingsSchema,
 } from "./reminders.ts";
 export type { ReminderSettings } from "./reminders.ts";
-export { addAllergyRequestSchema, addChronicRequestSchema, queueSchema } from "./staff.ts";
-export type { AddAllergyRequest, Queue } from "./staff.ts";
+export {
+  addAllergyRequestSchema,
+  addChronicRequestSchema,
+  childDirectorySchema,
+  queueSchema,
+  recentChildrenSchema,
+} from "./staff.ts";
+export type { AddAllergyRequest, ChildDirectory, Queue, RecentChildren } from "./staff.ts";
 export {
   addCommentRequestSchema,
   childVisitsSchema,

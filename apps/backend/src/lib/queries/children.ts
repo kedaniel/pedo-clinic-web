@@ -24,7 +24,7 @@ function toSummary(row: SummaryRow): ChildSummary {
 }
 
 /** Name (Arabic or English) or a guardian's mobile number containing the text. Staff search only. */
-function searchWhere(text: string): Prisma.ChildWhereInput {
+export function searchWhere(text: string): Prisma.ChildWhereInput {
   const q = text.trim();
   if (!q) return {};
   const digits = q.replace(/\D/g, "").replace(/^0/, "");

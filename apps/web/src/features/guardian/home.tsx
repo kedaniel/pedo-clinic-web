@@ -1,5 +1,6 @@
-// Home (ui.md 4, E-Home mock-up): child switcher, the butter hero with this month's topics, next up, one
-// primary action (book a visit), and illustrated "for this month" cards.
+// Home (ui.md 4, E-Home mock-up): "Coming up for your family" when there are several children (Karen chose, 2026-12-11),
+// child switcher, the butter hero with this month's topics, next up, one primary action (book a visit), and
+// illustrated "for this month" cards.
 import type { ChildSummary, DueSoon } from "@pedo/shared";
 import { useState, type ReactNode, type UIEvent } from "react";
 import { Avatar } from "../../design/art.tsx";
@@ -7,15 +8,17 @@ import { ButtonLink } from "../../design/button.tsx";
 import { Card } from "../../design/card.tsx";
 import { BabyScene, CardPicture, HeroWave, ShieldBadge } from "../../design/scenes.tsx";
 import { useGrowth } from "../../hooks/use-growth.ts";
-import { useDueSoon, useMyChildren, useVaccineTimeline } from "../../hooks/use-guardian.ts";
+import { useDueSoon, useMyChildren } from "../../hooks/use-guardian.ts";
 import { useParentPhones } from "../../hooks/use-parent-phones.ts";
 import { childName, formatDay, useLang } from "../../i18n/i18n.ts";
 import { growthSummary } from "../growth/growth-summary.ts";
 import { stageFor } from "./guide.ts";
-import { ageText, monthsOld, nextUp, vaccinePath } from "./models.ts";
+import { FamilyCard } from "./family-card.tsx";
+import { ageText, monthsOld } from "./models.ts";
 import { missingParents, ParentPhonesForm } from "./parent-phones.tsx";
 import { Async, Page } from "./parts.tsx";
 import { selectChild, useSelectedChild } from "./selected-child.ts";
+import { useNext } from "./use-next.ts";
 
 function Switcher({ items, current }: { items: ChildSummary[]; current: ChildSummary }) {
   const { lang } = useLang();
@@ -79,25 +82,6 @@ function Hero({ child, today }: { child: ChildSummary; today: string }) {
       <HeroWave />
     </section>
   );
-}
-
-type Next = { what: string; on: string; overdue: boolean; href: string };
-
-/** The next thing to come in for: a due-soon item first, else the next planned vaccine however far away. */
-function useNext(dueSoon: DueSoon, child: ChildSummary): Next | null {
-  const { t } = useLang();
-  const timeline = useVaccineTimeline(child.id);
-  const item = nextUp(dueSoon, child.id);
-  if (item) {
-    const what = item.vaccine
-      ? `${item.vaccine.name} · ${t("vaccines.dose", { n: item.vaccine.doseNumber })}`
-      : t("home.followUp");
-    return { what, on: item.on, overdue: item.overdue, href: item.vaccine ? "#/vaccines" : "#/visits" };
-  }
-  const stop = timeline.data ? vaccinePath(timeline.data).next : null;
-  if (!stop || stop.dose.status === "SKIPPED") return null;
-  const what = `${stop.name} · ${t("vaccines.dose", { n: stop.doseNumber })}`;
-  return { what, on: stop.dose.on, overdue: stop.dose.status === "OVERDUE", href: "#/vaccines" };
 }
 
 function NextUp({ dueSoon, child }: { dueSoon: DueSoon; child: ChildSummary }) {
@@ -182,6 +166,7 @@ export function HomeScreen() {
         {({ today, children: list }) =>
           current ? (
             <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+              <Async query={dueSoon}>{(due) => <FamilyCard items={list} current={current} dueSoon={due} />}</Async>
               <Switcher items={list} current={current} />
               <ParentsFirst child={current}>
                 <Hero child={current} today={today} />
