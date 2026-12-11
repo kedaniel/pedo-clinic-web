@@ -176,3 +176,16 @@ a new entry that supersedes it.
     a flag on the visit type; the visit header stays on screen on tablets and laptops (on a phone it scrolls,
     so it never covers the form); "What the mother will see" previews shared notes live; Record vaccine shows
     the sticker the mother gets. No new dependency.
+
+43. **Review round 3 from Karen, 2026-12-11** (she answered four questions first). Finish visit marks the child
+    seen for the desk (`Visit.finishedAt`, one additive migration; visits.md 11) and locks nothing. The Children
+    page lists today's and recent patients, then everyone A to Z by Arabic name, 50 at a time, name, age and
+    branch only, for the doctor and the receptionist (two read routes rather than widening the guardian's
+    `/children`). Finances: profit goes negative instead of "Loss", and a CSV download built in the browser (BOM
+    for Arabic in Excel, amounts as plain numbers, leading `=+-@` defused). Vaccine plan: ready sets plus ticks
+    and a by-date list. Branch colours are keyed by the branch's fixed `code` in the design tokens, so no
+    database change. The kind (new or follow-up) is suggested from the free follow-up window, not saved until
+    the doctor taps. A medicine on the allergy list opens a dialog that must be answered (still a confirmation,
+    medicines.md 6). Dates show through one `DateField` that keeps the browser's picker. Print language moved
+    to the print step; the stored language stays the family's. Mother Home: "Coming up for your family" for
+    two or more children (her option C). No new dependency.
