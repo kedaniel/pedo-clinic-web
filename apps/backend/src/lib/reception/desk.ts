@@ -28,7 +28,7 @@ export async function readDesk(today: string): Promise<Desk> {
   const { from, to } = clinicDayRange(today);
   const named = { select: { id: true, nameAr: true, nameEn: true }, orderBy: { id: "asc" } } as const;
   const [branches, visitTypes, visits] = await Promise.all([
-    db().branch.findMany(named),
+    db().branch.findMany({ select: { id: true, code: true, nameAr: true, nameEn: true }, orderBy: { id: "asc" } }),
     db().visitType.findMany(named),
     db().visit.findMany({
       where: { openedAt: { gte: from, lt: to } },

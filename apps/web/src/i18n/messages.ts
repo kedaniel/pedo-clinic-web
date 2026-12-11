@@ -2,6 +2,7 @@
 // Medical facts (names, dates, doses) come from the server as written; only the words around them live here.
 
 import { staffAr, staffEn } from "./staff-messages.ts";
+import { brandAr, brandEn } from "./brand-messages.ts";
 import { finAr, finEn } from "./finance-messages.ts";
 import { cardAr, cardEn } from "./card-messages.ts";
 import { growthAr, growthEn } from "./growth-messages.ts";
@@ -178,6 +179,7 @@ export const en = {
   "reminders.emailTaken": "This email belongs to another account.",
   "reminders.saved": "Saved.",
   ...staffEn,
+  ...brandEn,
   ...vaxEn,
   ...finEn,
   ...recEn,
@@ -357,6 +359,7 @@ export const ar: Record<MessageKey, string> = {
   "reminders.emailTaken": "هذا البريد مسجّل لحساب آخر.",
   "reminders.saved": "تم الحفظ.",
   ...staffAr,
+  ...brandAr,
   ...vaxAr,
   ...finAr,
   ...recAr,

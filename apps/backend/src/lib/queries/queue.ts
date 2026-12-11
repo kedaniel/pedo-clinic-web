@@ -16,7 +16,7 @@ export async function listQueue(day: string): Promise<Queue["visits"]> {
       reason: true,
       reasonNote: true,
       calledInAt: true,
-      branch: { select: { id: true, nameAr: true, nameEn: true } },
+      branch: { select: { id: true, code: true, nameAr: true, nameEn: true } },
       visitType: { select: { nameAr: true, nameEn: true, urgent: true } },
       child: {
         select: {

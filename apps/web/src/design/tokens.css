@@ -26,6 +26,10 @@
   --color-nav: var(--c-nav);
   --color-on-nav: var(--c-on-nav);
   --color-nav-muted: var(--c-nav-muted);
+  --color-branch-nozha: var(--c-branch-nozha);
+  --color-branch-triumph: var(--c-branch-triumph);
+  --color-branch-gardenia: var(--c-branch-gardenia);
+  --color-brand-cream: var(--c-brand-cream);
   --radius-control: var(--r-control);
   --radius-card: var(--r-card);
   --font-sans: var(--f-sans);
@@ -55,6 +59,10 @@
   --c-nav: #FFFFFF;
   --c-on-nav: #2A2420;
   --c-nav-muted: #5A4F47;
+  --c-branch-nozha: #CDEEDD;
+  --c-branch-triumph: #FFD9C4;
+  --c-branch-gardenia: #D3E7FB;
+  --c-brand-cream: #FFF3CF;
   --r-control: 9999px;
   --r-card: 1.5rem;
   --f-sans: Nunito, "Baloo Bhaijaan 2", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
@@ -84,5 +92,9 @@
   --c-nav: #26201B;
   --c-on-nav: #F5EDE4;
   --c-nav-muted: #C9BBAE;
+  --c-branch-nozha: #22473A;
+  --c-branch-triumph: #5A3A2C;
+  --c-branch-gardenia: #1F3A4D;
+  --c-brand-cream: #3A3016;
 }
 

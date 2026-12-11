@@ -31,7 +31,7 @@ export const queueSchema = z.object({
       reasonNote: z.string().nullable(),
       /** Null while waiting; the time the doctor called the child in. */
       calledInAt: z.iso.datetime().nullable(),
-      branch: named.extend({ id: z.number() }),
+      branch: named.extend({ id: z.number(), code: z.string() }),
       visitType: named.extend({ urgent: z.boolean() }),
       child: queueChildSchema,
     }),

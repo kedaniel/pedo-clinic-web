@@ -94,7 +94,7 @@ export const checkInRequestSchema = z
 /** Today's visits at the desk: no clinical detail, only who, where, and whether the bill is collected. */
 export const deskSchema = z.object({
   today: day,
-  branches: z.array(z.object({ id: z.number(), nameAr: z.string(), nameEn: z.string() })),
+  branches: z.array(z.object({ id: z.number(), code: z.string(), nameAr: z.string(), nameEn: z.string() })),
   visitTypes: z.array(z.object({ id: z.number(), nameAr: z.string(), nameEn: z.string() })),
   visits: z.array(
     z.object({
