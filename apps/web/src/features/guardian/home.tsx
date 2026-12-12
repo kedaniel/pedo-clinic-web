@@ -1,24 +1,23 @@
 // Home (ui.md 4, E-Home mock-up): "Coming up for your family" when there are several children (Karen chose, 2026-12-11),
 // child switcher, the butter hero with this month's topics, next up, one primary action (book a visit), and
 // illustrated "for this month" cards.
-import type { ChildSummary, DueSoon } from "@pedo/shared";
+import type { ChildSummary } from "@pedo/shared";
 import { useState, type ReactNode, type UIEvent } from "react";
 import { Avatar } from "../../design/art.tsx";
 import { ButtonLink } from "../../design/button.tsx";
 import { Card } from "../../design/card.tsx";
-import { BabyScene, CardPicture, HeroWave, ShieldBadge } from "../../design/scenes.tsx";
+import { BabyScene, CardPicture, HeroWave } from "../../design/scenes.tsx";
 import { useGrowth } from "../../hooks/use-growth.ts";
 import { useDueSoon, useMyChildren } from "../../hooks/use-guardian.ts";
 import { useParentPhones } from "../../hooks/use-parent-phones.ts";
-import { childName, formatDay, useLang } from "../../i18n/i18n.ts";
-import { growthSummary } from "../growth/growth-summary.ts";
+import { childFirstName, childName, formatDay, useLang } from "../../i18n/i18n.ts";
+import { growthSummary, isRecent, latestOf } from "../growth/growth-summary.ts";
 import { stageFor } from "./guide.ts";
 import { FamilyCard } from "./family-card.tsx";
 import { ageText, monthsOld } from "./models.ts";
 import { missingParents, ParentPhonesForm } from "./parent-phones.tsx";
 import { Async, Page } from "./parts.tsx";
 import { selectChild, useSelectedChild } from "./selected-child.ts";
-import { useNext } from "./use-next.ts";
 
 function Switcher({ items, current }: { items: ChildSummary[]; current: ChildSummary }) {
   const { lang } = useLang();
@@ -49,7 +48,7 @@ function Hero({ child, today }: { child: ChildSummary; today: string }) {
   const [slide, setSlide] = useState(0);
   const age = ageText(child.birthDate, today);
   const stage = stageFor(monthsOld(child.birthDate, today));
-  const name = childName(lang, child);
+  const name = childFirstName(lang, child);
   const onScroll = (e: UIEvent<HTMLDivElement>) => {
     const el = e.currentTarget;
     setSlide(Math.round(Math.abs(el.scrollLeft) / Math.max(el.clientWidth, 1)));
@@ -84,36 +83,22 @@ function Hero({ child, today }: { child: ChildSummary; today: string }) {
   );
 }
 
-function NextUp({ dueSoon, child }: { dueSoon: DueSoon; child: ChildSummary }) {
-  const { lang, t } = useLang();
-  const next = useNext(dueSoon, child);
-  const when = next
-    ? next.overdue
-      ? t("home.overdue", { date: formatDay(lang, next.on) })
-      : formatDay(lang, next.on)
-    : "";
-  return (
-    <a
-      href={next?.href ?? "#/vaccines"}
-      className={`flex items-center gap-3 rounded-card p-4 shadow-sm ${next?.overdue ? "bg-attention text-on-attention" : "bg-surface"}`}
-    >
-      <ShieldBadge />
-      <span className="grid">
-        {next ? <span className="text-sm font-black uppercase">{t("home.nextUpOn", { when })}</span> : null}
-        <span className="text-lg font-black">{next?.what ?? t("home.nothingDue")}</span>
-      </span>
-    </a>
-  );
-}
-
 const SHAPES = ["rounded-[24px_24px_24px_8px]", "rounded-[24px_24px_8px_24px]"];
 
 function MonthCards({ child, today }: { child: ChildSummary; today: string }) {
   const { lang, t } = useLang();
   const growth = useGrowth(child.id);
-  const name = childName(lang, child);
+  const name = childFirstName(lang, child);
   const stage = stageFor(monthsOld(child.birthDate, today));
   const summary = growth.data ? growthSummary(growth.data) : "none";
+  const last = growth.data ? (latestOf(growth.data, "height") ?? latestOf(growth.data, "weight")) : null;
+  // Over 30 days old, the green card says it is about the last measurement (Karen, 2026-12-12).
+  const growthTitle =
+    summary === "none"
+      ? t("growth.parentCard", { name })
+      : summary === "typical" && last && !isRecent(last.on, today)
+        ? t("growth.typicalOldTitle", { name, day: formatDay(lang, last.on, false) })
+        : t(`growth.${summary}Title`, { name });
   const cards = [
     {
       href: "#/guide",
@@ -126,7 +111,7 @@ function MonthCards({ child, today }: { child: ChildSummary; today: string }) {
       href: "#/growth",
       tone: "bg-mint",
       art: "flower",
-      title: summary === "none" ? t("growth.parentCard", { name }) : t(`growth.${summary}Title`, { name }),
+      title: growthTitle,
       sub: t("home.growthSub"),
     },
     { href: "#/profile", tone: "bg-sky", art: "bowl", title: t("profile.title", { name }), sub: t("profile.foods") },
@@ -170,7 +155,6 @@ export function HomeScreen() {
               <Switcher items={list} current={current} />
               <ParentsFirst child={current}>
                 <Hero child={current} today={today} />
-                <Async query={dueSoon}>{(due) => <NextUp dueSoon={due} child={current} />}</Async>
                 <ButtonLink href="#/book" wide>
                   {t("home.book")}
                 </ButtonLink>

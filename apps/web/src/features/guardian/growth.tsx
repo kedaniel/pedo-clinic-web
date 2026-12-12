@@ -7,7 +7,7 @@ import { ButtonLink } from "../../design/button.tsx";
 import { Card } from "../../design/card.tsx";
 import { useGrowth } from "../../hooks/use-growth.ts";
 import { useMyChildren } from "../../hooks/use-guardian.ts";
-import { childName, formatDay, useLang } from "../../i18n/i18n.ts";
+import { childFirstName, formatDay, useLang } from "../../i18n/i18n.ts";
 import { GrowthCard } from "../growth/growth-card.tsx";
 import { growthSummary, isRecent, latestOf, rulerMarks } from "../growth/growth-summary.ts";
 import { HeightRuler } from "../growth/height-ruler.tsx";
@@ -39,7 +39,12 @@ function Summary({ growth, name }: { growth: Growth; name: string }) {
   return (
     <>
       <Card tone={summary === "typical" ? "mint" : "attention"}>
-        <p className="text-xl font-black">{t(`growth.${summary}Title`, { name })}</p>
+        <p className="text-xl font-black">
+          {/* Over 30 days old, the card says it is about the last measurement (Karen, 2026-12-12). */}
+          {summary === "typical" && !recent
+            ? t("growth.typicalOldTitle", { name, day: formatDay(lang, last.on, false) })
+            : t(`growth.${summary}Title`, { name })}
+        </p>
         <p>{t(`growth.${summary}Body`, { name })}</p>
         {recent ? (
           <p className="mt-1 text-sm font-extrabold">{t("growth.measuredOn", { day: formatDay(lang, last.on) })}</p>
@@ -79,7 +84,7 @@ function Tiles({ growth }: { growth: Growth }) {
 function GrowthBody({ child }: { child: ChildSummary }) {
   const { lang, t } = useLang();
   const query = useGrowth(child.id);
-  const name = childName(lang, child);
+  const name = childFirstName(lang, child);
   return (
     <Async query={query}>
       {(growth) => {
@@ -111,7 +116,7 @@ export function GrowthScreen() {
   const title = current ? (
     <span className="flex items-center gap-2">
       <Avatar kind={current.avatar} colour={current.colour} size={48} />
-      {t("growth.parentCard", { name: childName(lang, current) })}
+      {t("growth.parentCard", { name: childFirstName(lang, current) })}
     </span>
   ) : (
     t("growth.title")

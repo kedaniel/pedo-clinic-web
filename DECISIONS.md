@@ -189,3 +189,11 @@ a new entry that supersedes it.
     medicines.md 6). Dates show through one `DateField` that keeps the browser's picker. Print language moved
     to the print step; the stored language stays the family's. Mother Home: "Coming up for your family" for
     two or more children (her option C). No new dependency.
+44. **Review round 4 from Karen, 2026-12-12.** Demo staff are named "Dr. Samuel" and "Eman" in the public code
+    by her choice (over keeping them in Actions variables); demo children keep their first names plus a
+    father's name. Loading demo data again renames old demo rows in place, only where the guardian is a
+    "Demo " account, so no migration. A locked visit is read-only except view, print, correction note and
+    replace document (visits.md 12). The queue response lists every branch so the branch chips always show.
+    Mother Home keeps only the family card (now shown for one child too) and shows a skeleton until the
+    vaccines arrive, never "nothing this week" early. Friendly sentences use the first name; Latin vaccine
+    names are wrapped in Unicode isolates so Arabic lines read in the right order. No new dependency.
