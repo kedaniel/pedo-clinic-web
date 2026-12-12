@@ -14,7 +14,7 @@ export function BranchChips({ branches, value }: { branches: Branch[]; value: nu
       type="button"
       aria-pressed={value === id}
       onClick={() => selectBranch(choice ? { id: choice.id, code: choice.code } : null)}
-      className={`min-h-11 rounded-control px-4 font-extrabold ${bg} ${value === id ? "ring-4 ring-primary" : ""}`}
+      className={`min-h-11 rounded-control px-4 font-extrabold ${value === id ? "bg-primary text-on-primary" : `${bg} text-text`}`}
     >
       {label}
     </button>

@@ -1,5 +1,6 @@
 // The welcome band at the top of Today's queue (Karen, 2026-12-11): greeting, today's date and branch on one side,
-// three counters on the other that filter the queue. Butter with the sign-in page's hills; text stays at AA.
+// three counters on the other that filter the queue; urgent turns amber only above zero (Karen, 2026-12-12).
+// Butter with the sign-in page's hills; text stays at AA.
 import { Hills } from "../../design/art.tsx";
 import { useSession } from "../../hooks/use-session.ts";
 import { useLang, type Lang } from "../../i18n/i18n.ts";
@@ -19,9 +20,9 @@ function longDay(lang: Lang, day: string): string {
   return `${get("weekday")} ${get("day")} ${get("month")}`;
 }
 
-function Star({ className }: { className: string }) {
+function Star({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 20 20" aria-hidden="true" className={`absolute size-4 fill-surface ${className}`}>
+    <svg viewBox="0 0 20 20" aria-hidden="true" className={`inline-block size-4 fill-surface ${className}`}>
       <path d="M10 1l2.6 6 6.4.5-4.9 4.2 1.5 6.3L10 14.6 4.4 18l1.5-6.3L1 7.5 7.4 7z" />
     </svg>
   );
@@ -47,13 +48,18 @@ export function WelcomeBand({ today, branch, counts, filter, onFilter }: Props) 
   // The device's clock: the clinic and its staff are in one time zone.
   const greeting = new Date().getHours() < 12 ? "brand.morning" : "brand.evening";
   return (
-    <section className="relative flex min-h-[120px] flex-wrap items-start justify-between gap-3 overflow-hidden rounded-[24px] bg-butter px-5 pt-4 pb-10 text-text">
-      <Hills className="pointer-events-none absolute inset-x-0 bottom-0 h-8 w-full" />
-      <Star className="top-1.5 end-6 size-3" />
-      <Star className="top-1 end-16" />
-      <Star className="bottom-9 start-[55%] size-3" />
+    <section className="relative flex min-h-[140px] flex-wrap items-start justify-between gap-3 overflow-hidden rounded-[24px] bg-butter px-5 pt-4 pb-14 text-text">
+      <Hills className="pointer-events-none absolute inset-x-0 bottom-0 h-12 w-full" />
       <div className="relative grid gap-1">
-        <h2 className="text-xl font-black">{t(greeting, { name })}</h2>
+        <h2 className="flex flex-wrap items-center gap-2 text-xl font-black">
+          {t(greeting, { name })}
+          {/* The stars sit beside the greeting, so they never cover the counters (Karen, 2026-12-12). */}
+          <span aria-hidden="true" className="inline-flex items-end gap-1">
+            <Star className="size-3" />
+            <Star />
+            <Star className="size-3" />
+          </span>
+        </h2>
         <p className="font-bold">
           {longDay(lang, today)} · {branch}
         </p>
@@ -65,7 +71,7 @@ export function WelcomeBand({ today, branch, counts, filter, onFilter }: Props) 
             type="button"
             aria-pressed={filter === c.key}
             onClick={() => onFilter(filter === c.key ? null : c.key)}
-            className={`min-h-9 rounded-control px-3 text-sm font-extrabold ${c.key === "urgent" ? "bg-attention text-on-attention" : "bg-surface text-text"} ${filter === c.key ? "ring-4 ring-primary" : ""}`}
+            className={`min-h-9 rounded-control px-3 text-sm font-extrabold ${c.key === "urgent" && counts.urgent > 0 ? "bg-attention text-on-attention" : "bg-surface text-text"} ${filter === c.key ? "ring-4 ring-primary" : ""}`}
           >
             {t(c.label)} {counts[c.key]}
           </button>
