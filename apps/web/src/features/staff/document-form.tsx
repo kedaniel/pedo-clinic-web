@@ -3,36 +3,18 @@
 import type { DocumentRequest, Medicine, VisitDocuments } from "@pedo/shared";
 import { useState, type FormEvent } from "react";
 import { Button } from "../../design/button.tsx";
-import { useMedicineOptions } from "../../hooks/use-staff.ts";
+import { useEveryMedicine } from "../../hooks/use-staff.ts";
 import { useSaveDocument } from "../../hooks/use-visits.ts";
 import { useLang } from "../../i18n/i18n.ts";
-import { doseOf, LineEditor, suggestedOf, warningsOf, type Line } from "./rx-line.tsx";
+import { LineEditor } from "./rx-line.tsx";
+import { blankLine, itemRequestOf, lineOf, moveLine, type Line } from "./rx-models.ts";
 
 type Doc = VisitDocuments["documents"][number];
 type Kind = Doc["kind"];
 export type FormTarget = { kind: Kind; edit: Doc | null; replaces: Doc | null };
 
-let nextKey = 1;
-const blankLine = (): Line => ({
-  key: nextKey++,
-  medicine: null,
-  dosesPerDay: 3,
-  dose: "",
-  instructions: "",
-  ackMax: false,
-  ackAllergy: false,
-});
-
 function linesOf(doc: Doc | null, medicines: Medicine[]): Line[] {
-  if (!doc?.items.length) return [blankLine()];
-  return doc.items.map((i) => ({
-    ...blankLine(),
-    medicine: medicines.find((m) => m.id === i.medicineId) ?? null,
-    dose: i.doseMg === null ? "" : String(i.doseMg),
-    instructions: i.instructions,
-    ackMax: i.maxDoseAcknowledged,
-    ackAllergy: i.allergyAcknowledged,
-  }));
+  return doc?.items.length ? doc.items.map((i) => lineOf(i, medicines)) : [blankLine()];
 }
 
 function requestOf(
@@ -47,28 +29,9 @@ function requestOf(
   const base = { language, notes: notes.trim() || null, ...(replacesId ? { replacesId } : {}) };
   if (kind === "SCHOOL_REPORT") return text.trim() ? { kind, reportText: text.trim(), ...base } : null;
   const ready = lines.filter((l) => l.medicine);
-  const blocked = ready.some((l) => {
-    const w = warningsOf(l, ctx);
-    return (
-      !l.instructions.trim() ||
-      (w.some((x) => x.kind === "ALLERGY") && !l.ackAllergy) ||
-      (w.some((x) => x.kind !== "ALLERGY") && !l.ackMax)
-    );
-  });
-  if (!ready.length || blocked) return null;
-  const items = ready.map((l) => {
-    const dose = doseOf(l);
-    return {
-      medicineId: l.medicine!.id,
-      doseMg: dose && dose > 0 ? dose : null,
-      suggestedDoseMg: suggestedOf(l, ctx),
-      dosesPerDay: l.dosesPerDay,
-      instructions: l.instructions.trim(),
-      acknowledgeMaxDose: l.ackMax,
-      acknowledgeAllergy: l.ackAllergy,
-    };
-  });
-  return { kind, items, ...base };
+  const items = ready.map((l) => itemRequestOf(l, ctx));
+  if (!ready.length || items.some((i) => i === null)) return null;
+  return { kind, items: items as NonNullable<(typeof items)[number]>[], ...base };
 }
 
 export function TextBox({
@@ -97,16 +60,50 @@ export function TextBox({
   );
 }
 
-function LinesEditor({ lines, ctx, onChange }: { lines: Line[]; ctx: VisitDocuments; onChange: (l: Line[]) => void }) {
+function MoveButtons({ n, count, onMove }: { n: number; count: number; onMove: (by: -1 | 1) => void }) {
+  const { t } = useLang();
+  const arrow = (by: -1 | 1, label: string, glyph: string) => (
+    <button
+      type="button"
+      aria-label={label}
+      disabled={n + by < 1 || n + by > count}
+      onClick={() => onMove(by)}
+      className="grid min-h-11 min-w-11 place-items-center rounded-control bg-surface-sunken text-lg font-black disabled:opacity-40"
+    >
+      <span aria-hidden="true">{glyph}</span>
+    </button>
+  );
+  if (count < 2) return null;
+  return (
+    <span className="flex gap-2">
+      {arrow(-1, t("rx.moveUp", { n }), "↑")}
+      {arrow(1, t("rx.moveDown", { n }), "↓")}
+    </span>
+  );
+}
+
+function LinesEditor({
+  lines,
+  ctx,
+  printLang,
+  onChange,
+}: {
+  lines: Line[];
+  ctx: VisitDocuments;
+  printLang: "ar" | "en";
+  onChange: (l: Line[]) => void;
+}) {
   const { t } = useLang();
   return (
     <section className="grid gap-3" aria-label={t("doc.lines")}>
       {lines.map((line, i) => (
-        <div key={line.key} className="rounded-card border-2 border-border p-3">
+        <div key={line.key} className="grid gap-2 rounded-card border-2 border-border p-3">
+          <MoveButtons n={i + 1} count={lines.length} onMove={(by) => onChange(moveLine(lines, i, by))} />
           <LineEditor
             line={line}
             n={i + 1}
             ctx={ctx}
+            printLang={printLang}
             onChange={(l) => onChange(lines.map((x) => (x.key === l.key ? l : x)))}
             onRemove={() => onChange(lines.filter((x) => x.key !== line.key))}
           />
@@ -132,7 +129,7 @@ export function DocumentForm({
 }) {
   const { t } = useLang();
   const save = useSaveDocument(visitId);
-  const all = useMedicineOptions("", true).data?.medicines ?? [];
+  const all = useEveryMedicine() ?? [];
   const source = target.edit ?? target.replaces;
   // The print language is chosen at the print step (Karen, 2026-12-11); this stays the family's language.
   const language = source?.language ?? ctx.defaultLanguage;
@@ -147,7 +144,7 @@ export function DocumentForm({
   return (
     <form onSubmit={submit} className="grid gap-4">
       {target.kind === "PRESCRIPTION" ? (
-        <LinesEditor lines={lines} ctx={ctx} onChange={setLines} />
+        <LinesEditor lines={lines} ctx={ctx} printLang={language === "EN" ? "en" : "ar"} onChange={setLines} />
       ) : (
         <TextBox label={t("doc.reportText")} value={text} onChange={setText} rows={6} />
       )}

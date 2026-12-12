@@ -1,4 +1,5 @@
-// The one-time spreadsheet import (medicines.md 2): a CSV with a fixed header; bad lines come back by number.
+// The spreadsheet import (medicines.md 2, 12): a CSV with a fixed header; each failed row comes back with its
+// line, column and reason in the app's language.
 import { MEDICINE_CSV_COLUMNS } from "@pedo/shared";
 import { Card } from "../../design/card.tsx";
 import { useMedicineEdit } from "../../hooks/use-staff.ts";
@@ -32,11 +33,16 @@ export function MedicineImport() {
         {result ? (
           <div role="status" className="grid gap-1">
             <p className="font-bold">{t("med.importDone", { created: result.created, updated: result.updated })}</p>
-            {result.errors.map((e) => (
-              <p key={e.line} className="text-sm">
-                {t("med.importLine", { line: e.line, message: e.message })}
-              </p>
-            ))}
+            {result.errors.map((e) => {
+              const message = t(`med.issue.${e.issue}`);
+              return (
+                <p key={e.line} className="text-sm">
+                  {e.column
+                    ? t("med.importColumn", { line: e.line, column: e.column, message })
+                    : t("med.importLine", { line: e.line, message })}
+                </p>
+              );
+            })}
           </div>
         ) : null}
       </div>

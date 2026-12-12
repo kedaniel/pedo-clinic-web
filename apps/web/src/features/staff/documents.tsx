@@ -4,7 +4,7 @@ import type { VisitDocuments } from "@pedo/shared";
 import { useState } from "react";
 import { Button, ButtonLink } from "../../design/button.tsx";
 import { Card, Pill } from "../../design/card.tsx";
-import { useMedicineOptions } from "../../hooks/use-staff.ts";
+import { useEveryMedicine } from "../../hooks/use-staff.ts";
 import { useVisitDocuments } from "../../hooks/use-visits.ts";
 import { formatDay, useLang } from "../../i18n/i18n.ts";
 import { Async } from "../guardian/parts.tsx";
@@ -70,7 +70,7 @@ function DocRow({ doc, onEdit, onReplace }: { doc: Doc; onEdit: () => void; onRe
 function DocumentsBody({ visitId, ctx }: { visitId: number; ctx: VisitDocuments }) {
   const { t } = useLang();
   const [target, setTarget] = useState<FormTarget | null>(null);
-  const medicinesReady = useMedicineOptions("", true).data !== undefined;
+  const medicinesReady = useEveryMedicine() !== undefined;
   if (target && medicinesReady)
     return <DocumentForm visitId={visitId} ctx={ctx} target={target} onDone={() => setTarget(null)} />;
   return (

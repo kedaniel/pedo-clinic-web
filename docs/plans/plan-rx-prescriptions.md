@@ -10,7 +10,7 @@ PrescriptionItem, two enums, CHECKs). Karen runs "Migrate production" after the 
 
 | Step | What                                                                                                              |
 | ---- | ----------------------------------------------------------------------------------------------------------------- |
-| 1    | Shared rules: dose per kg per day, rounding per form (ml, drops, half tablet, whole suppository), maxima.          |
+| 1    | Shared rules: dose per kg per day, rounding per form (ml, drops, half tablet, whole suppository), maxima.         |
 | 2    | Shared contracts: medicine record, CSV with reason codes, prescription line with amount, times and duration.      |
 | 3    | Migration and backend: new fields, inactive switch, Arabic name search, picker shows only ready active medicines. |
 | 4    | Medicines page: new form fields, "Incomplete" and "Inactive" filters, switch on and off, CSV reasons in AR/EN.    |

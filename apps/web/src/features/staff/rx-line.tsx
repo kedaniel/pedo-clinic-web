@@ -1,85 +1,111 @@
-// One prescription line (plan B4): pick a medicine, see the weight-based suggestion (medicines.md 3, 5), type the
-// dose and instructions, and acknowledge any warning (maximum dose, allergy) before saving (medicines.md 6).
-import { suggestDose, type Medicine, type VisitDocuments } from "@pedo/shared";
-import { useState } from "react";
+// One prescription line (plans B4, RX): pick a medicine, see the weight-based calculation (medicines.md 3, 5, 10,
+// 11), set the amount, times and duration, read the line as it prints, and acknowledge any warning (maximum dose,
+// allergy) before saving (medicines.md 6).
+import { DURATION_KINDS, doseLineText, doseUnitOf, type VisitDocuments } from "@pedo/shared";
 import { Button } from "../../design/button.tsx";
-import { Field } from "../../design/field.tsx";
-import { useMedicineOptions } from "../../hooks/use-staff.ts";
+import { Field, SelectField } from "../../design/field.tsx";
 import { formatDay, useLang } from "../../i18n/i18n.ts";
-import { kgOf, lineWarnings, type LineWarning } from "./models.ts";
+import { MedicinePicker } from "./rx-picker.tsx";
+import { doseLineOf, doseMgOf, lineFor, suggestionOf, warningsOf, type Line } from "./rx-models.ts";
 
-export type Line = {
-  key: number;
-  medicine: Medicine | null;
-  dosesPerDay: number;
-  dose: string;
-  instructions: string;
-  ackMax: boolean;
-  ackAllergy: boolean;
-};
+type Change = (l: Line) => void;
 
-export const doseOf = (line: Line) => (line.dose.trim() ? Number(line.dose.replace(",", ".")) : null);
-
-export function warningsOf(line: Line, ctx: VisitDocuments): LineWarning[] {
-  return line.medicine ? lineWarnings(line.medicine, doseOf(line), line.dosesPerDay, ctx.medicineAllergies) : [];
-}
-
-/** The weight-based suggestion for the line, kept with the prescription for the doctor (visits.md 6). */
-export function suggestedOf(line: Line, ctx: VisitDocuments): number | null {
-  const m = line.medicine;
-  if (!m || m.dosePerKgMg === null) return null;
-  const s = suggestDose({
-    ...m,
-    dosePerKgMg: m.dosePerKgMg,
-    weight: ctx.weight,
-    today: ctx.today,
-    dosesPerDay: line.dosesPerDay,
-  });
-  return s.status === "SUGGESTED" && s.doseMg > 0 ? s.doseMg : null;
-}
-
-function MedicineSearch({ onPick }: { onPick: (m: Medicine) => void }) {
-  const { t } = useLang();
-  const [text, setText] = useState("");
-  const options = useMedicineOptions(text);
+function Calculation({ line, ctx, onChange }: { line: Line; ctx: VisitDocuments; onChange: Change }) {
+  const { lang, t } = useLang();
+  const m = line.medicine!;
+  if (m.form === "OTHER")
+    return (
+      <p className="text-sm font-bold">
+        {t("rx.fixed", { dose: "" })}
+        <bdi dir="auto">{m.fixedDose}</bdi>
+      </p>
+    );
+  const s = suggestionOf(line, ctx);
+  if (!s || s.status === "NO_RULE") return <p className="text-sm text-text-muted">{t("doc.noRule")}</p>;
+  if (s.status === "NEEDS_TODAY_WEIGHT")
+    return (
+      <p className="rounded-card bg-attention px-3 py-2 text-sm font-bold text-on-attention">{t("doc.needWeight")}</p>
+    );
+  const unit = t(`rx.unit.${doseUnitOf(m.form!)!}`);
+  if (s.status === "TOO_SMALL") return <p className="text-sm font-bold">{t("rx.tooSmall", { mg: s.exactMg, unit })}</p>;
+  const calc = {
+    kg: s.kg,
+    perKg: m.dosePerKgDayMg ?? 0,
+    day: s.dayMg,
+    times: line.timesPerDay,
+    exact: s.exactMg,
+    on: formatDay(lang, ctx.weight!.on),
+  };
   return (
-    <div className="grid gap-2">
-      <Field label={t("doc.pickMedicine")} type="search" value={text} onChange={(e) => setText(e.target.value)} />
-      <ul className="grid max-h-48 gap-1 overflow-y-auto">
-        {(options.data?.medicines ?? []).map((m) => (
-          <li key={m.id}>
-            <button
-              type="button"
-              onClick={() => onPick(m)}
-              className="min-h-11 w-full rounded-card px-3 text-start hover:bg-surface-sunken"
-            >
-              <span className="font-bold">{m.tradeName}</span>{" "}
-              <span className="text-sm text-text-muted">
-                {m.strength} · {m.group}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
+    <div className="grid gap-2 rounded-card bg-surface-sunken px-3 py-2 text-sm">
+      <p>{t("rx.calc", calc)}</p>
+      <Button variant="quiet" className="w-fit" onClick={() => onChange({ ...line, amount: String(s.amount) })}>
+        {t("rx.use", { amount: s.amount, unit, mg: s.doseMg })}
+      </Button>
     </div>
   );
 }
 
-function Suggestion({ line, ctx, onUse }: { line: Line; ctx: VisitDocuments; onUse: (mg: number) => void }) {
-  const { lang, t } = useLang();
-  if (line.medicine!.dosePerKgMg === null) return <p className="text-sm text-text-muted">{t("doc.noRule")}</p>;
-  const mg = suggestedOf(line, ctx);
-  if (mg === null)
-    return (
-      <p className="rounded-card bg-attention px-3 py-2 text-sm font-bold text-on-attention">{t("doc.needWeight")}</p>
-    );
+function DoseFields({ line, onChange }: { line: Line; onChange: Change }) {
+  const { t } = useLang();
+  const unit = doseUnitOf(line.medicine!.form!);
+  const mg = doseMgOf(line);
   return (
-    <p className="flex flex-wrap items-center gap-2 text-sm">
-      {t("doc.suggested", { mg, kg: kgOf(ctx.weight!.grams), day: formatDay(lang, ctx.weight!.on) })}
-      <Button variant="quiet" onClick={() => onUse(mg)}>
-        {t("doc.useSuggestion", { mg })}
-      </Button>
-    </p>
+    <div className="grid gap-3 sm:grid-cols-2">
+      {unit ? (
+        <Field
+          label={t(`rx.amount.${unit}`)}
+          inputMode="decimal"
+          dir="ltr"
+          value={line.amount}
+          hint={mg === null ? undefined : t("rx.amountMg", { mg })}
+          onChange={(e) => onChange({ ...line, amount: e.target.value })}
+        />
+      ) : null}
+      <Field
+        label={t("rx.times")}
+        type="number"
+        min={1}
+        max={12}
+        dir="ltr"
+        value={line.timesPerDay}
+        onChange={(e) => onChange({ ...line, timesPerDay: Math.min(12, Math.max(1, Number(e.target.value) || 1)) })}
+      />
+      <SelectField
+        label={t("rx.duration")}
+        value={line.durationKind}
+        onChange={(v) => onChange({ ...line, durationKind: v as Line["durationKind"] })}
+        options={DURATION_KINDS.map((k) => ({ value: k, label: t(`rx.duration.${k}`) }))}
+      />
+      {line.durationKind === "DAYS" ? (
+        <Field
+          label={t("rx.days")}
+          inputMode="numeric"
+          dir="ltr"
+          value={line.durationDays}
+          onChange={(e) => onChange({ ...line, durationDays: e.target.value })}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+/** The line as it will print, in the prescription's language. */
+function Preview({ line, printLang }: { line: Line; printLang: "ar" | "en" }) {
+  const { t } = useLang();
+  const dose = doseLineOf(line);
+  return (
+    <div className="grid gap-1 rounded-card border-2 border-dashed border-border px-3 py-2">
+      <span className="text-sm font-bold text-text-muted">{t("rx.preview")}</span>
+      {dose ? (
+        <p lang={printLang} dir={printLang === "ar" ? "rtl" : "ltr"} className="font-extrabold">
+          {doseLineText(printLang, dose)}
+        </p>
+      ) : (
+        <p className="text-sm">{t("rx.fillIn")}</p>
+      )}
+      {line.instructions.trim() ? <p dir="auto">{line.instructions}</p> : null}
+    </div>
   );
 }
 
@@ -87,15 +113,7 @@ function Suggestion({ line, ctx, onUse }: { line: Line; ctx: VisitDocuments; onU
  * A medicine on the allergy list stops the form with a dialog the doctor must answer (Karen, 2026-12-11): keep it
  * after checking, or remove it. Still a confirmation, not a ban (medicines.md 6).
  */
-function AllergyDialog({
-  line,
-  onChange,
-  onRemove,
-}: {
-  line: Line;
-  onChange: (l: Line) => void;
-  onRemove: () => void;
-}) {
+function AllergyDialog({ line, onChange, onRemove }: { line: Line; onChange: Change; onRemove: () => void }) {
   const { t } = useLang();
   const name = line.medicine ? `${line.medicine.tradeName} ${line.medicine.strength}` : "";
   return (
@@ -123,18 +141,12 @@ function AllergyDialog({
   );
 }
 
-function Warnings({ line, ctx, onChange }: { line: Line; ctx: VisitDocuments; onChange: (l: Line) => void }) {
+function Warnings({ line, ctx, onChange }: { line: Line; ctx: VisitDocuments; onChange: Change }) {
   const { t } = useLang();
   const warnings = warningsOf(line, ctx);
   if (warnings.length === 0) return null;
   const allergy = warnings.some((w) => w.kind === "ALLERGY");
   const over = warnings.filter((w) => w.kind !== "ALLERGY");
-  const box = (checked: boolean, set: (v: boolean) => void) => (
-    <label className="flex min-h-11 items-center gap-2 font-bold">
-      <input type="checkbox" className="h-5 w-5" checked={checked} onChange={(e) => set(e.target.checked)} />
-      {t("doc.ack")}
-    </label>
-  );
   return (
     <div role="alert" className="grid gap-1 rounded-card bg-danger px-4 py-2 text-on-danger">
       {allergy ? <p className="font-black">⚠ {t("doc.warnAllergy")}</p> : null}
@@ -144,29 +156,17 @@ function Warnings({ line, ctx, onChange }: { line: Line; ctx: VisitDocuments; on
           ⚠ {t(w.kind === "OVER_MAX_SINGLE" ? "doc.warnSingle" : "doc.warnDaily", { max: "max" in w ? w.max : 0 })}
         </p>
       ))}
-      {over.length ? box(line.ackMax, (v) => onChange({ ...line, ackMax: v })) : null}
-    </div>
-  );
-}
-
-function DoseFields({ line, onChange }: { line: Line; onChange: (l: Line) => void }) {
-  const { t } = useLang();
-  return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      <Field
-        label={t("doc.perDay")}
-        type="number"
-        min={1}
-        max={12}
-        value={line.dosesPerDay}
-        onChange={(e) => onChange({ ...line, dosesPerDay: Math.max(1, Number(e.target.value) || 1) })}
-      />
-      <Field
-        label={t("doc.dose")}
-        inputMode="decimal"
-        value={line.dose}
-        onChange={(e) => onChange({ ...line, dose: e.target.value })}
-      />
+      {over.length ? (
+        <label className="flex min-h-11 items-center gap-2 font-bold">
+          <input
+            type="checkbox"
+            className="h-5 w-5"
+            checked={line.ackMax}
+            onChange={(e) => onChange({ ...line, ackMax: e.target.checked })}
+          />
+          {t("doc.ack")}
+        </label>
+      ) : null}
     </div>
   );
 }
@@ -175,17 +175,19 @@ export function LineEditor({
   line,
   n,
   ctx,
+  printLang,
   onChange,
   onRemove,
 }: {
   line: Line;
   n: number;
   ctx: VisitDocuments;
-  onChange: (l: Line) => void;
+  printLang: "ar" | "en";
+  onChange: Change;
   onRemove: () => void;
 }) {
   const { t } = useLang();
-  if (!line.medicine) return <MedicineSearch onPick={(m) => onChange({ ...line, medicine: m })} />;
+  if (!line.medicine?.form) return <MedicinePicker onPick={(m) => onChange(lineFor(m, line))} />;
   return (
     <div className="grid gap-3">
       <p className="flex flex-wrap items-center justify-between gap-2">
@@ -196,15 +198,16 @@ export function LineEditor({
           {t("doc.removeLine", { n })}
         </Button>
       </p>
+      <Calculation line={line} ctx={ctx} onChange={onChange} />
       <DoseFields line={line} onChange={onChange} />
-      <Suggestion line={line} ctx={ctx} onUse={(mg) => onChange({ ...line, dose: String(mg) })} />
       <Field
-        label={t("doc.instructions")}
+        label={t("rx.extra")}
         dir="auto"
         value={line.instructions}
         maxLength={300}
         onChange={(e) => onChange({ ...line, instructions: e.target.value })}
       />
+      <Preview line={line} printLang={printLang} />
       <Warnings line={line} ctx={ctx} onChange={onChange} />
       {warningsOf(line, ctx).some((w) => w.kind === "ALLERGY") && !line.ackAllergy ? (
         <AllergyDialog line={line} onChange={onChange} onRemove={onRemove} />

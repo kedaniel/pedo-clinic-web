@@ -1,6 +1,6 @@
 // Visits a guardian may see (plan A3): shared comments and final documents only (visits.md 4, 6, 7), and the
 // printable document in the language it was issued in (visits.md 9).
-import type { PrintableDocument, SharedVisits } from "@pedo/shared";
+import { doseLineText, type PrintableDocument, type SharedVisits } from "@pedo/shared";
 import { Button, ButtonLink } from "../../design/button.tsx";
 import { Card, Pill } from "../../design/card.tsx";
 import { useDocument, useMyChildren, useSharedVisits } from "../../hooks/use-guardian.ts";
@@ -89,7 +89,8 @@ export function DocumentSheet({ doc }: { doc: PrintableDocument }) {
               <p className="font-extrabold" dir="ltr">
                 {item.position}. {item.tradeName} {item.strength}
               </p>
-              <p>{item.instructions}</p>
+              {item.dose ? <p className="font-bold">{doseLineText(lang, item.dose)}</p> : null}
+              {item.instructions ? <p dir="auto">{item.instructions}</p> : null}
             </li>
           ))}
         </ol>
