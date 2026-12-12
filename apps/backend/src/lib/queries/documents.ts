@@ -1,6 +1,7 @@
 // The doctor's view of a visit's documents: every version (final and replaced), with the dose detail that
 // guardians never see (visits.md 6-7), plus what the prescription form needs to suggest and warn.
 import type { VisitDocuments } from "@pedo/shared";
+import type { Prisma } from "../../generated/prisma/client.ts";
 import { db } from "../db.ts";
 import { clinicDay } from "../days.ts";
 import { isEditable } from "../visits/window.ts";
@@ -24,6 +25,31 @@ async function weightFor(visit: { childId: number; openedAt: Date; weightGrams: 
     select: { weightGrams: true, openedAt: true },
   });
   return earlier ? { grams: earlier.weightGrams!, on: clinicDay(earlier.openedAt) } : null;
+}
+
+type ItemRow = Prisma.PrescriptionItemGetPayload<{
+  include: { medicine: { select: { tradeName: true; strength: true; fixedDose: true } } };
+}>;
+
+/** One line with the dose detail guardians never see (visits.md 6). */
+function itemOf(i: ItemRow): VisitDocuments["documents"][number]["items"][number] {
+  return {
+    position: i.position,
+    medicineId: i.medicineId,
+    tradeName: i.medicine.tradeName,
+    strength: i.medicine.strength,
+    doseMg: num(i.doseMg),
+    suggestedDoseMg: num(i.suggestedDoseMg),
+    doseAmount: num(i.doseAmount),
+    doseUnit: i.doseUnit,
+    fixedDose: i.doseAmount === null ? i.medicine.fixedDose : null,
+    dosesPerDay: i.dosesPerDay,
+    durationKind: i.durationKind,
+    durationDays: i.durationDays,
+    instructions: i.instructions,
+    maxDoseAcknowledged: i.maxDoseAckAt !== null,
+    allergyAcknowledged: i.allergyAckAt !== null,
+  };
 }
 
 export async function findVisitDocuments(visitId: number, now: Date, today: string): Promise<VisitDocuments | null> {
@@ -65,23 +91,7 @@ export async function findVisitDocuments(visitId: number, now: Date, today: stri
       replacedById: d.replacedBy?.id ?? null,
       reportText: d.reportText,
       notes: d.notes,
-      items: d.items.map((i) => ({
-        position: i.position,
-        medicineId: i.medicineId,
-        tradeName: i.medicine.tradeName,
-        strength: i.medicine.strength,
-        doseMg: num(i.doseMg),
-        suggestedDoseMg: num(i.suggestedDoseMg),
-        doseAmount: num(i.doseAmount),
-        doseUnit: i.doseUnit,
-        fixedDose: i.doseAmount === null ? i.medicine.fixedDose : null,
-        dosesPerDay: i.dosesPerDay,
-        durationKind: i.durationKind,
-        durationDays: i.durationDays,
-        instructions: i.instructions,
-        maxDoseAcknowledged: i.maxDoseAckAt !== null,
-        allergyAcknowledged: i.allergyAckAt !== null,
-      })),
+      items: d.items.map(itemOf),
     })),
   };
 }

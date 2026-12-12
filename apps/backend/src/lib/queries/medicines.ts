@@ -38,7 +38,10 @@ function toMedicine(r: Row): Medicine {
     maxSingleDoseMg: num(r.maxSingleDoseMg),
     maxDailyDoseMg: num(r.maxDailyDoseMg),
   };
-  const complete = m.form !== null && m.timesPerDay !== null && medicineIssue({ ...m, form: m.form, timesPerDay: m.timesPerDay }) === null;
+  const complete =
+    m.form !== null &&
+    m.timesPerDay !== null &&
+    medicineIssue({ ...m, form: m.form, timesPerDay: m.timesPerDay }) === null;
   return { ...m, ready: complete && m.active };
 }
 

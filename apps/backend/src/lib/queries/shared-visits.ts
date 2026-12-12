@@ -1,6 +1,6 @@
 // A guardian's view of her child's visits: shared comments and final documents only (docs/rules/visits.md 4-7).
 // Doctor-only comments, replaced documents and dose calculations never leave the database for her.
-import type { PrintableDocument, SharedVisits } from "@pedo/shared";
+import type { DoseLine, PrintableDocument, SharedVisits } from "@pedo/shared";
 import type { AuthContext } from "../auth/require-auth.ts";
 import { db } from "../db.ts";
 import { clinicDay, dayOf } from "../days.ts";
@@ -45,6 +45,39 @@ export async function listSharedVisits(auth: AuthContext, childId: number): Prom
   };
 }
 
+const itemSelect = {
+  position: true,
+  instructions: true,
+  doseAmount: true,
+  doseUnit: true,
+  dosesPerDay: true,
+  durationKind: true,
+  durationDays: true,
+  medicine: { select: { tradeName: true, strength: true, fixedDose: true } },
+} as const;
+
+type ItemRow = {
+  doseAmount: { toNumber(): number } | null;
+  doseUnit: DoseLine["unit"];
+  dosesPerDay: number | null;
+  durationKind: DoseLine["durationKind"] | null;
+  durationDays: number | null;
+  medicine: { fixedDose: string | null };
+};
+
+/** The printed dose line; null on lines written before 2026-12-12, whose instructions are the whole line. */
+function doseOf(i: ItemRow): DoseLine | null {
+  if (i.dosesPerDay === null || i.durationKind === null) return null;
+  return {
+    amount: i.doseAmount === null ? null : i.doseAmount.toNumber(),
+    unit: i.doseUnit,
+    fixedDose: i.doseAmount === null ? i.medicine.fixedDose : null,
+    timesPerDay: i.dosesPerDay,
+    durationKind: i.durationKind,
+    durationDays: i.durationDays,
+  };
+}
+
 /** A final document of a child in scope, ready to print: the medicines and the dose line, never the mg or the calculation. */
 export async function findPrintableDocument(auth: AuthContext, id: number): Promise<PrintableDocument | null> {
   const row = await db().document.findFirst({
@@ -64,16 +97,7 @@ export async function findPrintableDocument(auth: AuthContext, id: number): Prom
       },
       items: {
         orderBy: { position: "asc" },
-        select: {
-          position: true,
-          instructions: true,
-          doseAmount: true,
-          doseUnit: true,
-          dosesPerDay: true,
-          durationKind: true,
-          durationDays: true,
-          medicine: { select: { tradeName: true, strength: true, fixedDose: true } },
-        },
+        select: itemSelect,
       },
     },
   });
@@ -93,17 +117,7 @@ export async function findPrintableDocument(auth: AuthContext, id: number): Prom
       instructions: i.instructions,
       tradeName: i.medicine.tradeName,
       strength: i.medicine.strength,
-      dose:
-        i.dosesPerDay === null || i.durationKind === null
-          ? null
-          : {
-              amount: i.doseAmount === null ? null : i.doseAmount.toNumber(),
-              unit: i.doseUnit,
-              fixedDose: i.doseAmount === null ? i.medicine.fixedDose : null,
-              timesPerDay: i.dosesPerDay,
-              durationKind: i.durationKind,
-              durationDays: i.durationDays,
-            },
+      dose: doseOf(i),
     })),
   };
 }
