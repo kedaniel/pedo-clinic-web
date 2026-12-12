@@ -47,7 +47,7 @@ before(async () => {
     const { code } = await inviteGuardian(g);
     if (code && g.active) await acceptInvite(code, PASSWORD);
   }
-  for (const c of await db().child.findMany()) ids[c.nameEn!] = c.id;
+  for (const c of await db().child.findMany()) ids[c.nameEn!.split(" ")[0]!] = c.id;
   tokens.mona = await signIn("+201000000101");
   tokens.karim = await signIn("+201000000202");
   tokens.samira = await signIn("+201000000301");
@@ -59,7 +59,7 @@ const get = (path: string, who: string) => call("GET", path, undefined, tokens[w
 
 test("a guardian lists only her own children", async () => {
   const mine = myChildrenSchema.parse(data(await get("/children", "mona")));
-  assert.deepEqual(mine.children.map((c) => c.nameEn).sort(), ["Ali", "Salma"]);
+  assert.deepEqual(mine.children.map((c) => c.nameEn).sort(), ["Ali Mina", "Salma Mina"]);
   assert.equal((await get(`/children/${ids.Nour}`, "mona")).status, 404);
 });
 

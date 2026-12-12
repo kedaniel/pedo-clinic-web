@@ -122,8 +122,8 @@ async function plan(ctx: Ctx, childId: number, products: string[]) {
 async function salmaWithPrescription(ctx: Ctx): Promise<number> {
   const t = ctx.today;
   const salma = await child(ctx, {
-    nameAr: "سلمى",
-    nameEn: "Salma",
+    nameAr: "سلمى مينا",
+    nameEn: "Salma Mina",
     ageDays: 3 * 365 + 40,
     sex: "FEMALE",
     branch: "nozha",
@@ -167,8 +167,8 @@ async function salmaWithPrescription(ctx: Ctx): Promise<number> {
 async function familyOne(ctx: Ctx): Promise<GuardianSeed[]> {
   const t = ctx.today;
   const ali = await child(ctx, {
-    nameAr: "علي",
-    nameEn: "Ali",
+    nameAr: "علي مينا",
+    nameEn: "Ali Mina",
     ageDays: 300,
     sex: "MALE",
     branch: "nozha",
@@ -212,8 +212,8 @@ async function familyOne(ctx: Ctx): Promise<GuardianSeed[]> {
 /** Youssef (2 months, first doses due in 2 days): his mother has not joined yet; his father has. */
 async function familyTwo(ctx: Ctx): Promise<GuardianSeed[]> {
   const youssef = await child(ctx, {
-    nameAr: "يوسف",
-    nameEn: "Youssef",
+    nameAr: "يوسف كريم",
+    nameEn: "Youssef Karim",
     ageDays: 59,
     sex: "MALE",
     branch: "triumph",
@@ -251,8 +251,8 @@ async function nourMedical(ctx: Ctx, nour: number): Promise<void> {
 async function familyThree(ctx: Ctx): Promise<GuardianSeed[]> {
   const { tx, staff, today } = ctx;
   const nour = await child(ctx, {
-    nameAr: "نور",
-    nameEn: "Nour",
+    nameAr: "نور هاني",
+    nameEn: "Nour Hany",
     ageDays: 6 * 365 + 100,
     sex: "FEMALE",
     branch: "gardenia",
@@ -338,3 +338,14 @@ export async function createFamilies(tx: Tx, cat: Catalogue, staff: Staff, today
   await expenses(ctx);
   return guardians;
 }
+
+/**
+ * Children's names before Karen asked for first name plus father's name (2026-12-12), so databases loaded
+ * earlier are renamed in place by the loader.
+ */
+export const DEMO_CHILD_RENAMES = [
+  { from: "Salma", nameAr: "سلمى مينا", nameEn: "Salma Mina" },
+  { from: "Ali", nameAr: "علي مينا", nameEn: "Ali Mina" },
+  { from: "Youssef", nameAr: "يوسف كريم", nameEn: "Youssef Karim" },
+  { from: "Nour", nameAr: "نور هاني", nameEn: "Nour Hany" },
+] as const;
