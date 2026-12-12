@@ -38,7 +38,10 @@ export async function findVisitDocuments(visitId: number, now: Date, today: stri
       orderBy: { id: "asc" },
       include: {
         replacedBy: { select: { id: true } },
-        items: { orderBy: { position: "asc" }, include: { medicine: { select: { tradeName: true, strength: true } } } },
+        items: {
+          orderBy: { position: "asc" },
+          include: { medicine: { select: { tradeName: true, strength: true, fixedDose: true } } },
+        },
       },
     }),
     db().allergy.findMany({
@@ -69,6 +72,12 @@ export async function findVisitDocuments(visitId: number, now: Date, today: stri
         strength: i.medicine.strength,
         doseMg: num(i.doseMg),
         suggestedDoseMg: num(i.suggestedDoseMg),
+        doseAmount: num(i.doseAmount),
+        doseUnit: i.doseUnit,
+        fixedDose: i.doseAmount === null ? i.medicine.fixedDose : null,
+        dosesPerDay: i.dosesPerDay,
+        durationKind: i.durationKind,
+        durationDays: i.durationDays,
         instructions: i.instructions,
         maxDoseAcknowledged: i.maxDoseAckAt !== null,
         allergyAcknowledged: i.allergyAckAt !== null,

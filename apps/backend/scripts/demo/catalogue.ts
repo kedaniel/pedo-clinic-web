@@ -89,42 +89,159 @@ async function branchesAndPrices(tx: Tx) {
   return { branches, visitTypes: { consultation: consultation.id, urgent: urgent.id } };
 }
 
-const MEDICINES = [
+type DemoMedicine = {
+  key: string;
+  genericName: string;
+  tradeName: string;
+  nameAr: string;
+  strength: string;
+  group: string;
+  form: "SYRUP" | "DROPS" | "TABLET" | "SUPPOSITORY" | "OTHER";
+  mg?: number;
+  ml?: number;
+  /** Per kg per day (medicines.md 10). */
+  perKgDay?: number;
+  single?: number;
+  daily?: number;
+  fixedDose?: string;
+  times: number;
+  days?: number;
+  noteAr?: string;
+  active?: boolean;
+};
+
+// Invented trade names and numbers for the demo only (see the header).
+const MEDICINES: DemoMedicine[] = [
   {
     key: "para",
     genericName: "Paracetamol",
     tradeName: "Demo-Para",
+    nameAr: "ديمو بارا",
     strength: "120 mg / 5 ml",
     group: "Analgesics",
-    perKg: 15,
+    form: "SYRUP",
+    mg: 120,
+    ml: 5,
+    perKgDay: 60,
     single: 500,
     daily: 2000,
+    times: 4,
+    days: 3,
+  },
+  {
+    key: "paraDrops",
+    genericName: "Paracetamol",
+    tradeName: "Demo-Para Drops",
+    nameAr: "ديمو بارا نقط",
+    strength: "100 mg / 1 ml",
+    group: "Analgesics",
+    form: "DROPS",
+    mg: 100,
+    ml: 1,
+    perKgDay: 60,
+    single: 500,
+    daily: 2000,
+    times: 4,
+    days: 3,
+  },
+  {
+    key: "paraSupp",
+    genericName: "Paracetamol",
+    tradeName: "Demo-Para Supp",
+    nameAr: "ديمو بارا لبوس",
+    strength: "125 mg",
+    group: "Analgesics",
+    form: "SUPPOSITORY",
+    mg: 125,
+    perKgDay: 60,
+    single: 500,
+    daily: 2000,
+    times: 3,
   },
   {
     key: "amox",
     genericName: "Amoxicillin",
     tradeName: "Demo-Amox",
+    nameAr: "ديمو أموكس",
     strength: "250 mg / 5 ml",
     group: "Penicillins",
-    perKg: 25,
+    form: "SYRUP",
+    mg: 250,
+    ml: 5,
+    perKgDay: 50,
     single: 500,
     daily: 1500,
+    times: 2,
+    days: 7,
+    noteAr: "يرج جيدًا قبل الاستعمال، ويحفظ في الثلاجة",
   },
   {
     key: "cetir",
     genericName: "Cetirizine",
     tradeName: "Demo-Cetri",
+    nameAr: "ديمو سيتري",
     strength: "5 mg / 5 ml",
     group: "Antihistamines",
-    perKg: 0.25,
+    form: "SYRUP",
+    mg: 5,
+    ml: 5,
+    perKgDay: 0.25,
     single: 5,
     daily: 10,
+    times: 1,
+    days: 5,
+    noteAr: "مساءً قبل النوم",
+  },
+  {
+    key: "ibuTab",
+    genericName: "Ibuprofen",
+    tradeName: "Demo-Ibu Tabs",
+    nameAr: "ديمو إيبو أقراص",
+    strength: "200 mg",
+    group: "Analgesics",
+    form: "TABLET",
+    mg: 200,
+    perKgDay: 30,
+    single: 400,
+    daily: 1200,
+    times: 3,
+    days: 3,
+    noteAr: "بعد الأكل",
+  },
+  {
+    key: "ors",
+    genericName: "Oral rehydration salts",
+    tradeName: "Demo-ORS",
+    nameAr: "ديمو محلول",
+    strength: "1 sachet",
+    group: "Rehydration",
+    form: "OTHER",
+    fixedDose: "1 sachet in 200 ml water",
+    times: 3,
+    noteAr: "رشفات صغيرة بعد كل مرة إسهال",
+  },
+  {
+    key: "oldCough",
+    genericName: "Demo cough syrup",
+    tradeName: "Demo-Cough",
+    nameAr: "ديمو كحة",
+    strength: "15 mg / 5 ml",
+    group: "Antihistamines",
+    form: "SYRUP",
+    mg: 15,
+    ml: 5,
+    perKgDay: 1,
+    single: 15,
+    daily: 45,
+    times: 3,
+    days: 5,
+    active: false,
   },
 ];
 
 async function medicines(tx: Tx) {
   const groups: Record<string, number> = {};
-  for (const name of ["Penicillins", "Analgesics", "Antihistamines"]) {
+  for (const name of new Set(MEDICINES.map((m) => m.group))) {
     groups[name] = (await tx.medicineGroup.create({ data: { name } })).id;
   }
   const out: Record<string, { id: number; groupId: number }> = {};
@@ -134,11 +251,21 @@ async function medicines(tx: Tx) {
       data: {
         genericName: x.genericName,
         tradeName: x.tradeName,
+        nameAr: x.nameAr,
         strength: x.strength,
         groupId,
-        dosePerKgMg: x.perKg,
-        maxSingleDoseMg: x.single,
-        maxDailyDoseMg: x.daily,
+        form: x.form,
+        strengthMg: x.mg ?? null,
+        strengthMl: x.ml ?? null,
+        dropsPerMl: x.form === "DROPS" ? 20 : null,
+        dosePerKgDayMg: x.perKgDay ?? null,
+        maxSingleDoseMg: x.single ?? null,
+        maxDailyDoseMg: x.daily ?? null,
+        fixedDose: x.fixedDose ?? null,
+        timesPerDay: x.times,
+        durationDays: x.days ?? null,
+        usageNoteAr: x.noteAr ?? null,
+        active: x.active ?? true,
       },
     });
     out[x.key] = { id: row.id, groupId };

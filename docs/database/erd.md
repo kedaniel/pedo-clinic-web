@@ -126,11 +126,22 @@ erDiagram
     Int id PK
     String genericName
     String tradeName
+    String nameAr "nullable"
     String strength
     Int groupId FK
+    MedicineForm form "nullable"
+    Decimal strengthMg "nullable"
+    Decimal strengthMl "nullable"
+    Int dropsPerMl "nullable"
     Decimal dosePerKgMg "nullable"
+    Decimal dosePerKgDayMg "nullable"
     Decimal maxSingleDoseMg "nullable"
     Decimal maxDailyDoseMg "nullable"
+    String fixedDose "nullable"
+    Int timesPerDay "nullable"
+    Int durationDays "nullable"
+    String usageNoteAr "nullable"
+    Boolean active
     DateTime createdAt
     DateTime updatedAt
   }
@@ -198,6 +209,11 @@ erDiagram
     Int medicineId FK
     Decimal doseMg "nullable"
     Decimal suggestedDoseMg "nullable"
+    Decimal doseAmount "nullable"
+    DoseUnit doseUnit "nullable"
+    Int dosesPerDay "nullable"
+    DurationKind durationKind "nullable"
+    Int durationDays "nullable"
     String instructions
     DateTime maxDoseAckAt "nullable"
     DateTime allergyAckAt "nullable"

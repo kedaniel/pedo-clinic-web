@@ -45,7 +45,7 @@ export async function listSharedVisits(auth: AuthContext, childId: number): Prom
   };
 }
 
-/** A final document of a child in scope, ready to print: the medicines and instructions, never the doses. */
+/** A final document of a child in scope, ready to print: the medicines and the dose line, never the mg or the calculation. */
 export async function findPrintableDocument(auth: AuthContext, id: number): Promise<PrintableDocument | null> {
   const row = await db().document.findFirst({
     where: { id, ...finalDocument, visit: { child: childScope(auth) } },
@@ -64,7 +64,16 @@ export async function findPrintableDocument(auth: AuthContext, id: number): Prom
       },
       items: {
         orderBy: { position: "asc" },
-        select: { position: true, instructions: true, medicine: { select: { tradeName: true, strength: true } } },
+        select: {
+          position: true,
+          instructions: true,
+          doseAmount: true,
+          doseUnit: true,
+          dosesPerDay: true,
+          durationKind: true,
+          durationDays: true,
+          medicine: { select: { tradeName: true, strength: true, fixedDose: true } },
+        },
       },
     },
   });
@@ -79,6 +88,22 @@ export async function findPrintableDocument(auth: AuthContext, id: number): Prom
     branch,
     reportText: row.reportText,
     notes: row.notes,
-    items: row.items.map((i) => ({ position: i.position, instructions: i.instructions, ...i.medicine })),
+    items: row.items.map((i) => ({
+      position: i.position,
+      instructions: i.instructions,
+      tradeName: i.medicine.tradeName,
+      strength: i.medicine.strength,
+      dose:
+        i.dosesPerDay === null || i.durationKind === null
+          ? null
+          : {
+              amount: i.doseAmount === null ? null : i.doseAmount.toNumber(),
+              unit: i.doseUnit,
+              fixedDose: i.doseAmount === null ? i.medicine.fixedDose : null,
+              timesPerDay: i.dosesPerDay,
+              durationKind: i.durationKind,
+              durationDays: i.durationDays,
+            },
+    })),
   };
 }

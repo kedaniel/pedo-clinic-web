@@ -2,6 +2,7 @@
 import { Router } from "express";
 import {
   importRequestSchema,
+  medicineActiveRequestSchema,
   medicineInputSchema,
   type ImportResult,
   type MedicineList,
@@ -10,9 +11,9 @@ import {
 import { clinicToday } from "../lib/days.ts";
 import { idParam, parseOr400 } from "../lib/http/helpers.ts";
 import { noContent, ok } from "../lib/http/respond.ts";
-import { createMedicine, importMedicines, updateMedicine } from "../lib/medicines/manage.ts";
+import { createMedicine, importMedicines, setMedicineActive, updateMedicine } from "../lib/medicines/manage.ts";
 import { requireCapability } from "../lib/permissions/gates.ts";
-import { searchMedicines } from "../lib/queries/medicines.ts";
+import { searchMedicines, type MedicineScope } from "../lib/queries/medicines.ts";
 import { listQueue } from "../lib/queries/queue.ts";
 
 export const clinicRouter = Router();
@@ -24,8 +25,10 @@ clinicRouter.get("/queue", ...requireCapability("visit.readClinical"), async (_r
 
 clinicRouter.get("/medicines", ...requireCapability("medicine.manage"), async (req, res) => {
   const text = typeof req.query.q === "string" ? req.query.q.slice(0, 50) : "";
-  const take = req.query.all === "1" ? 500 : 30;
-  ok<MedicineList>(res, await searchMedicines(text, take));
+  // The picker by default; the managed list asks for its active or inactive medicines (medicines.md 13).
+  const list = req.query.list;
+  const scope: MedicineScope = list === "active" ? "ACTIVE" : list === "inactive" ? "INACTIVE" : "PICKER";
+  ok<MedicineList>(res, await searchMedicines(text, scope));
 });
 
 clinicRouter.post("/medicines", ...requireCapability("medicine.manage"), async (req, res) => {
@@ -34,6 +37,11 @@ clinicRouter.post("/medicines", ...requireCapability("medicine.manage"), async (
 
 clinicRouter.put("/medicines/:id", ...requireCapability("medicine.manage"), async (req, res) => {
   await updateMedicine(idParam(req), parseOr400(medicineInputSchema, req.body));
+  noContent(res);
+});
+
+clinicRouter.put("/medicines/:id/active", ...requireCapability("medicine.manage"), async (req, res) => {
+  await setMedicineActive(idParam(req), parseOr400(medicineActiveRequestSchema, req.body).active);
   noContent(res);
 });
 

@@ -1,5 +1,5 @@
-// The doctor's medicines list (medicines.md 2): the pick list and the list he manages.
-import type { Medicine, MedicineList } from "@pedo/shared";
+// The doctor's medicines list (medicines.md 2, 9, 13): the prescription picker and the list he manages.
+import { medicineIssue, type Medicine, type MedicineList } from "@pedo/shared";
 import type { Prisma } from "../../generated/prisma/client.ts";
 import { db } from "../db.ts";
 
@@ -7,10 +7,20 @@ const select = {
   id: true,
   genericName: true,
   tradeName: true,
+  nameAr: true,
   strength: true,
-  dosePerKgMg: true,
+  form: true,
+  strengthMg: true,
+  strengthMl: true,
+  dropsPerMl: true,
+  dosePerKgDayMg: true,
   maxSingleDoseMg: true,
   maxDailyDoseMg: true,
+  fixedDose: true,
+  timesPerDay: true,
+  durationDays: true,
+  usageNoteAr: true,
+  active: true,
   group: { select: { name: true } },
 } as const satisfies Prisma.MedicineSelect;
 
@@ -19,29 +29,43 @@ type Row = Prisma.MedicineGetPayload<{ select: typeof select }>;
 const num = (d: Prisma.Decimal | null) => (d === null ? null : Number(d));
 
 function toMedicine(r: Row): Medicine {
-  return {
+  const m = {
     ...r,
     group: r.group.name,
-    dosePerKgMg: num(r.dosePerKgMg),
+    strengthMg: num(r.strengthMg),
+    strengthMl: num(r.strengthMl),
+    dosePerKgDayMg: num(r.dosePerKgDayMg),
     maxSingleDoseMg: num(r.maxSingleDoseMg),
     maxDailyDoseMg: num(r.maxDailyDoseMg),
   };
+  const complete = m.form !== null && m.timesPerDay !== null && medicineIssue({ ...m, form: m.form, timesPerDay: m.timesPerDay }) === null;
+  return { ...m, ready: complete && m.active };
 }
 
-/** Trade or generic name containing the text, alphabetical; a pick list takes 30, the managed list 500. */
-export async function searchMedicines(text: string, take: number): Promise<MedicineList> {
+/** Which medicines a list shows: the picker only active ones (then only ready ones), the managed list by filter. */
+export type MedicineScope = "PICKER" | "ACTIVE" | "INACTIVE";
+
+/** Trade, generic or Arabic name containing the text, alphabetical; the picker takes 30, the managed list 500. */
+export async function searchMedicines(text: string, scope: MedicineScope): Promise<MedicineList> {
   const q = text.trim();
-  const where: Prisma.MedicineWhereInput = q
+  const match: Prisma.MedicineWhereInput = q
     ? {
         OR: [
           { tradeName: { contains: q, mode: "insensitive" } },
           { genericName: { contains: q, mode: "insensitive" } },
+          { nameAr: { contains: q, mode: "insensitive" } },
         ],
       }
     : {};
+  const where: Prisma.MedicineWhereInput = {
+    ...match,
+    active: scope !== "INACTIVE",
+    ...(scope === "PICKER" ? { form: { not: null } } : {}),
+  };
   const [rows, groups] = await Promise.all([
-    db().medicine.findMany({ where, orderBy: { tradeName: "asc" }, take, select }),
+    db().medicine.findMany({ where, orderBy: { tradeName: "asc" }, take: scope === "PICKER" ? 30 : 500, select }),
     db().medicineGroup.findMany({ orderBy: { name: "asc" }, select: { name: true } }),
   ]);
-  return { medicines: rows.map(toMedicine), groups: groups.map((g) => g.name) };
+  const medicines = rows.map(toMedicine).filter((m) => scope !== "PICKER" || m.ready);
+  return { medicines, groups: groups.map((g) => g.name) };
 }
