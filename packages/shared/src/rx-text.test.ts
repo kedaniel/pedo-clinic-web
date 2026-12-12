@@ -23,10 +23,16 @@ test("the dose line reads naturally in Arabic and English", () => {
 });
 
 test("when needed, until finished, and a fixed dose", () => {
-  const prn = { ...base, unit: "SUPPOSITORY" as const, amount: 1, timesPerDay: 4, durationKind: "WHEN_NEEDED" as const };
+  const prn = {
+    ...base,
+    unit: "SUPPOSITORY" as const,
+    amount: 1,
+    timesPerDay: 4,
+    durationKind: "WHEN_NEEDED" as const,
+  };
   assert.equal(doseLineText("ar", prn), "1 لبوسة عند اللزوم، بحد أقصى 4 مرات يوميًا");
   assert.equal(doseLineText("en", prn), "1 suppository when needed, up to 4 times a day");
   const fixed = { ...base, amount: null, unit: null, fixedDose: "1 sachet", durationKind: "UNTIL_FINISHED" as const };
-  assert.equal(doseLineText("ar", fixed), "1 sachet 3 مرات يوميًا حتى نهاية العبوة");
-  assert.equal(doseLineText("en", fixed), "1 sachet 3 times a day until the pack is finished");
+  assert.equal(doseLineText("ar", fixed), "\u20681 sachet\u2069 3 مرات يوميًا حتى نهاية العبوة");
+  assert.equal(doseLineText("en", fixed), "\u20681 sachet\u2069 3 times a day until the pack is finished");
 });

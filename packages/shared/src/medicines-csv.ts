@@ -1,6 +1,6 @@
 // The doctor's spreadsheet import (docs/rules/medicines.md 2, 12). Every row is checked; a row with a missing
 // strength or dose rule is never imported, and each failed row comes back with its line, column and reason.
-import { MEDICINE_FORMS, medicineInputSchema, type MedicineInput, type MedicineIssue } from "./medicines.ts";
+import { medicineInputSchema, type MEDICINE_FORMS, type MedicineInput, type MedicineIssue } from "./medicines.ts";
 
 /**
  * The columns, in order. Save the sheet as CSV (UTF-8) with this header row. The dose column is per kg per DAY;
@@ -144,7 +144,7 @@ function checkRow(values: Record<Column, string>): MedicineInput {
 
 /** Parses the import file: each good row becomes an input, each bad row an error with its line number. */
 export function parseMedicinesCsv(csv: string): { rows: MedicineInput[]; errors: RowError[] } {
-  const lines = csv.replace(/^﻿/, "").split(/\r?\n/);
+  const lines = csv.replace(/^\uFEFF/, "").split(/\r?\n/);
   const header = cells(lines[0] ?? "").map((h) => h.toLowerCase());
   if (MEDICINE_CSV_COLUMNS.some((c, i) => header[i] !== c)) {
     return { rows: [], errors: [{ line: 1, issue: "HEADER", column: null }] };

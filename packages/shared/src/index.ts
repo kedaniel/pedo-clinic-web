@@ -82,7 +82,6 @@ export type {
   Medicine,
   MedicineFormKind,
   MedicineInput,
-  MedicineInputDraft,
   MedicineIssue,
   MedicineList,
 } from "./medicines.ts";
@@ -91,8 +90,8 @@ export { DURATION_KINDS, doseLineText } from "./rx-text.ts";
 export type { DoseLine, DurationKind } from "./rx-text.ts";
 export { documentRequestSchema, visitDocumentsSchema } from "./documents.ts";
 export type { DocumentRequest, VisitDocuments } from "./documents.ts";
-export { amountOfMg, checkDose, doseUnitOf, matchesAllergy, mgOfAmount, suggestDose } from "./rules/dose.ts";
-export type { DoseMedicine, DoseSuggestion, DoseUnit } from "./rules/dose.ts";
+export { checkDose, doseUnitOf, matchesAllergy, mgOfAmount, suggestDose } from "./rules/dose.ts";
+export type { DoseSuggestion } from "./rules/dose.ts";
 export {
   childVaccinePlanSchema,
   diseaseRequestSchema,

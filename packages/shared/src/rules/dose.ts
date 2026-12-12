@@ -5,7 +5,7 @@ import { daysBetween } from "./days.ts";
 /** A weight older than this many days is never used for a dose. */
 const WEIGHT_MAX_AGE_DAYS = 30;
 
-export type MedicineForm = "SYRUP" | "DROPS" | "TABLET" | "SUPPOSITORY" | "OTHER";
+type MedicineForm = "SYRUP" | "DROPS" | "TABLET" | "SUPPOSITORY" | "OTHER";
 export type DoseUnit = "ML" | "DROP" | "TABLET" | "SUPPOSITORY";
 
 /** What the dose maths needs from a medicine. Strength is mg in `strengthMl` ml (liquids) or in one unit. */

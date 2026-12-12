@@ -62,12 +62,13 @@ function arDays(n: number): string {
   return `لمدة ${n} ${n <= 10 ? "أيام" : "يومًا"}`;
 }
 
+/** Keeps a fixed dose typed in the other language in its own direction inside the line (Unicode isolates). */
+const isolate = (text: string) => `\u2068${text}\u2069`;
+
 export function doseLineText(lang: "ar" | "en", d: DoseLine): string {
   const ar = lang === "ar";
   const dose =
-    d.amount !== null && d.unit !== null
-      ? (ar ? arAmount : enAmount)(d.amount, d.unit)
-      : (d.fixedDose ?? "");
+    d.amount !== null && d.unit !== null ? (ar ? arAmount : enAmount)(d.amount, d.unit) : isolate(d.fixedDose ?? "");
   const times = (ar ? arTimes : enTimes)(d.timesPerDay);
   if (d.durationKind === "WHEN_NEEDED") {
     return ar ? `${dose} عند اللزوم، بحد أقصى ${times}` : `${dose} when needed, up to ${times}`;

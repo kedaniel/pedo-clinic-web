@@ -68,7 +68,11 @@ test("a dose that rounds to nothing, or a medicine with no rule, is not suggeste
 test("going over a maximum warns on the rounded dose and never blocks", () => {
   const s = suggestDose({ medicine: syrup, weight: { grams: 40_000, on: today }, today, timesPerDay: 4 });
   assert.equal(s.status, "SUGGESTED");
-  assert.deepEqual(s.status === "SUGGESTED" && [s.amount, s.doseMg, s.warnings], [25, 600, ["OVER_MAX_SINGLE", "OVER_MAX_DAILY"]]);
+  assert.deepEqual(s.status === "SUGGESTED" && [s.amount, s.doseMg, s.warnings], [
+    25,
+    600,
+    ["OVER_MAX_SINGLE", "OVER_MAX_DAILY"],
+  ]);
   assert.deepEqual(checkDose(100, { maxSingleDoseMg: null, maxDailyDoseMg: null, timesPerDay: 3 }).warnings, []);
   assert.deepEqual(checkDose(500, { maxSingleDoseMg: 500, maxDailyDoseMg: 1000, timesPerDay: 3 }).warnings, [
     "OVER_MAX_DAILY",

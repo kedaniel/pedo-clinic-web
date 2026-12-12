@@ -11,7 +11,7 @@ export const MEDICINE_FORMS = ["SYRUP", "DROPS", "TABLET", "SUPPOSITORY", "OTHER
 const form = z.enum(MEDICINE_FORMS);
 
 /** Why a medicine cannot be saved or imported, shown in the app's language (medicines.md 12). */
-export const MEDICINE_ISSUES = [
+const MEDICINE_ISSUES = [
   "HEADER",
   "MISSING_NAME",
   "MISSING_GROUP",
@@ -130,7 +130,6 @@ export const importResultSchema = z.object({
 
 export type Medicine = z.infer<typeof medicineSchema>;
 export type MedicineInput = z.infer<typeof medicineInputSchema>;
-export type MedicineInputDraft = z.input<typeof medicineInputSchema>;
 export type MedicineList = z.infer<typeof medicineListSchema>;
 export type ImportResult = z.infer<typeof importResultSchema>;
 export type MedicineFormKind = z.infer<typeof form>;

@@ -19,7 +19,7 @@ const rows = [
 ];
 
 test("the import reads good rows, Arabic form names, defaults and labels", () => {
-  const { rows: good } = parseMedicinesCsv([`﻿${HEADER}`, ...rows, ""].join("\r\n"));
+  const { rows: good } = parseMedicinesCsv([`\uFEFF${HEADER}`, ...rows, ""].join("\r\n"));
   assert.deepEqual(
     good.map((r) => [r.tradeName, r.strength, r.form, r.dropsPerMl]),
     [
@@ -77,5 +77,8 @@ test("fields that do not belong to the form are cleared", () => {
     durationDays: null,
     usageNoteAr: null,
   });
-  assert.deepEqual([tablet.strength, tablet.strengthMl, tablet.dropsPerMl, tablet.fixedDose], ["250 mg", null, null, null]);
+  assert.deepEqual(
+    [tablet.strength, tablet.strengthMl, tablet.dropsPerMl, tablet.fixedDose],
+    ["250 mg", null, null, null],
+  );
 });
