@@ -1,6 +1,7 @@
 // Records a vaccine dose given at this visit (vaccinations.md 5): the next dose of each planned product, one tap.
 // The dose is verified at once and dated the visit day. The sticker it earns on the mother's side shows here
 // (Karen, 2026-12-10): stickers follow the given doses in order, so the new one is number "doses given so far".
+// A dose before its scheduled day asks first and shows the due date (Karen, 2026-12-11).
 import type { ChildVaccinePlan, VisitDetail } from "@pedo/shared";
 import { useState } from "react";
 import { Sticker } from "../../design/art.tsx";
@@ -37,41 +38,89 @@ function StickerMoment({ childId, sticker }: { childId: number; sticker: number 
   );
 }
 
-export function GiveVaccine({ visit }: { visit: VisitDetail }) {
+type Next = ReturnType<typeof nextDoses>[number];
+
+function DoseRow({
+  item,
+  visit,
+  onGive,
+  pending,
+}: {
+  item: Next;
+  visit: VisitDetail;
+  onGive: () => void;
+  pending: boolean;
+}) {
   const { lang, t } = useLang();
+  const [asking, setAsking] = useState(false);
+  const { product, dose } = item;
+  const early = dose.on !== null && dose.on > visit.on;
+  return (
+    <li className="grid gap-2">
+      <span className="flex flex-wrap items-center justify-between gap-2">
+        <span>
+          <span className="font-bold">
+            {product.name} · {t("vaccines.dose", { n: dose.doseNumber })}
+          </span>{" "}
+          <span className="text-text-muted">{dose.on ? formatDay(lang, dose.on) : ""}</span>
+        </span>
+        {asking ? null : (
+          <Button disabled={pending} onClick={() => (early ? setAsking(true) : onGive())}>
+            {t("vax.give")}
+          </Button>
+        )}
+      </span>
+      {asking && dose.on ? (
+        <div
+          role="alertdialog"
+          aria-live="assertive"
+          className="grid gap-2 rounded-card bg-attention p-3 text-on-attention"
+        >
+          <p className="font-bold">{t("vax.notDueYet", { name: product.name, day: formatDay(lang, dose.on) })}</p>
+          <span className="flex flex-wrap gap-2">
+            <Button disabled={pending} onClick={() => (setAsking(false), onGive())}>
+              {t("vax.giveAnyway")}
+            </Button>
+            <Button variant="secondary" onClick={() => setAsking(false)}>
+              {t("common.cancel")}
+            </Button>
+          </span>
+        </div>
+      ) : null}
+    </li>
+  );
+}
+
+export function GiveVaccine({ visit }: { visit: VisitDetail }) {
+  const { t } = useLang();
   const plan = useChildVaccinePlan(visit.childId);
   const { give } = useVaccinePlanEdit(visit.childId);
   const [earned, setEarned] = useState<number | null>(null);
   if (!visit.editable || !plan.data) return null;
-  const next = nextDoses(plan.data);
+  const data = plan.data;
+  const next = nextDoses(data);
   const error = give.isError ? t(errorCodeOf(give.error) === "CONFLICT" ? "staff.duplicate" : "common.error") : null;
+  const giveDose = ({ product, dose }: Next) => {
+    const sticker = givenCount(data);
+    give.mutate(
+      { visitId: visit.id, productId: product.id, doseNumber: dose.doseNumber },
+      { onSuccess: () => setEarned(sticker) },
+    );
+  };
   return (
     <Card title={t("vax.giveTitle")}>
       {next.length === 0 ? (
         <p className="text-text-muted">{t("vax.nothingDue")}</p>
       ) : (
-        <ul className="grid gap-2">
-          {next.map(({ product, dose }) => (
-            <li key={product.id} className="flex flex-wrap items-center justify-between gap-2">
-              <span>
-                <span className="font-bold">
-                  {product.name} · {t("vaccines.dose", { n: dose.doseNumber })}
-                </span>{" "}
-                <span className="text-text-muted">{dose.on ? formatDay(lang, dose.on) : ""}</span>
-              </span>
-              <Button
-                disabled={give.isPending}
-                onClick={() => {
-                  const sticker = givenCount(plan.data);
-                  give.mutate(
-                    { visitId: visit.id, productId: product.id, doseNumber: dose.doseNumber },
-                    { onSuccess: () => setEarned(sticker) },
-                  );
-                }}
-              >
-                {t("vax.give")}
-              </Button>
-            </li>
+        <ul className="grid gap-3">
+          {next.map((item) => (
+            <DoseRow
+              key={item.product.id}
+              item={item}
+              visit={visit}
+              pending={give.isPending}
+              onGive={() => giveDose(item)}
+            />
           ))}
         </ul>
       )}

@@ -127,15 +127,32 @@ export function Sticker({
   );
 }
 
-/** The hero's scene: sun, clouds and soft hills on the butter background (ui.md 1). Decorative. */
-export function HeroScene({ className = "" }: { className?: string }) {
+// The hero's hills, shared by the sign-in scene, the staff logo and the staff welcome band (one brand drawing).
+const HILL_MINT = "M0 96 C60 60 120 80 170 92 C220 104 270 70 320 84 L320 120 L0 120 Z";
+const HILL_PEACH = "M0 108 C80 88 160 112 220 104 C270 98 300 104 320 100 L320 120 L0 120 Z";
+
+/**
+ * The hero's scene: sun, clouds and soft hills on the butter background (ui.md 1). Decorative. `crop` shows part of
+ * it, for example the sun over the hills as the staff logo.
+ */
+export function HeroScene({ className = "", crop = "0 0 320 120" }: { className?: string; crop?: string }) {
   return (
-    <svg viewBox="0 0 320 120" aria-hidden="true" className={className} preserveAspectRatio="xMidYMax slice">
+    <svg viewBox={crop} aria-hidden="true" className={className} preserveAspectRatio="xMidYMax slice">
       <circle cx="262" cy="78" r="18" className="fill-surface" opacity="0.8" />
       <ellipse cx="70" cy="62" rx="26" ry="8" className="fill-surface" opacity="0.8" />
       <ellipse cx="170" cy="54" rx="18" ry="6" className="fill-surface" opacity="0.6" />
-      <path d="M0 96 C60 60 120 80 170 92 C220 104 270 70 320 84 L320 120 L0 120 Z" className="fill-mint" />
-      <path d="M0 108 C80 88 160 112 220 104 C270 98 300 104 320 100 L320 120 L0 120 Z" className="fill-peach" />
+      <path d={HILL_MINT} className="fill-mint" />
+      <path d={HILL_PEACH} className="fill-peach" />
+    </svg>
+  );
+}
+
+/** Only the scene's hills, stretched along the bottom of a band. Decorative. */
+export function Hills({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 60 320 60" aria-hidden="true" className={className} preserveAspectRatio="none">
+      <path d={HILL_MINT} className="fill-mint" />
+      <path d={HILL_PEACH} className="fill-peach" />
     </svg>
   );
 }

@@ -32,6 +32,7 @@ export async function findVisitDetail(id: number, now: Date, today: string): Pro
       heightMm: true,
       headMm: true,
       followUpOn: true,
+      finishedAt: true,
       branch: named,
       visitType: named,
       comments: {
@@ -49,13 +50,14 @@ export async function findVisitDetail(id: number, now: Date, today: string): Pro
     },
   });
   if (!row) return null;
-  const { openedAt, followUpOn, comments, ...rest } = row;
+  const { openedAt, followUpOn, finishedAt, comments, ...rest } = row;
   return {
     ...rest,
     today,
     on: clinicDay(openedAt),
     openedAt: openedAt.toISOString(),
     editable: isEditable(openedAt, now),
+    finished: finishedAt !== null,
     followUpOn: followUpOn ? followUpOn.toISOString().slice(0, 10) : null,
     ...(await history(row.childId, openedAt)),
     comments: comments.map(({ createdAt, author, _count, ...c }) => ({

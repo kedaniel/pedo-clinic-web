@@ -1,5 +1,5 @@
 // Pure screen models for the staff app (plan B). No React, no fetch: tested with node --test.
-import { checkDose, freeFollowUpUntil, isFreeFollowUp } from "@pedo/shared";
+import { addDays, checkDose, freeFollowUpUntil, isFreeFollowUp } from "@pedo/shared";
 
 export type Fee =
   | { status: "UNMARKED" }
@@ -67,4 +67,19 @@ export function lineWarnings(
   if (warnings.includes("OVER_MAX_SINGLE")) out.push({ kind: "OVER_MAX_SINGLE", max: medicine.maxSingleDoseMg! });
   if (warnings.includes("OVER_MAX_DAILY")) out.push({ kind: "OVER_MAX_DAILY", max: medicine.maxDailyDoseMg! });
   return out;
+}
+
+/** The kind to suggest on a new visit: follow-up inside the free window after a paid visit, else new (Karen, 2026-12-11). */
+export function suggestedKind(on: string, lastPaidVisitOn: string | null): "NEW" | "FOLLOW_UP" {
+  return lastPaidVisitOn && isFreeFollowUp(lastPaidVisitOn, on) ? "FOLLOW_UP" : "NEW";
+}
+
+/** The last weight is too old to dose from when no weight was taken today and it is over 30 days old (medicines.md 5). */
+export function isWeightStale(
+  weightToday: number | null,
+  last: { grams: number; on: string } | null,
+  on: string,
+): boolean {
+  if (weightToday !== null) return false;
+  return last === null || addDays(last.on, 30) < on;
 }

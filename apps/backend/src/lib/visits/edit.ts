@@ -36,6 +36,13 @@ export async function callIn(id: number, now: Date): Promise<void> {
   await db().visit.updateMany({ where: { id, calledInAt: null }, data: { calledInAt: now } });
 }
 
+/** Finish visit (visits.md 11): the child is seen. Also counts as called in; a second tap keeps the first time. */
+export async function finishVisit(id: number, now: Date): Promise<void> {
+  if (!(await db().visit.count({ where: { id } }))) throw notFound("Visit");
+  await db().visit.updateMany({ where: { id, calledInAt: null }, data: { calledInAt: now } });
+  await db().visit.updateMany({ where: { id, finishedAt: null }, data: { finishedAt: now } });
+}
+
 export async function updateVisit(id: number, body: UpdateVisitRequest, now: Date): Promise<void> {
   const visit = await db().visit.findUnique({
     where: { id },

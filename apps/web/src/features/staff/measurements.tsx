@@ -1,5 +1,6 @@
 // Today's measurements at a visit: weight for dosing (medicines.md 5) and the growth chart, length or height and
-// head circumference for the chart (growth.md 1). One Save sends only what changed.
+// head circumference for the chart (growth.md 1). One row at the top of the visit (Karen, 2026-12-11); one Save
+// sends only what changed.
 import type { UpdateVisitRequest, VisitDetail } from "@pedo/shared";
 import { useState, type FormEvent } from "react";
 import { Button } from "../../design/button.tsx";
@@ -45,26 +46,26 @@ export function MeasurementsForm({ visit }: { visit: VisitDetail }) {
     onChange: (e: { target: { value: string } }) => setTyped({ ...typed, [key]: e.target.value }),
   });
   return (
-    <form onSubmit={submit} className="grid gap-3">
-      <Field
-        label={t("visit.weight")}
-        hint={
-          last
-            ? t("visit.lastWeight", { kg: kgOf(last.grams), day: formatDay(lang, last.on) })
-            : t("visit.noLastWeight")
-        }
-        {...field("weight")}
-      />
-      <Field label={t("visit.height")} {...field("height")} />
-      <Field label={t("visit.head")} {...field("head")} />
-      <Button
-        type="submit"
-        variant="secondary"
-        pending={update.isPending}
-        disabled={!visit.editable || Object.keys(changes).length === 0}
-      >
-        {t("common.save")}
-      </Button>
+    <form id="measurements" onSubmit={submit} className="grid scroll-mt-48 gap-3">
+      <h2 className="text-lg font-black">{t("visit.measurements")}</h2>
+      <div className="grid items-end gap-3 sm:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
+        <Field label={t("visit.weight")} {...field("weight")} />
+        <Field label={t("visit.height")} {...field("height")} />
+        <Field label={t("visit.head")} {...field("head")} />
+        <Button
+          type="submit"
+          variant="secondary"
+          pending={update.isPending}
+          disabled={!visit.editable || Object.keys(changes).length === 0}
+        >
+          {t("common.save")}
+        </Button>
+      </div>
+      <p className="text-sm text-text-muted">
+        {last
+          ? t("visit.lastWeight", { kg: kgOf(last.grams), day: formatDay(lang, last.on) })
+          : t("visit.noLastWeight")}
+      </p>
     </form>
   );
 }

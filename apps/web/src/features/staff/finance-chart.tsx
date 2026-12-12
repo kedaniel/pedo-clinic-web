@@ -1,20 +1,20 @@
 // Profit at a glance (Karen, 2026-12-10): for each branch and the total, three bars for income, expenses and
-// profit, scaled to the largest amount. Plain bars with the amount written beside them, so they read in Arabic
-// and English and need no chart package.
+// profit, scaled to the largest amount. Profit goes below zero instead of turning into "Loss" (Karen, 2026-12-11).
+// Plain bars with the amount written beside them, so they read in Arabic and English and need no chart package.
 import type { FinanceReport } from "@pedo/shared";
 import { Card } from "../../design/card.tsx";
-import { formatMoney, useLang } from "../../i18n/i18n.ts";
+import { formatMoney, formatSignedMoney, useLang } from "../../i18n/i18n.ts";
 import type { MessageKey } from "../../i18n/messages.ts";
 
 type Totals = FinanceReport["total"];
-type Bar = { label: MessageKey; amount: number; colour: string };
+type Bar = { label: MessageKey; amount: number; colour: string; signed?: number };
 
 function barsOf(totals: Totals): Bar[] {
   const net = totals.netPiastres;
   return [
     { label: "fin.income", amount: totals.incomePiastres, colour: "bg-primary" },
     { label: "fin.expensesTotal", amount: totals.expensesPiastres, colour: "bg-butter" },
-    { label: net < 0 ? "fin.loss" : "fin.profit", amount: Math.abs(net), colour: net < 0 ? "bg-peach" : "bg-sticker" },
+    { label: "fin.profit", amount: Math.abs(net), colour: net < 0 ? "bg-danger" : "bg-sticker", signed: net },
   ];
 }
 
@@ -32,7 +32,9 @@ function Group({ name, totals, max }: { name: string; totals: Totals; max: numbe
               style={{ width: `${max > 0 ? Math.max(2, (b.amount / max) * 70) : 2}%` }}
               aria-hidden="true"
             />
-            <span className="text-sm font-bold whitespace-nowrap tabular-nums">{formatMoney(lang, b.amount)}</span>
+            <span className="text-sm font-bold whitespace-nowrap tabular-nums">
+              {b.signed === undefined ? formatMoney(lang, b.amount) : formatSignedMoney(lang, b.signed)}
+            </span>
           </div>
         </div>
       ))}

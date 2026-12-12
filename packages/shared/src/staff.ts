@@ -31,7 +31,9 @@ export const queueSchema = z.object({
       reasonNote: z.string().nullable(),
       /** Null while waiting; the time the doctor called the child in. */
       calledInAt: z.iso.datetime().nullable(),
-      branch: named.extend({ id: z.number() }),
+      /** The doctor tapped Finish visit: seen, the bill is ready (visits.md 11). */
+      finished: z.boolean(),
+      branch: named.extend({ id: z.number(), code: z.string() }),
       visitType: named.extend({ urgent: z.boolean() }),
       child: queueChildSchema,
     }),
@@ -51,3 +53,30 @@ export const addChronicRequestSchema = z.object({ name: shortText });
 
 export type Queue = z.infer<typeof queueSchema>;
 export type AddAllergyRequest = z.infer<typeof addAllergyRequestSchema>;
+
+/** A child line on the staff Children page (Karen, 2026-12-11): name, age and branch only. */
+const directoryChildSchema = z.object({
+  id: z.number(),
+  nameAr: z.string(),
+  nameEn: z.string().nullable(),
+  birthDate: day,
+  avatar: z.string(),
+  colour: z.string(),
+  branch: named.extend({ id: z.number(), code: z.string() }),
+});
+
+/** Every child A to Z by Arabic name, 50 at a time; `more` says another page follows. Search narrows it. */
+export const childDirectorySchema = z.object({
+  today: day,
+  children: z.array(directoryChildSchema),
+  more: z.boolean(),
+});
+
+/** Children seen today and recently, newest visit first (Karen, 2026-12-11). */
+export const recentChildrenSchema = z.object({
+  today: day,
+  children: z.array(directoryChildSchema.extend({ lastVisitOn: day })),
+});
+
+export type ChildDirectory = z.infer<typeof childDirectorySchema>;
+export type RecentChildren = z.infer<typeof recentChildrenSchema>;

@@ -46,3 +46,32 @@ export function ChildRow({ child, today }: { child: ChildLine; today: string }) 
     </span>
   );
 }
+
+/**
+ * The visit header's safety line (Karen, 2026-12-11): a red chip per allergy, or a neutral "No known allergies",
+ * then long-term conditions as neutral chips. Always visible, never behind a tab.
+ */
+export function SafetyChips({ child }: { child: Pick<ChildProfile, "allergies" | "chronic"> }) {
+  const { lang, t } = useLang();
+  const allergies = child.allergies ?? [];
+  const chip = "rounded-control px-3 py-1 text-sm font-extrabold";
+  return (
+    <ul aria-label={t("staff.allergies")} className="flex flex-wrap gap-2">
+      {allergies.length === 0 ? (
+        <li className={`${chip} bg-surface-sunken`}>{t("visit.noAllergies")}</li>
+      ) : (
+        allergies.map((a) => (
+          <li key={a.id} className={`${chip} bg-danger text-on-danger`}>
+            <span aria-hidden="true">⚠ </span>
+            {allergyName(lang, a)}
+          </li>
+        ))
+      )}
+      {(child.chronic ?? []).map((c) => (
+        <li key={`c${c.id}`} dir="auto" className={`${chip} bg-sky`}>
+          {c.name}
+        </li>
+      ))}
+    </ul>
+  );
+}

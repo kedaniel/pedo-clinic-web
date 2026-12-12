@@ -151,6 +151,7 @@ erDiagram
     VisitReason reason "nullable"
     String reasonNote "nullable"
     DateTime calledInAt "nullable"
+    DateTime finishedAt "nullable"
     DateTime openedAt
     Int openedById FK "nullable"
     Int weightGrams "nullable"

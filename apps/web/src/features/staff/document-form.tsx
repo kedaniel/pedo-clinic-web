@@ -1,5 +1,5 @@
-// Write, edit or replace a prescription or a school report (plan B4, visits.md 6-9). The print language starts
-// at the family's app language; the doctor can switch it.
+// Write, edit or replace a prescription or a school report (plan B4, visits.md 6-9). The document keeps the
+// family's app language; the doctor switches the print language when printing (print.tsx).
 import type { DocumentRequest, Medicine, VisitDocuments } from "@pedo/shared";
 import { useState, type FormEvent } from "react";
 import { Button } from "../../design/button.tsx";
@@ -71,24 +71,6 @@ function requestOf(
   return { kind, items, ...base };
 }
 
-function LanguagePicker({ value, onChange }: { value: "AR" | "EN"; onChange: (v: "AR" | "EN") => void }) {
-  const { t } = useLang();
-  return (
-    <fieldset className="flex flex-wrap items-center gap-2">
-      <legend className="me-2 font-bold">{t("doc.language")}</legend>
-      {(["AR", "EN"] as const).map((l) => (
-        <label
-          key={l}
-          className={`flex min-h-11 cursor-pointer items-center rounded-control px-4 font-extrabold ${value === l ? "bg-primary text-on-primary" : "bg-surface-sunken"}`}
-        >
-          <input type="radio" className="sr-only" checked={value === l} onChange={() => onChange(l)} />
-          {t(l === "AR" ? "doc.arabic" : "doc.english")}
-        </label>
-      ))}
-    </fieldset>
-  );
-}
-
 export function TextBox({
   label,
   value,
@@ -152,7 +134,8 @@ export function DocumentForm({
   const save = useSaveDocument(visitId);
   const all = useMedicineOptions("", true).data?.medicines ?? [];
   const source = target.edit ?? target.replaces;
-  const [language, setLanguage] = useState(source?.language ?? ctx.defaultLanguage);
+  // The print language is chosen at the print step (Karen, 2026-12-11); this stays the family's language.
+  const language = source?.language ?? ctx.defaultLanguage;
   const [notes, setNotes] = useState(source?.notes ?? "");
   const [text, setText] = useState(source?.reportText ?? "");
   const [lines, setLines] = useState<Line[]>(() => linesOf(source, all));
@@ -163,7 +146,6 @@ export function DocumentForm({
   };
   return (
     <form onSubmit={submit} className="grid gap-4">
-      <LanguagePicker value={language} onChange={setLanguage} />
       {target.kind === "PRESCRIPTION" ? (
         <LinesEditor lines={lines} ctx={ctx} onChange={setLines} />
       ) : (

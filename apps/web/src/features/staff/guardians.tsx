@@ -2,7 +2,7 @@
 // invite or resend, a reset code for a guardian who forgot her password, and closing an account. A code shows
 // once, with a WhatsApp button that writes the message on the clinic phone; she presses send.
 import type { ChildGuardians, InviteRequest } from "@pedo/shared";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { Button, ButtonLink } from "../../design/button.tsx";
 import { Callout, Card, Pill } from "../../design/card.tsx";
 import { Field, SelectField } from "../../design/field.tsx";
@@ -88,30 +88,34 @@ function ParentNumbers({ childId, onInvite }: { childId: number; onInvite: (p: I
       <h3 className="font-extrabold">{t("parents.staffTitle")}</h3>
       <ul className="grid gap-2">
         {others.map((p) => (
-          <li
-            key={p.relationship}
-            className="flex flex-wrap items-center gap-2 rounded-card bg-surface-sunken px-4 py-3"
-          >
-            <span className="grid flex-1">
+          <li key={p.relationship} className="grid gap-2 rounded-card bg-surface-sunken px-4 py-3">
+            <span className="grid">
               <span className="font-bold">{t(`guard.rel${p.relationship}`)}</span>
               <span className="text-sm tabular-nums" dir="ltr">
                 {p.phone ?? t(p.source === "MISSING" ? "parents.missing" : "parents.notAvailable")}
               </span>
             </span>
-            {p.phone ? <ContactLinks phone={p.phone} /> : null}
             {p.phone ? (
-              <Button
-                variant="secondary"
-                onClick={() => onInvite({ phone: p.phone ?? "", name: "", relationship: p.relationship })}
-              >
-                {t("parents.invite")}
-              </Button>
+              <Actions>
+                <ContactLinks phone={p.phone} />
+                <Button
+                  variant="secondary"
+                  onClick={() => onInvite({ phone: p.phone ?? "", name: "", relationship: p.relationship })}
+                >
+                  {t("parents.invite")}
+                </Button>
+              </Actions>
             ) : null}
           </li>
         ))}
       </ul>
     </div>
   );
+}
+
+/** A row's buttons kept together under the name, the same size, wrapping as a group on a phone (Karen, 2026-12-11). */
+function Actions({ children }: { children: ReactNode }) {
+  return <div className="flex flex-wrap items-center gap-2 [&>*]:min-w-24">{children}</div>;
 }
 
 /** Reach a guardian on her registered number: a WhatsApp chat or a phone call from the clinic phone. */
@@ -140,28 +144,34 @@ function GuardianRow({ childId, g, onSent }: { childId: number; g: Guardian; onS
   const sendReset = () =>
     reset.mutate(g.id, { onSuccess: ({ code }) => code && onSent({ kind: "reset", phone: g.phone, code }) });
   return (
-    <li className="flex flex-wrap items-center gap-2 rounded-card bg-surface-sunken px-4 py-3">
-      <span className="grid flex-1">
-        <span className="font-bold">
-          {g.name} · {t(`guard.rel${g.relationship}`)}
+    <li className="grid gap-2 rounded-card bg-surface-sunken px-4 py-3">
+      <span className="flex flex-wrap items-center justify-between gap-2">
+        <span className="grid">
+          <span className="font-bold">
+            {g.name} · {t(`guard.rel${g.relationship}`)}
+          </span>
+          <span className="text-sm tabular-nums" dir="ltr">
+            {g.phone}
+          </span>
         </span>
-        <span className="text-sm tabular-nums" dir="ltr">
-          {g.phone}
-        </span>
+        <Pill tone={STATUS_TONE[g.status]}>{t(`guard.status${g.status}`)}</Pill>
       </span>
-      <Pill tone={STATUS_TONE[g.status]}>{t(`guard.status${g.status}`)}</Pill>
-      {g.status !== "CLOSED" ? <ContactLinks phone={g.phone} /> : null}
-      {g.status === "INVITED" ? (
-        <Button variant="secondary" disabled={invite.isPending} onClick={resend}>
-          {t("guard.resend")}
-        </Button>
+      {g.status !== "CLOSED" ? (
+        <Actions>
+          <ContactLinks phone={g.phone} />
+          {g.status === "INVITED" ? (
+            <Button variant="secondary" disabled={invite.isPending} onClick={resend}>
+              {t("guard.resend")}
+            </Button>
+          ) : null}
+          {g.status === "ACTIVE" ? (
+            <Button variant="secondary" disabled={reset.isPending} onClick={sendReset}>
+              {t("guard.reset")}
+            </Button>
+          ) : null}
+          <CloseControl childId={childId} guardianId={g.id} />
+        </Actions>
       ) : null}
-      {g.status === "ACTIVE" ? (
-        <Button variant="secondary" disabled={reset.isPending} onClick={sendReset}>
-          {t("guard.reset")}
-        </Button>
-      ) : null}
-      {g.status !== "CLOSED" ? <CloseControl childId={childId} guardianId={g.id} /> : null}
     </li>
   );
 }

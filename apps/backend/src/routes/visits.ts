@@ -14,7 +14,7 @@ import { idParam, notFound, parseOr400 } from "../lib/http/helpers.ts";
 import { noContent, ok } from "../lib/http/respond.ts";
 import { requireCapability } from "../lib/permissions/gates.ts";
 import { findVisitDetail, listChildVisits } from "../lib/queries/visits.ts";
-import { addComment, callIn, editComment, updateVisit } from "../lib/visits/edit.ts";
+import { addComment, callIn, editComment, finishVisit, updateVisit } from "../lib/visits/edit.ts";
 
 export const visitsRouter = Router();
 
@@ -37,6 +37,12 @@ visitsRouter.patch("/visits/:id", ...requireCapability("visit.writeClinical"), a
 /** The doctor calls the child in from the queue: waiting becomes in room (visits.md 10). Repeating is harmless. */
 visitsRouter.post("/visits/:id/call-in", ...requireCapability("visit.writeClinical"), async (req, res) => {
   await callIn(idParam(req), new Date());
+  noContent(res);
+});
+
+/** Finish visit: the child is seen and the desk shows the bill is ready (visits.md 11). Repeating is harmless. */
+visitsRouter.post("/visits/:id/finish", ...requireCapability("visit.writeClinical"), async (req, res) => {
+  await finishVisit(idParam(req), new Date());
   noContent(res);
 });
 

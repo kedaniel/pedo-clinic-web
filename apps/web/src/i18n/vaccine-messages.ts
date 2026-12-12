@@ -51,6 +51,14 @@ export const vaxEn = {
   "vax.give": "Record vaccine",
   "vax.sticker": "{name} earned the {sticker} sticker. The mother will see it in the sticker book.",
   "vax.given": "Recorded as given at this visit.",
+  "vax.howTitle": "How to plan this child's vaccines",
+  "vax.how1": "Use a ready set, or tick each vaccine this child will get.",
+  "vax.how2": "The app works out each dose date from the birth date, with catch-up if the child is late.",
+  "vax.how3": "Move any date if needed, and record each dose at the visit.",
+  "vax.setAll": "Plan all vaccines",
+  "vax.setGovernment": "Government programme only",
+  "vax.byDate": "Planned doses by date",
+  "vax.nothingPlanned": "No vaccines planned yet.",
 } as const;
 
 export const vaxAr: Record<keyof typeof vaxEn, string> = {
@@ -104,4 +112,12 @@ export const vaxAr: Record<keyof typeof vaxEn, string> = {
   "vax.give": "سجّل التطعيم",
   "vax.sticker": "{name} كسب ملصق {sticker}. ستراه الأم في كتاب الملصقات.",
   "vax.given": "سُجّلت كجرعة في هذه الزيارة.",
+  "vax.howTitle": "طريقة تخطيط تطعيمات الطفل",
+  "vax.how1": "استخدم مجموعة جاهزة، أو اختر كل تطعيم سيأخذه الطفل.",
+  "vax.how2": "يحسب التطبيق موعد كل جرعة من تاريخ الميلاد، مع جرعات استدراكية إذا تأخر الطفل.",
+  "vax.how3": "غيّر أي موعد عند الحاجة، وسجّل كل جرعة أثناء الزيارة.",
+  "vax.setAll": "تخطيط كل التطعيمات",
+  "vax.setGovernment": "تطعيمات البرنامج الحكومي فقط",
+  "vax.byDate": "الجرعات المخططة حسب التاريخ",
+  "vax.nothingPlanned": "لا توجد تطعيمات مخططة بعد.",
 };

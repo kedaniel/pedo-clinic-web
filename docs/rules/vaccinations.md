@@ -22,6 +22,9 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
    daily receptionist list of what is due in 3 days with a one-tap WhatsApp button per guardian. The button
    opens WhatsApp on the clinic phone with the message written; she presses send.
 8. Reminders carry no diagnosis or medical detail beyond the vaccine or follow-up date.
+9. **Planning a child's vaccines** (Karen chose both, 2026-12-11): a ready set in one tap (all vaccines, or the
+   government programme only), or a tick per vaccine; the planned doses also show as one list by date. A dose
+   recorded before its scheduled day asks the doctor to confirm and shows the due date.
 
 ## Deferred (and why)
 

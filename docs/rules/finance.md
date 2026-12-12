@@ -16,6 +16,10 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
 5. **Expenses**: the doctor and the receptionist record expenses (date, branch, category, amount, note).
    Categories are editable by the doctor.
 6. The **doctor's report** shows income, expenses and net per branch, for a day, a month or any range.
+   The net is called **Profit** and goes below zero when expenses are higher; there is no separate "Loss"
+   (Karen, 2026-12-11).
+7. The report **downloads as a CSV spreadsheet** for the chosen days: totals per branch, discounts with reasons
+   and every expense (Karen chose CSV over an Excel file, 2026-12-11, so no new package).
 
 ## Deferred (and why)
 

@@ -30,6 +30,8 @@ export const visitDetailSchema = z.object({
   on: day,
   openedAt: instant,
   editable: z.boolean(),
+  /** The doctor tapped Finish visit (visits.md 11); notes stay editable while `editable`. */
+  finished: z.boolean(),
   kind: kind.nullable(),
   weightGrams: z.number().nullable(),
   heightMm: z.number().nullable(),

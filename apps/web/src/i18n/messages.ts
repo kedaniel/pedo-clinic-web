@@ -2,6 +2,8 @@
 // Medical facts (names, dates, doses) come from the server as written; only the words around them live here.
 
 import { staffAr, staffEn } from "./staff-messages.ts";
+import { brandAr, brandEn } from "./brand-messages.ts";
+import { visitAr, visitEn } from "./visit-messages.ts";
 import { finAr, finEn } from "./finance-messages.ts";
 import { cardAr, cardEn } from "./card-messages.ts";
 import { growthAr, growthEn } from "./growth-messages.ts";
@@ -23,6 +25,7 @@ export const en = {
   "common.save": "Save",
   "common.cancel": "Cancel",
   "common.back": "Back",
+  "common.chooseDate": "Choose a date",
   "lang.switch": "عربي",
   "signIn.title": "Welcome back",
   "signIn.login": "Mobile number or email",
@@ -55,6 +58,7 @@ export const en = {
   "home.ageYear": "1 year",
   "home.ageYearsMonths": "{y} y {m} m",
   "home.nextUp": "Next up",
+  "home.family": "Coming up for your family",
   "home.nextUpOn": "Next up · {when}",
   "home.heroLabel": "{name} · {age} · {n} of {total}",
   "home.heroTopic": "{topic} at {stage}",
@@ -178,6 +182,8 @@ export const en = {
   "reminders.emailTaken": "This email belongs to another account.",
   "reminders.saved": "Saved.",
   ...staffEn,
+  ...brandEn,
+  ...visitEn,
   ...vaxEn,
   ...finEn,
   ...recEn,
@@ -202,6 +208,7 @@ export const ar: Record<MessageKey, string> = {
   "common.save": "حفظ",
   "common.cancel": "إلغاء",
   "common.back": "رجوع",
+  "common.chooseDate": "اختر تاريخًا",
   "lang.switch": "English",
   "signIn.title": "أهلاً بعودتك",
   "signIn.login": "رقم الموبايل أو البريد الإلكتروني",
@@ -234,6 +241,7 @@ export const ar: Record<MessageKey, string> = {
   "home.ageYear": "سنة",
   "home.ageYearsMonths": "{y:سنة|سنتان|# سنوات|# سنة|# سنة} و{m:شهر|شهران|# شهور|# شهرًا|# شهر}",
   "home.nextUp": "القادم",
+  "home.family": "القادم لأطفالك",
   "home.nextUpOn": "القادم · {when}",
   "home.heroLabel": "{name} · {age} · {n} من {total}",
   "home.heroTopic": "{topic} في عمر {stage}",
@@ -357,6 +365,8 @@ export const ar: Record<MessageKey, string> = {
   "reminders.emailTaken": "هذا البريد مسجّل لحساب آخر.",
   "reminders.saved": "تم الحفظ.",
   ...staffAr,
+  ...brandAr,
+  ...visitAr,
   ...vaxAr,
   ...finAr,
   ...recAr,
