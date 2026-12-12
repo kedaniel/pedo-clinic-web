@@ -96,7 +96,14 @@ export function GiveVaccine({ visit }: { visit: VisitDetail }) {
   const plan = useChildVaccinePlan(visit.childId);
   const { give } = useVaccinePlanEdit(visit.childId);
   const [earned, setEarned] = useState<number | null>(null);
-  if (!visit.editable || !plan.data) return null;
+  // Always on an open visit, even while loading or with nothing due (Karen, 2026-12-12); hidden once locked.
+  if (!visit.editable) return null;
+  if (!plan.data)
+    return (
+      <Card title={t("vax.giveTitle")}>
+        <p className="text-text-muted">{t(plan.isError ? "common.error" : "common.loading")}</p>
+      </Card>
+    );
   const data = plan.data;
   const next = nextDoses(data);
   const error = give.isError ? t(errorCodeOf(give.error) === "CONFLICT" ? "staff.duplicate" : "common.error") : null;

@@ -52,14 +52,16 @@ export function MeasurementsForm({ visit }: { visit: VisitDetail }) {
         <Field label={t("visit.weight")} {...field("weight")} />
         <Field label={t("visit.height")} {...field("height")} />
         <Field label={t("visit.head")} {...field("head")} />
-        <Button
-          type="submit"
-          variant="secondary"
-          pending={update.isPending}
-          disabled={!visit.editable || Object.keys(changes).length === 0}
-        >
-          {t("common.save")}
-        </Button>
+        {visit.editable ? (
+          <Button
+            type="submit"
+            variant="secondary"
+            pending={update.isPending}
+            disabled={!visit.editable || Object.keys(changes).length === 0}
+          >
+            {t("common.save")}
+          </Button>
+        ) : null}
       </div>
       <p className="text-sm text-text-muted">
         {last
