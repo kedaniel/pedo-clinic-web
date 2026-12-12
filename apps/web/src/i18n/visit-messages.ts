@@ -3,6 +3,7 @@
 
 export const visitEn = {
   "visit.noAllergies": "No known allergies",
+  "comment.visibility": "Who sees this note",
   "visit.measurements": "Today's measurements",
   "visit.suggested": "Suggested",
   "visit.finish": "Finish visit",
@@ -23,6 +24,7 @@ export const visitEn = {
 
 export const visitAr: Record<keyof typeof visitEn, string> = {
   "visit.noAllergies": "لا توجد حساسية معروفة",
+  "comment.visibility": "من يرى هذه الملاحظة",
   "visit.measurements": "قياسات اليوم",
   "visit.suggested": "مقترح",
   "visit.finish": "إنهاء الزيارة",

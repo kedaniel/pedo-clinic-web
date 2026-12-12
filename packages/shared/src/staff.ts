@@ -21,6 +21,8 @@ const queueChildSchema = z.object({
 /** Today's visits across every branch, oldest first (roles.md 1, visits.md 1-2). */
 export const queueSchema = z.object({
   today: day,
+  /** Every branch, for the chips (All, then each branch) even when a branch has no visit today. */
+  branches: z.array(named.extend({ id: z.number(), code: z.string() })),
   visits: z.array(
     z.object({
       id: z.number(),

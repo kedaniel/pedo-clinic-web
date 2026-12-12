@@ -9,7 +9,7 @@ import { config } from "../src/lib/config.ts";
 import { db, disconnectDb } from "../src/lib/db.ts";
 import { clinicDayRange } from "../src/lib/days.ts";
 import { createCatalogue } from "./demo/catalogue.ts";
-import { createFamilies, measuresOf } from "./demo/families.ts";
+import { createFamilies, DEMO_CHILD_RENAMES, measuresOf } from "./demo/families.ts";
 import { openTodaysQueue } from "./demo/queue.ts";
 import { assertDemoTarget } from "./demo/guard.ts";
 
@@ -78,6 +78,34 @@ async function ensureSalaries(): Promise<boolean> {
   return true;
 }
 
+/**
+ * The demo staff carry the clinic's real doctor's and receptionist's names (Karen chose to have them in the
+ * public code, 2026-12-12); their demo emails stay, so they are still recognised as demo accounts.
+ */
+const STAFF_NAMES = {
+  doctor: { email: "doctor@demo.pedo.test", name: "Dr. Samuel" },
+  receptionist: { email: "reception@demo.pedo.test", name: "Eman" },
+} as const;
+
+/** Renames staff and children in a database loaded before the names changed. Returns how many rows changed. */
+async function ensureDemoNames(): Promise<number> {
+  let changed = 0;
+  for (const s of Object.values(STAFF_NAMES)) {
+    changed += (
+      await db().user.updateMany({ where: { email: s.email, NOT: { name: s.name } }, data: { name: s.name } })
+    ).count;
+  }
+  for (const c of DEMO_CHILD_RENAMES) {
+    changed += (
+      await db().child.updateMany({
+        where: { nameEn: c.from, guardians: { some: { guardian: { name: { startsWith: "Demo " } } } } },
+        data: { nameAr: c.nameAr, nameEn: c.nameEn },
+      })
+    ).count;
+  }
+  return changed;
+}
+
 const today = () => dayInZone(new Date(), config().clinicTimeZone);
 
 async function main(): Promise<void> {
@@ -90,11 +118,12 @@ async function main(): Promise<void> {
     console.log(`This database already has clinic data. Opened ${opened} visits in today's queue.`);
     console.log(`Added demo length and head to ${measured} weighed visits.`);
     if (await ensureSalaries()) console.log("Added the Salaries expense category with one demo salary.");
+    console.log(`Renamed ${await ensureDemoNames()} demo staff and children.`);
     return;
   }
   const staff = {
-    doctorId: await staffAccount("doctor@demo.pedo.test", "Demo Doctor", "DOCTOR"),
-    receptionistId: await staffAccount("reception@demo.pedo.test", "Demo Receptionist", "RECEPTIONIST"),
+    doctorId: await staffAccount(STAFF_NAMES.doctor.email, STAFF_NAMES.doctor.name, "DOCTOR"),
+    receptionistId: await staffAccount(STAFF_NAMES.receptionist.email, STAFF_NAMES.receptionist.name, "RECEPTIONIST"),
   };
   const guardians = await db().$transaction(
     async (tx) => {

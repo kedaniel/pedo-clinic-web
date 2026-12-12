@@ -67,7 +67,7 @@ function DocRow({ doc, onEdit, onReplace }: { doc: Doc; onEdit: () => void; onRe
   );
 }
 
-function DocumentsBody({ visitId, ctx }: { visitId: number; ctx: VisitDocuments }) {
+function DocumentsBody({ visitId, ctx, locked }: { visitId: number; ctx: VisitDocuments; locked: boolean }) {
   const { t } = useLang();
   const [target, setTarget] = useState<FormTarget | null>(null);
   const medicinesReady = useMedicineOptions("", true).data !== undefined;
@@ -86,24 +86,27 @@ function DocumentsBody({ visitId, ctx }: { visitId: number; ctx: VisitDocuments 
           />
         ))}
       </ol>
-      <div className="flex flex-wrap gap-2">
-        <Button onClick={() => setTarget({ kind: "PRESCRIPTION", edit: null, replaces: null })}>
-          {t("doc.newRx")}
-        </Button>
-        <Button variant="secondary" onClick={() => setTarget({ kind: "SCHOOL_REPORT", edit: null, replaces: null })}>
-          {t("doc.newReport")}
-        </Button>
-      </div>
+      {locked ? null : (
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => setTarget({ kind: "PRESCRIPTION", edit: null, replaces: null })}>
+            {t("doc.newRx")}
+          </Button>
+          <Button variant="secondary" onClick={() => setTarget({ kind: "SCHOOL_REPORT", edit: null, replaces: null })}>
+            {t("doc.newReport")}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
 
-export function DocumentsCard({ visitId }: { visitId: number }) {
+/** `locked`: the visit is past its 24 hours, so no new document; a locked one can still be replaced (visits.md 7). */
+export function DocumentsCard({ visitId, locked = false }: { visitId: number; locked?: boolean }) {
   const { t } = useLang();
   const query = useVisitDocuments(visitId);
   return (
     <Card title={t("doc.title")}>
-      <Async query={query}>{(ctx) => <DocumentsBody visitId={visitId} ctx={ctx} />}</Async>
+      <Async query={query}>{(ctx) => <DocumentsBody visitId={visitId} ctx={ctx} locked={locked} />}</Async>
     </Card>
   );
 }

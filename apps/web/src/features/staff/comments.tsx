@@ -44,13 +44,21 @@ function VisibilityPicker({ value, onChange }: { value: Visibility; onChange: (v
   ] as const;
   return (
     <fieldset className="flex flex-wrap gap-2">
-      <legend className="sr-only">{t("comment.body")}</legend>
+      <legend className="sr-only">{t("comment.visibility")}</legend>
       {options.map((o) => (
         <label
           key={o.v}
           className={`flex min-h-11 cursor-pointer items-center rounded-control px-4 font-extrabold ${value === o.v ? "bg-primary text-on-primary" : "bg-surface-sunken"}`}
         >
-          <input type="radio" className="sr-only" checked={value === o.v} onChange={() => onChange(o.v)} />
+          <input
+            type="radio"
+            name="comment-visibility"
+            value={o.v}
+            aria-label={o.label}
+            className="sr-only"
+            checked={value === o.v}
+            onChange={() => onChange(o.v)}
+          />
           {o.label}
         </label>
       ))}
@@ -246,16 +254,19 @@ export function Comments({ visit }: { visit: VisitDetail }) {
             ))}
           </ol>
         )}
-        <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_16rem]">
-          <Composer
-            visit={visit}
-            correctsId={correctsId}
-            onClearCorrection={() => setCorrectsId(null)}
-            draft={draft}
-            onDraft={setDraft}
-          />
-          <MotherPreview visit={visit} draft={{ body: draft.body, shared: draft.visibility === "SHARED" }} />
-        </div>
+        {/* A locked visit takes only a correction note (visits.md 5; Karen, 2026-12-12). */}
+        {visit.editable || correctsId ? (
+          <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_16rem]">
+            <Composer
+              visit={visit}
+              correctsId={correctsId}
+              onClearCorrection={() => setCorrectsId(null)}
+              draft={draft}
+              onDraft={setDraft}
+            />
+            <MotherPreview visit={visit} draft={{ body: draft.body, shared: draft.visibility === "SHARED" }} />
+          </div>
+        ) : null}
       </div>
     </Card>
   );

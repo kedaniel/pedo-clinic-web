@@ -87,14 +87,14 @@ function VisitBody({ visit }: { visit: VisitDetail }) {
         <MeasurementsForm visit={visit} />
       </Card>
       <Comments visit={visit} />
-      <DocumentsCard visitId={visit.id} />
+      <DocumentsCard visitId={visit.id} locked={!visit.editable} />
       <GiveVaccine visit={visit} />
       {fee.status === "UNMARKED" ? null : (
         <Card>
           <FollowUpForm visit={visit} fee={fee} />
         </Card>
       )}
-      <FinishVisit visit={visit} />
+      {visit.editable || visit.finished ? <FinishVisit visit={visit} /> : null}
     </>
   );
 }

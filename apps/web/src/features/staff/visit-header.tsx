@@ -5,7 +5,7 @@ import type { ChildVaccinePlan, VisitDetail } from "@pedo/shared";
 import { useChildProfile } from "../../hooks/use-guardian.ts";
 import { useChildVaccinePlan } from "../../hooks/use-vaccines.ts";
 import { useChildVisits } from "../../hooks/use-visits.ts";
-import { formatDay, useLang, type T } from "../../i18n/i18n.ts";
+import { formatDay, isolate, useLang, type T } from "../../i18n/i18n.ts";
 import { isWeightStale } from "./models.ts";
 import { ChildRow, SafetyChips } from "./parts.tsx";
 import { VisitKind } from "./visit-kind.tsx";
@@ -44,7 +44,8 @@ function weightOf(visit: VisitDetail, t: T, lang: "ar" | "en"): string {
   return t("header.none");
 }
 
-function vaccinesOf(plan: ChildVaccinePlan | undefined, t: T, lang: "ar" | "en"): string {
+/** The vaccine summary; `short` is the phone's "Next: MMR · 12 Feb" (Karen, 2026-12-12). */
+function vaccinesOf(plan: ChildVaccinePlan | undefined, t: T, lang: "ar" | "en", short = false): string {
   if (!plan) return "…";
   const doses = plan.products.filter((p) => p.planned).flatMap((p) => p.doses.map((d) => ({ name: p.name, d })));
   const given = doses.filter((x) => x.d.status === "GIVEN").length;
@@ -53,8 +54,10 @@ function vaccinesOf(plan: ChildVaccinePlan | undefined, t: T, lang: "ar" | "en")
   const next = doses
     .filter((x) => (x.d.status === "DUE" || x.d.status === "UPCOMING") && x.d.on)
     .sort((a, b) => (a.d.on ?? "").localeCompare(b.d.on ?? ""))[0];
+  if (short && next?.d.on)
+    return t("header.vaxNextShort", { name: isolate(next.name), day: formatDay(lang, next.d.on, false) });
   return next?.d.on
-    ? t("header.vaxNext", { given, name: next.name, day: formatDay(lang, next.d.on) })
+    ? t("header.vaxNext", { given, name: isolate(next.name), day: formatDay(lang, next.d.on) })
     : t("header.vaxGiven", { given });
 }
 
@@ -95,6 +98,7 @@ function PatientBar({ visit }: { visit: VisitDetail }) {
           className={`text-sm font-extrabold md:hidden ${stale ? "rounded-control bg-attention px-2 text-on-attention" : ""}`}
         >
           {weight}
+          {stale ? ` · ${t("header.weighToday")}` : ""}
         </span>
         <p className="text-base text-text-muted max-md:hidden">
           {t("visit.title", { day: formatDay(lang, visit.on) })} ·{" "}
@@ -102,11 +106,15 @@ function PatientBar({ visit }: { visit: VisitDetail }) {
         </p>
       </div>
       {child.data ? <SafetyChips child={child.data} /> : null}
-      <p className="truncate text-sm text-text-muted md:hidden">
-        {facts.map((f) => `${f.label}: ${f.value}`).join(" · ")}
+      <p className="text-sm text-text-muted md:hidden">
+        {vaccinesOf(plan.data, t, lang, true)} · {facts[1]?.label}: {facts[1]?.value}
       </p>
       <div className="grid grid-cols-3 gap-3 rounded-card bg-surface px-4 py-3 max-md:hidden">
-        <Fact label={t("header.weight")} value={weight} amber={stale} />
+        <Fact
+          label={t("header.weight")}
+          value={stale ? `${weight} · ${t("header.weighToday")}` : weight}
+          amber={stale}
+        />
         {facts.map((f) => (
           <Fact key={f.label} label={f.label} value={f.value} />
         ))}

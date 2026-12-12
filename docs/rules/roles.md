@@ -5,7 +5,8 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
 ## Rulings
 
 1. **One doctor** works in all three branches and sees every child. Built so a second doctor can be added
-   later. (His real name is entered in the live app only, never in this public repo.)
+   later. The demo doctor is "Dr. Samuel" and the demo receptionist "Eman": Karen chose on 2026-12-12 to put
+   these two names in the public code (`DECISIONS.md` 44). Patients stay fake.
 2. **One admin account, run by the receptionist.** It registers children and sends invitations in every branch.
    It never sees visit comments or finance totals. It sees the bill it collects (`docs/rules/finance.md`).
    It reads each child's vaccine schedule (no notes, no money) to print the vaccine card with the invitation QR
