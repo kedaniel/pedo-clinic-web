@@ -1,6 +1,7 @@
 // Contracts for the guardian's screens (plan A). The server answers in these shapes; clients parse with them.
 // Days are "YYYY-MM-DD" in the clinic time zone; "today" always comes from the server (docs/rules/time.md 1).
 import { z } from "zod";
+import { doseLineSchema } from "./rx-text.ts";
 import { FOOD_CODES } from "./foods.ts";
 
 const day = z.iso.date();
@@ -63,7 +64,14 @@ export const printableDocumentSchema = documentRefSchema.extend({
   reportText: z.string().nullable(),
   notes: z.string().nullable(),
   items: z.array(
-    z.object({ position: z.number(), tradeName: z.string(), strength: z.string(), instructions: z.string() }),
+    z.object({
+      position: z.number(),
+      tradeName: z.string(),
+      strength: z.string(),
+      /** Written in the print language by doseLineText; null on lines from before 2026-12-12. */
+      dose: doseLineSchema.nullable(),
+      instructions: z.string(),
+    }),
   ),
 });
 

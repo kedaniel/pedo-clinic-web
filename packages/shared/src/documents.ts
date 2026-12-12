@@ -1,12 +1,15 @@
 // Contracts for the doctor's prescriptions and school reports (plan B4, docs/rules/visits.md 6-9,
 // medicines.md 3-6). Warnings over a maximum or on an allergy are acknowledged, never blocking (DECISIONS.md 15).
 import { z } from "zod";
+import { DURATION_KINDS } from "./rx-text.ts";
 
 const day = z.iso.date();
 const instant = z.iso.datetime();
 const language = z.enum(["AR", "EN"]);
 const kind = z.enum(["PRESCRIPTION", "SCHOOL_REPORT"]);
 const mg = z.number().positive().max(100_000);
+const durationKind = z.enum(DURATION_KINDS);
+const doseUnit = z.enum(["ML", "DROP", "TABLET", "SUPPOSITORY"]);
 
 const itemSchema = z.object({
   position: z.number(),
@@ -15,6 +18,16 @@ const itemSchema = z.object({
   strength: z.string(),
   doseMg: z.number().nullable(),
   suggestedDoseMg: z.number().nullable(),
+  /** The amount in its unit; null on a fixed-dose line and on lines written before 2026-12-12. */
+  doseAmount: z.number().nullable(),
+  doseUnit: doseUnit.nullable(),
+  /** The medicine's fixed dose ("1 sachet") for a form "other" line. */
+  fixedDose: z.string().nullable(),
+  /** Null on lines written before 2026-12-12, whose instructions are the whole line. */
+  dosesPerDay: z.number().nullable(),
+  durationKind: durationKind.nullable(),
+  durationDays: z.number().nullable(),
+  /** The doctor's extra instructions, printed under the dose line the app writes. */
   instructions: z.string(),
   maxDoseAcknowledged: z.boolean(),
   allergyAcknowledged: z.boolean(),
@@ -47,11 +60,14 @@ export const visitDocumentsSchema = z.object({
 
 const itemRequest = z.object({
   medicineId: z.number().int().positive(),
-  doseMg: mg.nullable(),
+  /** In the medicine's unit (ml, drops, tablets, suppositories); null for a fixed-dose medicine. The server works out the mg. */
+  doseAmount: z.number().positive().max(1000).nullable(),
   suggestedDoseMg: mg.nullable(),
   /** How many doses a day, to check the daily maximum. */
   dosesPerDay: z.number().int().min(1).max(12),
-  instructions: z.string().trim().min(1).max(300),
+  durationKind,
+  durationDays: z.number().int().min(1).max(365).nullable(),
+  instructions: z.string().trim().max(300),
   /** The doctor saw the warning and keeps the dose (medicines.md 3) or the medicine (medicines.md 6). */
   acknowledgeMaxDose: z.boolean().default(false),
   acknowledgeAllergy: z.boolean().default(false),
@@ -59,12 +75,18 @@ const itemRequest = z.object({
 
 const notes = z.string().trim().max(2000).nullable();
 
+/** A number of days goes with "DAYS" only. */
+const lineDuration = (i: z.infer<typeof itemRequest>) => (i.durationKind === "DAYS") === (i.durationDays !== null);
+
 export const documentRequestSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("PRESCRIPTION"),
     language,
     notes,
-    items: z.array(itemRequest).min(1).max(20),
+    items: z
+      .array(itemRequest.refine(lineDuration, { message: "durationDays goes with DAYS only", path: ["durationDays"] }))
+      .min(1)
+      .max(20),
     replacesId: z.number().int().positive().optional(),
   }),
   z.object({
