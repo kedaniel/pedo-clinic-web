@@ -42,6 +42,7 @@ export async function seedClinic(): Promise<Record<string, number>> {
     if (code && g.active) await acceptInvite(code, PASSWORD);
   }
   const ids: Record<string, number> = {};
-  for (const c of await db().child.findMany()) ids[c.nameEn!] = c.id;
+  // Keyed by first name ("Ali"), so the tests read the same since names carry the father's name.
+  for (const c of await db().child.findMany()) ids[c.nameEn!.split(" ")[0]!] = c.id;
   return ids;
 }

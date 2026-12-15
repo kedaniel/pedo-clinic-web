@@ -14,13 +14,13 @@ import { noContent, ok } from "../lib/http/respond.ts";
 import { createMedicine, importMedicines, setMedicineActive, updateMedicine } from "../lib/medicines/manage.ts";
 import { requireCapability } from "../lib/permissions/gates.ts";
 import { searchMedicines, type MedicineScope } from "../lib/queries/medicines.ts";
-import { listQueue } from "../lib/queries/queue.ts";
+import { listBranches, listQueue } from "../lib/queries/queue.ts";
 
 export const clinicRouter = Router();
 
 clinicRouter.get("/queue", ...requireCapability("visit.readClinical"), async (_req, res) => {
   const today = clinicToday();
-  ok<Queue>(res, { today, visits: await listQueue(today) });
+  ok<Queue>(res, { today, branches: await listBranches(), visits: await listQueue(today) });
 });
 
 clinicRouter.get("/medicines", ...requireCapability("medicine.manage"), async (req, res) => {

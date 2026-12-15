@@ -78,6 +78,16 @@ export function childName(lang: Lang, child: { nameAr: string; nameEn: string | 
   return lang === "en" && child.nameEn ? child.nameEn : child.nameAr;
 }
 
+/** The first name alone ("Ali" of "Ali Mina"), for friendly sentences such as "Ali was within the usual range". */
+export function childFirstName(lang: Lang, child: { nameAr: string; nameEn: string | null }): string {
+  return childName(lang, child).split(" ")[0] ?? "";
+}
+
+/** Keeps a Latin name in one piece inside an Arabic sentence (Unicode first-strong isolate). */
+export function isolate(text: string): string {
+  return `\u2068${text}\u2069`;
+}
+
 /** Piastres as Egyptian pounds ("EGP 500", "500 ج.م."), with piastres only when there are any. */
 export function formatMoney(lang: Lang, piastres: number): string {
   return new Intl.NumberFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {

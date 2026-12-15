@@ -29,6 +29,9 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
     from waiting to in room; the desk sees the status. Visit types marked urgent show an "Urgent" badge.
 11. **Finish visit** (Karen, 2026-12-11): one button at the end of the visit screen marks the child as seen, so
     the desk shows the bill is ready. It does not lock anything: notes and documents keep their 24-hour window.
+12. **Locked visit screen** (Karen, 2026-12-12): after 24 hours the visit is read-only. A banner says why. Notes,
+    measurements, new documents, vaccines and Finish are hidden; view and print stay, and so do a correction
+    note (rule 5) and replacing a document (rule 7), which Karen chose to keep.
 
 ## Deferred (and why)
 

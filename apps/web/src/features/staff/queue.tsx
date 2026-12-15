@@ -92,7 +92,7 @@ function QueueBody({ queue }: { queue: Queue }) {
   const { lang, t } = useLang();
   const chosen = useSelectedBranch();
   const [filter, setFilter] = useState<QueueFilter | null>(null);
-  const branches = [...new Map(queue.visits.map((v) => [v.branch.id, v.branch])).values()];
+  const branches = queue.branches;
   const branch = branches.find((b) => b.id === chosen?.id) ?? null;
   const inBranch = queue.visits.filter((v) => branch === null || v.branch.id === branch.id);
   const shown = inBranch.filter((v) => matchesFilter(v, filter));

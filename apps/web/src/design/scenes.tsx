@@ -102,21 +102,3 @@ export function CardPicture({ art, size = 72 }: { art: CardArt; size?: number })
     </svg>
   );
 }
-
-/** The shield on the "next up" card. */
-export function ShieldBadge() {
-  return (
-    <svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true" className="shrink-0">
-      <circle cx="32" cy="32" r="30" className="fill-surface stroke-surface-sunken" strokeWidth="2" />
-      <path d="M32 12l16 6v11c0 11-7 18-16 21-9-3-16-10-16-21V18z" className="fill-sticker" />
-      <path
-        d="M25 32l5 5 10-11"
-        className="stroke-surface"
-        strokeWidth="4"
-        fill="none"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}

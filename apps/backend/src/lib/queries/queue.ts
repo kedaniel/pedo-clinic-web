@@ -41,3 +41,8 @@ export async function listQueue(day: string): Promise<Queue["visits"]> {
     child: { ...child, birthDate: dayOf(birthDate), allergyCount: _count.allergies },
   }));
 }
+
+/** Every branch, so the queue shows all branch chips even on a quiet day (Karen, 2026-12-12). */
+export async function listBranches(): Promise<Queue["branches"]> {
+  return db().branch.findMany({ select: { id: true, code: true, nameAr: true, nameEn: true }, orderBy: { id: "asc" } });
+}
