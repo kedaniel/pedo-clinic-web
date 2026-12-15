@@ -57,13 +57,13 @@ export type LineWarning = { kind: "ALLERGY" } | { kind: "OVER_MAX_SINGLE" | "OVE
 export function lineWarnings(
   medicine: LineMedicine,
   doseMg: number | null,
-  dosesPerDay: number,
+  timesPerDay: number,
   allergies: { medicineId: number; group: string }[],
 ): LineWarning[] {
   const out: LineWarning[] = [];
   if (allergies.some((a) => a.medicineId === medicine.id || a.group === medicine.group)) out.push({ kind: "ALLERGY" });
   if (doseMg === null) return out;
-  const { warnings } = checkDose(doseMg, { ...medicine, dosesPerDay });
+  const { warnings } = checkDose(doseMg, { ...medicine, timesPerDay });
   if (warnings.includes("OVER_MAX_SINGLE")) out.push({ kind: "OVER_MAX_SINGLE", max: medicine.maxSingleDoseMg! });
   if (warnings.includes("OVER_MAX_DAILY")) out.push({ kind: "OVER_MAX_DAILY", max: medicine.maxDailyDoseMg! });
   return out;

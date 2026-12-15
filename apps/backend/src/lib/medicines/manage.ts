@@ -1,4 +1,4 @@
-// The doctor adds and edits his medicines and imports his spreadsheet once (medicines.md 2). A group is
+// The doctor adds and edits his medicines, switches them off, and imports his spreadsheet (medicines.md 2, 12, 13). A group is
 // found by name or created. The same trade name and strength is the same medicine, so a re-import updates it.
 import { ErrorCode, parseMedicinesCsv, type ImportResult, type MedicineInput } from "@pedo/shared";
 import type { Prisma } from "../../generated/prisma/client.ts";
@@ -44,6 +44,12 @@ export async function updateMedicine(id: number, input: MedicineInput): Promise<
     if (duplicate(err)) throw new ApiError(ErrorCode.CONFLICT, "This trade name and strength already exist.");
     throw err;
   }
+}
+
+/** Inactive instead of deleted, so old prescriptions keep the medicine (medicines.md 13). */
+export async function setMedicineActive(id: number, active: boolean): Promise<void> {
+  const { count } = await db().medicine.updateMany({ where: { id }, data: { active } });
+  if (count === 0) throw notFound("Medicine");
 }
 
 /** Imports every good row (create or update by trade name and strength); bad rows come back with line numbers. */

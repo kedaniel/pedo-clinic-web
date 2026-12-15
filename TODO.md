@@ -10,6 +10,8 @@ Each item says why it waits. Remove it when done, in the same PR.
 
 ## Waiting on Karen
 
+- **[KAREN] After merging the prescriptions PR**: run "Migrate production" (`20261212120000_prescription_rules`),
+  then complete each existing medicine on the Medicines page (it shows "Incomplete" until then).
 - **[KAREN] After merging the review-fixes PR**: run "Migrate production" (visit reason and status,
   `20261210150000_visit_reason_status`), then "Load demo data into production" (adds the Salaries category).
 - **[DOCTOR] Review the guide tips** in `apps/web/src/features/guardian/guide-tips.ts` before launch (drafts).
@@ -34,6 +36,9 @@ Each item says why it waits. Remove it when done, in the same PR.
   Until then each channel says "not available yet" and the daily workflow skips.
 
 ## Deferred engineering (add with the first feature that needs it)
+
+- Drop the old per-dose column `Medicine.dosePerKgMg` (plan RX): no code reads it since
+  `20261212120000_prescription_rules`; a later migration removes it once that one is in production.
 
 - Emailed password-reset link for guardians who gave an email (roles.md 6): the email sender exists now
   (`apps/backend/src/lib/reminders/channels.ts`); the request route and screen are still to do.

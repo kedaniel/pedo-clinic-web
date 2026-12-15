@@ -81,6 +81,7 @@ export const ROUTE_GATES: Record<string, Gate> = {
   "GET /medicines": "medicine.manage",
   "POST /medicines": "medicine.manage",
   "PUT /medicines/:id": "medicine.manage",
+  "PUT /medicines/:id/active": "medicine.manage",
   "POST /medicines/import": "medicine.manage",
   "GET /children/:id/visits": "visit.readClinical",
   "GET /visits/:id": "visit.readClinical",

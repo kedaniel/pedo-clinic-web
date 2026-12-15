@@ -1,6 +1,6 @@
 # Medicines, dosing and allergies rulings
 
-Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
+Status: Ruled on 2026-12-06 (grill-me session), 9-14 added on 2026-12-12 · Owner: Karen
 
 ## Rulings
 
@@ -19,6 +19,27 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
 7. **Chronic diseases** (for example diabetes, bronchial asthma) are recorded on the profile by the doctor.
 8. **First-foods checklist**: guardians tick the foods their baby has tried (for example egg, peanut, fish, cow
    milk), with the date; the doctor sees it next to the allergy banner.
+9. **Medicine record** (Karen, 2026-12-12): trade name, optional Arabic name (for searching in Arabic letters),
+   generic name, group, form (syrup, drops, tablet, suppository, or other), strength as numbers (mg, and ml for
+   syrups and drops), default times per day, optional default duration in days, and an optional Arabic usage note.
+   Drops also have drops per ml (20 unless changed).
+10. **Dose rule**: the dose per kg is **per day**, divided by the times per day. Every syrup, drops, tablet and
+    suppository has a dose per kg per day, a maximum single dose and a maximum daily dose. A medicine with no
+    weight rule (ORS, creams, inhalers) has form "other" and a **fixed dose** written as text ("1 sachet").
+11. **Rounding** of the suggested dose: syrups to 0.5 ml, drops to a whole drop, tablets to a half tablet,
+    suppositories to a whole one. The maximum warnings are checked on the rounded dose. A dose that rounds to
+    nothing is not suggested.
+12. **CSV import** checks every row and lists each failed row with its reason in the app's language. A row with a
+    missing strength or dose rule is never imported. New columns go at the end; the dose column is renamed
+    `dose_per_kg_day_mg` so an old sheet written per dose cannot be imported by mistake.
+13. **Inactive, never deleted**: an inactive medicine is hidden from the picker, listed under an "Inactive" filter
+    and can be switched back on. Old prescriptions keep it. A medicine missing the new fields is "incomplete" and
+    stays out of the picker until the doctor fills it in.
+14. **Prescription lines**: a type-to-filter picker shows trade name, strength, form and group. Times per day and
+    duration (a number of days, "when needed" or "until finished") start from the medicine's defaults and can be
+    changed. Lines can be removed and moved up or down. The app writes the dose line (amount, times per day,
+    duration) in the print language; the doctor edits the amount, times and duration, and adds extra instructions,
+    which start with the usage note.
 
 ## Deferred (and why)
 

@@ -24,12 +24,15 @@ before(async () => {
 const data = (r: { body: unknown }) => (r.body as { data: unknown }).data;
 const send = (method: string, path: string, body?: unknown, who = "doctor") => call(method, path, body, tokens[who]);
 const docs = async () => visitDocumentsSchema.parse(data(await send("GET", `/visits/${visitId}/documents`)));
-const line = (medicine: string, doseMg: number | null, extra = {}) => ({
+/** A line by amount in the medicine's unit (ml for the demo syrups); the server works out the mg. */
+const line = (medicine: string, doseAmount: number | null, extra = {}) => ({
   medicineId: meds[medicine],
-  doseMg,
-  suggestedDoseMg: doseMg,
+  doseAmount,
+  suggestedDoseMg: null,
   dosesPerDay: 3,
-  instructions: "5 ml every 8 hours for 5 days",
+  durationKind: "DAYS",
+  durationDays: 5,
+  instructions: "",
   ...extra,
 });
 const rx = (items: unknown[], extra = {}) => ({
@@ -42,12 +45,16 @@ const rx = (items: unknown[], extra = {}) => ({
 
 test("an allergy-group match and an over-maximum dose need the doctor's acknowledgement", async () => {
   const path = `/visits/${visitId}/documents`;
-  assert.equal((await send("POST", path, rx([line("Demo-Amox", 100)]))).status, 409, "Nour is allergic to amoxicillin");
-  assert.equal((await send("POST", path, rx([line("Demo-Para", 900)]))).status, 409, "over the single maximum");
+  assert.equal((await send("POST", path, rx([line("Demo-Amox", 2)]))).status, 409, "Nour is allergic to amoxicillin");
+  assert.equal(
+    (await send("POST", path, rx([line("Demo-Para", 37.5)]))).status,
+    409,
+    "900 mg: over the single maximum",
+  );
   const ok = await send(
     "POST",
     path,
-    rx([line("Demo-Amox", 100, { acknowledgeAllergy: true }), line("Demo-Para", 900, { acknowledgeMaxDose: true })]),
+    rx([line("Demo-Amox", 2, { acknowledgeAllergy: true }), line("Demo-Para", 37.5, { acknowledgeMaxDose: true })]),
   );
   assert.equal(ok.status, 201);
   const doc = (await docs()).documents.find((d) => d.id === (data(ok) as { id: number }).id)!;
@@ -57,6 +64,14 @@ test("an allergy-group match and an over-maximum dose need the doctor's acknowle
       [true, false],
       [false, true],
     ],
+  );
+  assert.deepEqual(
+    doc.items.map((i) => [i.doseAmount, i.doseUnit, i.doseMg]),
+    [
+      [2, "ML", 100],
+      [37.5, "ML", 900],
+    ],
+    "the server works out the mg from the strength",
   );
   const listing = await docs();
   assert.ok(listing.medicineAllergies.length > 0);
@@ -86,6 +101,39 @@ test("edit for 24 hours, then only a replacement; guardians see the final one wi
   assert.equal(printable.status, 200);
   assert.ok(!JSON.stringify(data(printable)).includes("doseMg"), "no dose calculation for guardians");
   printableDocumentSchema.parse(data(await send("GET", `/documents/${newId}`)));
+});
+
+test("fixed doses, missing amounts, durations and incomplete medicines", async () => {
+  const path = `/visits/${visitId}/documents`;
+  const ors = line("Demo-ORS", null, { durationKind: "UNTIL_FINISHED", durationDays: null });
+  assert.equal((await send("POST", path, rx([ors]))).status, 201, "a fixed-dose medicine takes no amount");
+  assert.equal((await send("POST", path, rx([{ ...ors, doseAmount: 1 }]))).status, 409);
+  assert.equal((await send("POST", path, rx([line("Demo-Cetri", null)]))).status, 409, "a syrup needs its amount");
+  const prn = line("Demo-Para Supp", 1, { durationKind: "WHEN_NEEDED" });
+  assert.equal((await send("POST", path, rx([prn]))).status, 400, "days go with DAYS only");
+  const created = await send("POST", path, rx([{ ...prn, durationDays: null }]));
+  assert.equal(created.status, 201);
+  const printable = printableDocumentSchema.parse(
+    data(await send("GET", `/documents/${(data(created) as { id: number }).id}`)),
+  );
+  assert.deepEqual(printable.items[0]!.dose, {
+    amount: 1,
+    unit: "SUPPOSITORY",
+    fixedDose: null,
+    timesPerDay: 3,
+    durationKind: "WHEN_NEEDED",
+    durationDays: null,
+  });
+  const old = await db().medicine.create({
+    data: {
+      genericName: "Old",
+      tradeName: "Demo-Old",
+      strength: "1 mg",
+      groupId: (await db().medicineGroup.findFirstOrThrow()).id,
+    },
+  });
+  const incomplete = { ...line("Demo-Cetri", 1), medicineId: old.id };
+  assert.equal((await send("POST", path, rx([incomplete]))).status, 409, "complete it on the Medicines page first");
 });
 
 test("a school report needs its text; the receptionist cannot write documents", async () => {

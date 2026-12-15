@@ -19,7 +19,7 @@ const KINDS = [
 function MedicinePicker({ value, onChange }: { value: number | null; onChange: (id: number) => void }) {
   const { t } = useLang();
   const [text, setText] = useState("");
-  const options = useMedicineOptions(text);
+  const options = useMedicineOptions(text, "active");
   return (
     <div className="grid gap-2">
       <Field label={t("staff.pickMedicine")} type="search" value={text} onChange={(e) => setText(e.target.value)} />

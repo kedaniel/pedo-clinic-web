@@ -149,9 +149,14 @@ async function salmaWithPrescription(ctx: Ctx): Promise<number> {
       documentId: doc.id,
       position: 1,
       medicineId: amox.id,
-      doseMg: 355,
-      suggestedDoseMg: 355,
-      instructions: "7 مل كل 12 ساعة لمدة 7 أيام",
+      doseMg: 350,
+      suggestedDoseMg: 350,
+      doseAmount: 7,
+      doseUnit: "ML",
+      dosesPerDay: 2,
+      durationKind: "DAYS",
+      durationDays: 7,
+      instructions: "يرج جيدًا قبل الاستعمال، ويحفظ في الثلاجة",
     },
   });
   await ctx.tx.foodTried.createMany({

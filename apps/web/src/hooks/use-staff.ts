@@ -6,6 +6,7 @@ import {
   queueSchema,
   recentChildrenSchema,
   type AddAllergyRequest,
+  type Medicine,
   type MedicineInput,
 } from "@pedo/shared";
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -51,14 +52,24 @@ export function useRecentChildren() {
   });
 }
 
-/** The medicines pick list (30 matches), or the whole managed list with `all`. */
-export function useMedicineOptions(text: string, all = false) {
+/** Which medicines: the prescription picker (30 ready matches), or the managed list's active or inactive ones. */
+type MedicineList = "picker" | "active" | "inactive";
+
+export function useMedicineOptions(text: string, list: MedicineList = "picker") {
   const q = text.trim();
   return useQuery({
-    queryKey: queryKeys.medicines(q, all),
-    queryFn: () => apiGet(medicineListSchema, `/medicines?q=${encodeURIComponent(q)}${all ? "&all=1" : ""}`),
+    queryKey: queryKeys.medicines(q, list),
+    queryFn: () =>
+      apiGet(medicineListSchema, `/medicines?q=${encodeURIComponent(q)}${list === "picker" ? "" : `&list=${list}`}`),
     placeholderData: keepPreviousData,
   });
+}
+
+/** Every medicine, active or not, so an existing prescription opens with the medicines it was written with. */
+export function useEveryMedicine(): Medicine[] | undefined {
+  const active = useMedicineOptions("", "active").data;
+  const inactive = useMedicineOptions("", "inactive").data;
+  return active && inactive ? [...active.medicines, ...inactive.medicines] : undefined;
 }
 
 const created = z.object({ id: z.number() });
@@ -96,6 +107,11 @@ export function useMedicineEdit() {
     save: useMutation({
       mutationFn: ({ id, input }: { id: number | null; input: MedicineInput }) =>
         id ? apiSend(z.undefined(), "PUT", `/medicines/${id}`, input) : apiSend(created, "POST", "/medicines", input),
+      onSuccess: refresh,
+    }),
+    setActive: useMutation({
+      mutationFn: ({ id, active }: { id: number; active: boolean }) =>
+        apiSend(z.undefined(), "PUT", `/medicines/${id}/active`, { active }),
       onSuccess: refresh,
     }),
     importCsv: useMutation({

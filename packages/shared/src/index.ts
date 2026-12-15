@@ -71,15 +71,27 @@ export { freeFollowUpUntil, isFreeFollowUp, lastPaidVisitDay } from "./rules/fol
 export {
   importRequestSchema,
   importResultSchema,
-  MEDICINE_CSV_COLUMNS,
+  MEDICINE_FORMS,
+  medicineActiveRequestSchema,
   medicineInputSchema,
+  medicineIssue,
   medicineListSchema,
-  parseMedicinesCsv,
 } from "./medicines.ts";
-export type { ImportResult, Medicine, MedicineInput, MedicineList } from "./medicines.ts";
+export type {
+  ImportResult,
+  Medicine,
+  MedicineFormKind,
+  MedicineInput,
+  MedicineIssue,
+  MedicineList,
+} from "./medicines.ts";
+export { MEDICINE_CSV_COLUMNS, parseMedicinesCsv } from "./medicines-csv.ts";
+export { DURATION_KINDS, doseLineText } from "./rx-text.ts";
+export type { DoseLine, DurationKind } from "./rx-text.ts";
 export { documentRequestSchema, visitDocumentsSchema } from "./documents.ts";
 export type { DocumentRequest, VisitDocuments } from "./documents.ts";
-export { checkDose, matchesAllergy, suggestDose } from "./rules/dose.ts";
+export { checkDose, doseUnitOf, matchesAllergy, mgOfAmount, suggestDose } from "./rules/dose.ts";
+export type { DoseSuggestion } from "./rules/dose.ts";
 export {
   childVaccinePlanSchema,
   diseaseRequestSchema,

@@ -842,6 +842,14 @@
     },
     {
       "table_name": "Medicine",
+      "column_name": "active",
+      "data_type": "boolean",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "true"
+    },
+    {
+      "table_name": "Medicine",
       "column_name": "createdAt",
       "data_type": "timestamp with time zone",
       "datetime_precision": 3,
@@ -850,8 +858,48 @@
     },
     {
       "table_name": "Medicine",
+      "column_name": "dosePerKgDayMg",
+      "data_type": "numeric",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Medicine",
       "column_name": "dosePerKgMg",
       "data_type": "numeric",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Medicine",
+      "column_name": "dropsPerMl",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Medicine",
+      "column_name": "durationDays",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Medicine",
+      "column_name": "fixedDose",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Medicine",
+      "column_name": "form",
+      "data_type": "USER-DEFINED",
       "datetime_precision": null,
       "is_nullable": "YES",
       "column_default": null
@@ -898,10 +946,42 @@
     },
     {
       "table_name": "Medicine",
+      "column_name": "nameAr",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Medicine",
       "column_name": "strength",
       "data_type": "text",
       "datetime_precision": null,
       "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Medicine",
+      "column_name": "strengthMg",
+      "data_type": "numeric",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Medicine",
+      "column_name": "strengthMl",
+      "data_type": "numeric",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Medicine",
+      "column_name": "timesPerDay",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
       "column_default": null
     },
     {
@@ -918,6 +998,14 @@
       "data_type": "timestamp with time zone",
       "datetime_precision": 3,
       "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Medicine",
+      "column_name": "usageNoteAr",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "YES",
       "column_default": null
     },
     {
@@ -1066,8 +1154,48 @@
     },
     {
       "table_name": "PrescriptionItem",
+      "column_name": "doseAmount",
+      "data_type": "numeric",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "PrescriptionItem",
       "column_name": "doseMg",
       "data_type": "numeric",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "PrescriptionItem",
+      "column_name": "doseUnit",
+      "data_type": "USER-DEFINED",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "PrescriptionItem",
+      "column_name": "dosesPerDay",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "PrescriptionItem",
+      "column_name": "durationDays",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "PrescriptionItem",
+      "column_name": "durationKind",
+      "data_type": "USER-DEFINED",
       "datetime_precision": null,
       "is_nullable": "YES",
       "column_default": null
@@ -2303,6 +2431,11 @@
       "definition": "PRIMARY KEY (id)"
     },
     {
+      "table_name": "\"Medicine\"",
+      "conname": "Medicine_rules_check",
+      "definition": "CHECK (((\"strengthMg\" > (0)::numeric) AND (\"strengthMl\" > (0)::numeric) AND (\"dosePerKgDayMg\" > (0)::numeric) AND ((\"dropsPerMl\" >= 1) AND (\"dropsPerMl\" <= 100)) AND ((\"timesPerDay\" >= 1) AND (\"timesPerDay\" <= 12)) AND ((\"durationDays\" >= 1) AND (\"durationDays\" <= 365))))"
+    },
+    {
       "table_name": "\"MedicineGroup\"",
       "conname": "MedicineGroup_pkey",
       "definition": "PRIMARY KEY (id)"
@@ -2361,6 +2494,11 @@
       "table_name": "\"PrescriptionItem\"",
       "conname": "PrescriptionItem_pkey",
       "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"PrescriptionItem\"",
+      "conname": "PrescriptionItem_rules_check",
+      "definition": "CHECK (((\"doseAmount\" > (0)::numeric) AND ((\"dosesPerDay\" >= 1) AND (\"dosesPerDay\" <= 12)) AND ((\"durationKind\" = 'DAYS'::\"DurationKind\") = (\"durationDays\" IS NOT NULL))))"
     },
     {
       "table_name": "\"ProductDisease\"",
