@@ -6,12 +6,28 @@ plan only. Nothing is built until Karen answers the questions at the end. One pu
 
 Zero budget holds: every fix below is free. The only new dependency is Next.js in phase 5, listed for approval.
 
-## What was measured, and what was not
+## What was measured (2026-12-16, from Karen's computer in Cairo)
 
-The live hosts (`pedo-clinic-web.vercel.app`, `pedo-clinic-api.vercel.app`) could not be reached from the cloud
-session that wrote this plan, so **no live number is in this plan yet**. Phase 0 measures first. The ranking
-below comes from reading the code and the Vercel and Neon set-up, with rough network times from Cairo (about
-50-70 ms to Frankfurt, about 130-160 ms to Washington). Each row says how phase 0 confirms or rejects it.
+Read-only, signed out, with Karen's yes (question 1). Neon is in **Frankfurt** (Karen, question 2).
+
+| What                                         | Result                                                                         |
+| -------------------------------------------- | ------------------------------------------------------------------------------ |
+| Where the API runs (`x-vercel-id`)           | `fra1::iad1`: enters Vercel in Frankfurt, then **runs in Washington (`iad1`)** |
+| `GET /health`, no database, first call       | 236 ms                                                                         |
+| `GET /health`, warm (8 calls)                | 174-192 ms each                                                                |
+| Signed-out `GET /children-recent` (no query) | 177 ms                                                                         |
+| CORS preflight `OPTIONS`                     | 176 ms, **no `Access-Control-Max-Age`**, so browsers repeat it                 |
+| Web page: first byte / first paint           | 326 ms / 1.7 s on a laptop                                                     |
+| Web JavaScript                               | one file, 221 kB transferred, 312 ms to download                               |
+
+What this means: an API call that does nothing already costs about 180 ms from Cairo, because it crosses the
+Atlantic. A signed-in call does the same, plus a preflight (another 180 ms), plus at least two database queries
+from Washington to Frankfurt and back (roughly 90 ms each). So **one tab switch costs roughly 0.6 to 1 second
+before the screen can draw**, and a screen that loads three things pays that three times in parallel. That
+matches Karen's report: "navigating between tabs" is slow everywhere (question 7).
+
+Not measured yet: signed-in calls (that needs signing in) and the database time per query. Phase 0 adds
+`Server-Timing` so the next measurement shows them.
 
 Measured in the repository:
 
@@ -20,16 +36,16 @@ Measured in the repository:
 
 ## Suspects, ranked by likely impact
 
-| #   | Cause                                                                                                                                                                                                                                                                                                                                                    | Evidence                                                                                                             | Likely cost per screen                                                  |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| 1   | **API function and database far apart, or both far from Cairo.** Neither `vercel.json` sets a region, so the API runs in Vercel's default, Washington (`iad1`). If Neon is in Frankfurt, every query crosses the Atlantic. A signed-in call makes at least two queries (the session gate in `apps/backend/src/lib/auth/require-auth.ts`, then the data). | No `regions` in `apps/backend/vercel.json`; Neon region unknown here (Karen's console).                              | 200-600 ms per call, more for screens with several queries              |
-| 2   | **A CORS preflight before every signed-in call.** The client sends `content-type: application/json` and `authorization` on every GET (`apps/web/src/api/client.ts`), so the browser first sends an OPTIONS request. The API sets no `Access-Control-Max-Age`, so browsers repeat it almost every time.                                                   | `cors({ origin })` with no `maxAge` in `apps/backend/src/app.ts`.                                                    | One extra round trip Cairo to Washington per call (130-160 ms or more)  |
-| 3   | **Cold starts.** The function sleeps when idle. Waking means loading Express, Prisma and its query engine, then opening a new TLS connection to Neon.                                                                                                                                                                                                    | One function serves the whole API (`apps/backend/api/index.js`). Fluid compute may or may not be on for the project. | 0.5-2 s on the first call after a quiet spell                           |
-| 4   | **Neon waking from scale-to-zero.** On the free plan the database sleeps after 5 idle minutes and this cannot be turned off. A clinic with gaps between patients hits this often.                                                                                                                                                                        | Neon free plan.                                                                                                      | A few hundred ms to about 1 s on the first query after a quiet spell    |
-| 5   | **The web app refetches everything on every screen.** `new QueryClient()` in `apps/web/src/main.tsx` keeps the default `staleTime` of 0, so going back to a screen, or back to the tab, reloads its data.                                                                                                                                                | `apps/web/src/main.tsx`.                                                                                             | Every revisit pays the full API cost again                              |
-| 6   | **Sign-in and token refresh run background jobs inline.** `runDueJobs()` takes a lease (a database write) on every sign-in and refresh, and the hourly sweep of expired rows runs inside the request of whoever wins it.                                                                                                                                 | `apps/backend/src/routes/auth.ts`, `apps/backend/src/lib/scheduler/jobs.ts`.                                         | One extra query per refresh (every 15 min); a slow refresh once an hour |
-| 7   | **One big JavaScript file.** 223 kB gzipped to parse before the first screen, on a mid-range phone.                                                                                                                                                                                                                                                      | `pnpm --filter @pedo/web build`.                                                                                     | 0.3-1 s on first open on a phone; cached after                          |
-| 8   | **Request waterfalls and heavy queries.** The guardian home loads the children, then the chosen child's data. A few loaders loop over rows in code (`apps/backend/src/lib/queries/child-directory.ts`, `apps/backend/src/lib/queries/vaccines.ts`). No N+1 was found in reading, and the data is tiny (demo size), so this ranks last until measured.    | Reading the hooks and loaders.                                                                                       | Small today; grows with real data                                       |
+| #   | Cause                                                                                                                                                                                                                                                                                                                                                     | Evidence                                                                                                             | Likely cost per screen                                                  |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| 1   | **Confirmed: API function in Washington, database in Frankfurt.** Neither `vercel.json` sets a region, so the API runs in Vercel's default, Washington (`iad1`). If Neon is in Frankfurt, every query crosses the Atlantic. A signed-in call makes at least two queries (the session gate in `apps/backend/src/lib/auth/require-auth.ts`, then the data). | `x-vercel-id` shows `iad1`; Neon is in Frankfurt (Karen).                                                            | 200-600 ms per call, more for screens with several queries              |
+| 2   | **A CORS preflight before every signed-in call.** The client sends `content-type: application/json` and `authorization` on every GET (`apps/web/src/api/client.ts`), so the browser first sends an OPTIONS request. The API sets no `Access-Control-Max-Age`, so browsers repeat it almost every time.                                                    | `cors({ origin })` with no `maxAge` in `apps/backend/src/app.ts`.                                                    | One extra round trip Cairo to Washington per call (130-160 ms or more)  |
+| 3   | **Cold starts.** The function sleeps when idle. Waking means loading Express, Prisma and its query engine, then opening a new TLS connection to Neon.                                                                                                                                                                                                     | One function serves the whole API (`apps/backend/api/index.js`). Fluid compute may or may not be on for the project. | 0.5-2 s on the first call after a quiet spell                           |
+| 4   | **Neon waking from scale-to-zero.** On the free plan the database sleeps after 5 idle minutes and this cannot be turned off. A clinic with gaps between patients hits this often.                                                                                                                                                                         | Neon free plan.                                                                                                      | A few hundred ms to about 1 s on the first query after a quiet spell    |
+| 5   | **The web app refetches everything on every screen.** `new QueryClient()` in `apps/web/src/main.tsx` keeps the default `staleTime` of 0, so going back to a screen, or back to the tab, reloads its data.                                                                                                                                                 | `apps/web/src/main.tsx`.                                                                                             | Every revisit pays the full API cost again                              |
+| 6   | **Sign-in and token refresh run background jobs inline.** `runDueJobs()` takes a lease (a database write) on every sign-in and refresh, and the hourly sweep of expired rows runs inside the request of whoever wins it.                                                                                                                                  | `apps/backend/src/routes/auth.ts`, `apps/backend/src/lib/scheduler/jobs.ts`.                                         | One extra query per refresh (every 15 min); a slow refresh once an hour |
+| 7   | **One big JavaScript file.** 223 kB gzipped to parse before the first screen, on a mid-range phone.                                                                                                                                                                                                                                                       | `pnpm --filter @pedo/web build`.                                                                                     | 0.3-1 s on first open on a phone; cached after                          |
+| 8   | **Request waterfalls and heavy queries.** The guardian home loads the children, then the chosen child's data. A few loaders loop over rows in code (`apps/backend/src/lib/queries/child-directory.ts`, `apps/backend/src/lib/queries/vaccines.ts`). No N+1 was found in reading, and the data is tiny (demo size), so this ranks last until measured.     | Reading the hooks and loaders.                                                                                       | Small today; grows with real data                                       |
 
 ## Phases
 
@@ -46,10 +62,9 @@ Measured in the repository:
 
 ### Phase 1: put the pieces next to each other (settings, no code beyond one line)
 
-- Choose one region for both: Neon's region (Karen reads it in the Neon console) and the API function's region
-  (`"regions": ["fra1"]` in `apps/backend/vercel.json`, which Hobby allows for one region). Frankfurt is the
-  closest free choice to Cairo for both. If Neon is elsewhere, moving it means a new Neon project and a copy of
-  the data: a production step only Karen takes, so it is a question below.
+- Run the API in Frankfurt, next to Neon: `"regions": ["fra1"]` in `apps/backend/vercel.json` (Hobby allows one
+  region). Decided: Neon is already in Frankfurt, so nothing moves in the database. Expected gain: every query
+  drops from about 90 ms to a few ms, and each call from Cairo from about 180 ms to about 60-80 ms.
 - Check that Fluid compute is on for the API project (Vercel project settings, Functions). It lets one warm
   instance answer many requests and shortens cold starts. Free on Hobby.
 - Confirm `DATABASE_URL` is the pooled (`-pooler`) Neon URL in production.
@@ -133,7 +148,17 @@ React plugin would be removed at the end. Phases 0 to 4 add none.
   live in `apps/backend`. Rejected.
 - **Edge runtime for the API**: Prisma with the `pg` adapter needs Node; a rewrite for no measured gain. Deferred.
 
-## Questions for Karen
+## Karen's answers (2026-12-16)
+
+1. Timing the live site read-only: **yes**. Done from her computer; numbers above.
+2. Neon region: **Frankfurt**.
+3. Moving the database: not needed (it is already in Frankfurt; the API moves instead).
+4. Same-domain API: **still open**. She asked what it means.
+5. Keep-warm ping: **wait for the timings** after phases 1 and 2.
+6. Next.js: **still open**. She asked "why not now?".
+7. Slowest: **navigating between tabs, on every screen**.
+
+## Original questions
 
 1. May phase 0 run the read-only timing against the live app from GitHub (GET and OPTIONS on public addresses,
    nothing signed in, nothing written)?
