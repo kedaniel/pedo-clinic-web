@@ -174,6 +174,10 @@ Phases 0 to 2: `Server-Timing` and `cache-control: no-store` on every answer, CO
 `apps/web/src/preview-api.ts`), GET without `content-type`, sign-in and refresh without jobs (the daily workflow
 sweeps), and a 30-second `staleTime`. Previews keep calling their own API preview directly (`DECISIONS.md` 28).
 
+Checked on this branch's API preview from Cairo (2026-12-16): `x-vercel-id` `fra1::fra1`, warm `/health` 79-97 ms
+(was 174-192 ms), `server-timing` and `no-store` present. The website preview is behind Vercel's login, so the
+`/api` forward is checked on the live site.
+
 To check after Karen merges and Vercel deploys: the same read-only timing from Cairo (`x-vercel-id` should end in
 `fra1`), and that sign-in rate limits still count each visitor apart behind the `/api` forward (Vercel documents
 that it passes the visitor's address on; if not, the forward is undone).
