@@ -10,6 +10,8 @@ Each item says why it waits. Remove it when done, in the same PR.
 
 ## Waiting on Karen
 
+- **[KAREN] Speed plan questions** (`docs/plans/plan-p-performance.md`, end of file): measuring the live app,
+  the Neon region, same-domain API, keep-warm, and when to move the web app to Next.js. Nothing is built before.
 - **[KAREN] After merging the prescriptions PR**: run "Migrate production" (`20261212120000_prescription_rules`),
   then complete each existing medicine on the Medicines page (it shows "Incomplete" until then).
 - **[KAREN] After merging the review-fixes PR**: run "Migrate production" (visit reason and status,
