@@ -20,11 +20,10 @@ export class ApiClientError extends Error {
 
 async function send(path: string, init: RequestInit, accessToken?: string): Promise<Response> {
   const auth: Record<string, string> = accessToken ? { authorization: `Bearer ${accessToken}` } : {};
+  // A body is the only reason to send content-type; on a GET it would only add a CORS question.
+  const json: Record<string, string> = init.body ? { "content-type": "application/json" } : {};
   try {
-    return await fetch(`${API_URL}${path}`, {
-      ...init,
-      headers: { "content-type": "application/json", ...auth, ...init.headers },
-    });
+    return await fetch(`${API_URL}${path}`, { ...init, headers: { ...json, ...auth, ...init.headers } });
   } catch {
     throw new ApiClientError("NETWORK", 0, "Could not reach the server.");
   }
