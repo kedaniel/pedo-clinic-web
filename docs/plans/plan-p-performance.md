@@ -54,8 +54,9 @@ Measured in the repository:
 - `scripts/measure-latency.mjs` (in this PR) times the live app read-only: the first and warm `/health`, the
   preflight and its max-age, the region from `x-vercel-id`, and the bundle. `.github/workflows/measure-latency.yml`
   runs it from a GitHub runner, started by hand.
-- Add a `Server-Timing` header to API answers (total, database, auth gate), which the browser's network panel
-  shows per request, and a public `/health/db` that runs `SELECT 1` and reports its time. No new dependency.
+- Add a `Server-Timing` header to API answers (`app` total, `auth` the session gate), which the browser's network
+  panel shows per request. The gate is one query, so `auth` is a fair reading of one database round trip.
+  (A public `/health/db` was dropped: anyone could keep the free database awake with it.)
 - Karen, on her phone in Cairo, opens the app and reads the times once (steps in the PR), so the numbers are
   from Egypt and not only from a US runner.
 - Write the numbers into this plan. Re-rank. Drop any phase the numbers say is not worth it.
@@ -81,12 +82,10 @@ Measured in the repository:
 - A `staleTime` of 30 to 60 seconds for most screens, and invalidation after each change (already in the hooks),
   so going back to a screen shows data at once.
 
-### Phase 3: smaller first download (code, no new dependency)
+### Phase 3: smaller first download (dropped 2026-12-16)
 
-- Split the bundle by role and screen with `React.lazy`: the sign-in page and the guardian app load first; staff
-  screens load only for staff. Target: under 120 kB gzipped for a mother's first screen. `check:size` gets a
-  bundle budget so it does not grow back.
-- Skeletons already exist on every async boundary; keep them, and prefetch the next likely screen's data.
+Splitting the bundle with `React.lazy` would be thrown away by the Next.js move, which splits per route by itself.
+The JavaScript is downloaded once and then cached, so it does not slow tab switches. Left to phase 5.
 
 ### Phase 4: the database itself
 
@@ -153,10 +152,31 @@ React plugin would be removed at the end. Phases 0 to 4 add none.
 1. Timing the live site read-only: **yes**. Done from her computer; numbers above.
 2. Neon region: **Frankfurt**.
 3. Moving the database: not needed (it is already in Frankfurt; the API moves instead).
-4. Same-domain API: **still open**. She asked what it means.
+4. Same-domain API: **yes** (after asking the cost: free, a few lines, easy to undo).
 5. Keep-warm ping: **wait for the timings** after phases 1 and 2.
-6. Next.js: **still open**. She asked "why not now?".
+6. Next.js: **after phases 0 to 2**, and she approves `next` then. She asked whether it costs more later (answer
+   below).
 7. Slowest: **navigating between tabs, on every screen**.
+
+## Does Next.js cost more later?
+
+A little, not much. What moves to Next.js is the screens, and they are plain React that ports almost as-is (as
+client components at first). The design kit, hooks, words, shared contracts and the whole API do not change.
+Each screen added before the move is one more screen to port, so the cost grows only with new screens, and
+phases 0 to 2 add none. The phase 1 and 2 fixes are needed with Next.js too (its server would also have to sit in
+Frankfurt, next to the API and database), so none of that work is thrown away. Only phase 3 would be, so it is
+dropped.
+
+## Built in this pull request
+
+Phases 0 to 2: `Server-Timing` and `cache-control: no-store` on every answer, CORS `maxAge` 7200, the API in
+`fra1`, the live website calling `/api` on its own domain (`apps/web/vercel.json`, `sameOriginApiUrl` in
+`apps/web/src/preview-api.ts`), GET without `content-type`, sign-in and refresh without jobs (the daily workflow
+sweeps), and a 30-second `staleTime`. Previews keep calling their own API preview directly (`DECISIONS.md` 28).
+
+To check after Karen merges and Vercel deploys: the same read-only timing from Cairo (`x-vercel-id` should end in
+`fra1`), and that sign-in rate limits still count each visitor apart behind the `/api` forward (Vercel documents
+that it passes the visitor's address on; if not, the forward is undone).
 
 ## Original questions
 
