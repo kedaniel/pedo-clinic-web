@@ -4,6 +4,7 @@
   "installCommand": "pnpm install --frozen-lockfile",
   "buildCommand": "pnpm build",
   "outputDirectory": "public",
+  "regions": ["fra1"],
   "functions": {
     "api/index.js": {
       "includeFiles": "dist/**"

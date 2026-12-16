@@ -197,3 +197,9 @@ a new entry that supersedes it.
     Mother Home keeps only the family card (now shown for one child too) and shows a skeleton until the
     vaccines arrive, never "nothing this week" early. Friendly sentences use the first name; Latin vaccine
     names are wrapped in Unicode isolates so Arabic lines read in the right order. No new dependency.
+45. **Speed: the API runs in Frankfurt and the live website reaches it at its own `/api`** (plan P, 2026-12-16).
+    Measured from Cairo, the API ran in Washington while Neon is in Frankfurt, and every signed-in call paid an
+    uncached CORS preflight. Fixes need no money and no dependency: `regions: ["fra1"]`, a `/api` rewrite in
+    `apps/web/vercel.json` (Karen: yes), CORS `maxAge`, no jobs inside sign-in or refresh, a 30-second `staleTime`.
+    Rejected: caching API answers at the edge (personal data; answers are `no-store`), dropping the session-gate
+    query, a public database health check. Next.js comes after this, with Karen's approval of `next` then.

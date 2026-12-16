@@ -1,0 +1,19 @@
+name: Measure latency
+
+# Read-only timing of the live app from a GitHub runner (docs/plans/plan-p-performance.md). Started by hand only.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/measure-latency.mjs
+      - run: sleep 60 && node scripts/measure-latency.mjs
