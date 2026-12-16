@@ -7,7 +7,7 @@ type Source = "request" | "daily";
 
 /**
  * `when` keeps a job to some hours: it is not even attempted outside them, so its lease stays due.
- * `dailyOnly` jobs talk to outside services and run only from the daily workflow, never inside a sign-in.
+ * `dailyOnly` jobs talk to outside services and run only from the daily workflow (source "daily").
  */
 type Job = {
   name: string;
@@ -48,7 +48,7 @@ const JOBS: Job[] = [
 ];
 
 /**
- * Runs every due job this instance wins. Called from sign-in and refresh ("request") and from the daily workflow
+ * Runs every due job this instance wins. Called from the daily workflow
  * through POST /jobs/run ("daily"). A failure never fails the request.
  */
 export async function runDueJobs(source: Source = "request", now = new Date()): Promise<void> {

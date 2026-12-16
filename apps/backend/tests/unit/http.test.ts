@@ -58,3 +58,17 @@ test("health answers in the data envelope", async () => {
   const body = (await (await fetch(`${base}/health`)).json()) as { data: { status: string } };
   assert.equal(body.data.status, "ok");
 });
+
+test("answers carry Server-Timing and are never cached", async () => {
+  const res = await fetch(`${base}/health`);
+  assert.match(res.headers.get("server-timing") ?? "", /^app;dur=\d+(\.\d)?$/);
+  assert.equal(res.headers.get("cache-control"), "no-store");
+});
+
+test("a CORS preflight may be remembered for two hours", async () => {
+  const res = await fetch(`${base}/health`, {
+    method: "OPTIONS",
+    headers: { origin: "http://localhost:5173", "access-control-request-method": "GET" },
+  });
+  assert.equal(res.headers.get("access-control-max-age"), "7200");
+});
