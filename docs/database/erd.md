@@ -60,6 +60,7 @@ erDiagram
     String addressEn
     String whatsappPhone
     Int governmentVaccineFeePiastres
+    Int followUpFeePiastres "nullable"
     DateTime createdAt
     DateTime updatedAt
   }

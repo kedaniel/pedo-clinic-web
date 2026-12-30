@@ -1,4 +1,4 @@
-// Prices (finance.md 2-3): visit fees per type per branch, private vaccine prices per branch and the
+// Prices (finance.md 2-3): visit fees per type per branch, the follow-up fee per branch, private vaccine prices per branch and the
 // government-vaccine service fee per branch, in pounds, saved as one grid. Only the doctor sets prices.
 import type { Prices } from "@pedo/shared";
 import { useState, type FormEvent } from "react";
@@ -137,6 +137,7 @@ function PricesForm({ prices }: { prices: Prices }) {
     label: lang === "ar" ? v.nameAr : v.nameEn,
     cell: (b) => priceKey.fee(b, v.id),
   }));
+  const followUp: Row[] = [{ key: "follow", label: t("fin.followUpFee"), cell: priceKey.followUp }];
   const vaccines: Row[] = [
     { key: "gov", label: t("fin.governmentFee"), cell: priceKey.government },
     ...prices.products
@@ -148,6 +149,10 @@ function PricesForm({ prices }: { prices: Prices }) {
       <Card title={t("fin.visitFees")}>
         <p className="mb-2 text-sm text-text-muted">{t("fin.poundsHint")}</p>
         <Grid prices={prices} rows={fees} draft={draft} onChange={set} />
+      </Card>
+      <Card title={t("fin.followUpFee")}>
+        <p className="mb-2 text-sm text-text-muted">{t("fin.followUpHint")}</p>
+        <Grid prices={prices} rows={followUp} draft={draft} onChange={set} />
       </Card>
       <Card title={t("fin.vaccinePrices")}>
         <p className="mb-2 text-sm text-text-muted">{t("fin.vaccineHint")}</p>

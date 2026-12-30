@@ -226,6 +226,14 @@
     },
     {
       "table_name": "Branch",
+      "column_name": "followUpFeePiastres",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Branch",
       "column_name": "governmentVaccineFeePiastres",
       "data_type": "integer",
       "datetime_precision": null,
@@ -2378,6 +2386,11 @@
       "table_name": "\"BillLine\"",
       "conname": "BillLine_vaccineDoseId_fkey",
       "definition": "FOREIGN KEY (\"vaccineDoseId\") REFERENCES \"VaccineDose\"(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "\"Branch\"",
+      "conname": "Branch_follow_up_fee_check",
+      "definition": "CHECK ((\"followUpFeePiastres\" >= 0))"
     },
     {
       "table_name": "\"Branch\"",

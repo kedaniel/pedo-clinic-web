@@ -119,11 +119,11 @@ export const deskSchema = z.object({
 });
 
 const lineSchema = z.object({
-  kind: z.enum(["VISIT_FEE", "VACCINE"]),
+  kind: z.enum(["VISIT_FEE", "FOLLOW_UP_FEE", "VACCINE"]),
   label: z.string(),
   amountPiastres: z.number(),
-  /** Why the fee is what it is: FREE_FOLLOW_UP is 0 (finance.md 1). */
-  note: z.enum(["FREE_FOLLOW_UP", "NOT_MARKED", "NO_PRICE"]).nullable(),
+  /** Why the fee is what it is: FREE_FOLLOW_UP is 0 (finance.md 1); FULL_FEE has no follow-up fee yet (8). */
+  note: z.enum(["FREE_FOLLOW_UP", "NOT_MARKED", "NO_PRICE", "FULL_FEE"]).nullable(),
 });
 
 /** The bill she collects (finance.md 3-4): fee and vaccine lines, the discount, and what is due. */

@@ -1,4 +1,4 @@
-// The bill she collects (plan C2, finance.md 1, 3-4): the visit fee by the follow-up rule and a line per vaccine
+// The bill she collects (plan C2, finance.md 1, 3-4): the visit or follow-up fee and a line per vaccine
 // given, a discount that needs a reason, and one tap to mark it collected. A collected bill is final.
 import type { Bill } from "@pedo/shared";
 import { useState, type FormEvent } from "react";
@@ -16,7 +16,13 @@ const NOTE_KEYS = {
   FREE_FOLLOW_UP: "bill.freeFollowUp",
   NOT_MARKED: "bill.notMarked",
   NO_PRICE: "bill.noPrice",
+  FULL_FEE: "bill.fullFee",
 } as const;
+
+function lineName(line: Bill["lines"][number], t: ReturnType<typeof useLang>["t"]): string {
+  if (line.kind === "FOLLOW_UP_FEE") return t("bill.followUpFee");
+  return line.kind === "VISIT_FEE" ? t("bill.fee", { type: line.label }) : line.label;
+}
 
 function Lines({ bill }: { bill: Bill }) {
   const { lang, t } = useLang();
@@ -25,7 +31,7 @@ function Lines({ bill }: { bill: Bill }) {
       {bill.lines.map((l, i) => (
         <li key={i} className="flex flex-wrap items-start justify-between gap-3 border-b-2 border-surface-sunken pb-2">
           <span className="grid">
-            <span className="font-bold">{l.kind === "VISIT_FEE" ? t("bill.fee", { type: l.label }) : l.label}</span>
+            <span className="font-bold">{lineName(l, t)}</span>
             {l.note ? <span className="text-sm text-text-muted">{t(NOTE_KEYS[l.note])}</span> : null}
           </span>
           <span className="font-bold tabular-nums">{formatMoney(lang, l.amountPiastres)}</span>

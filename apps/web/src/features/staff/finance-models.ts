@@ -34,17 +34,18 @@ export function localToday(now = new Date()): string {
 }
 
 type PriceGrid = {
-  branches: { id: number; governmentVaccineFeePiastres: number }[];
+  branches: { id: number; governmentVaccineFeePiastres: number; followUpFeePiastres: number | null }[];
   visitTypes: { id: number }[];
   products: { id: number; programme: "GOVERNMENT" | "PRIVATE" }[];
   visitFees: { branchId: number; visitTypeId: number; amountPiastres: number }[];
   vaccinePrices: { branchId: number; productId: number; amountPiastres: number }[];
 };
 
-/** Cell keys of the price grid: a visit fee, a private vaccine price, or a branch's government-vaccine fee. */
+/** Cell keys of the price grid: a visit fee, a private vaccine price, or a branch's follow-up or government-vaccine fee. */
 export const priceKey = {
   fee: (branchId: number, visitTypeId: number) => `fee:${branchId}:${visitTypeId}`,
   vaccine: (branchId: number, productId: number) => `vax:${branchId}:${productId}`,
+  followUp: (branchId: number) => `follow:${branchId}`,
   government: (branchId: number) => `gov:${branchId}`,
 };
 
@@ -54,6 +55,8 @@ export function priceDraftOf(p: PriceGrid): Record<string, string> {
   for (const f of p.visitFees) draft[priceKey.fee(f.branchId, f.visitTypeId)] = poundsOf(f.amountPiastres);
   for (const v of p.vaccinePrices) draft[priceKey.vaccine(v.branchId, v.productId)] = poundsOf(v.amountPiastres);
   for (const b of p.branches) draft[priceKey.government(b.id)] = poundsOf(b.governmentVaccineFeePiastres);
+  for (const b of p.branches)
+    if (b.followUpFeePiastres !== null) draft[priceKey.followUp(b.id)] = poundsOf(b.followUpFeePiastres);
   return draft;
 }
 
@@ -75,9 +78,10 @@ export function pricesRequestOf(p: PriceGrid, draft: Record<string, string>) {
       .filter((v) => v.programme === "PRIVATE")
       .map((v) => ({ branchId: b.id, productId: v.id, amountPiastres: amount(priceKey.vaccine(b.id, v.id)) })),
   );
+  const followUpFees = p.branches.map((b) => ({ branchId: b.id, amountPiastres: amount(priceKey.followUp(b.id)) }));
   const governmentFees = p.branches.map((b) => ({
     branchId: b.id,
     amountPiastres: amount(priceKey.government(b.id)) ?? 0,
   }));
-  return bad ? null : { visitFees, vaccinePrices, governmentFees };
+  return bad ? null : { visitFees, vaccinePrices, followUpFees, governmentFees };
 }

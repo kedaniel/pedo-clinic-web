@@ -27,7 +27,7 @@ test("the device day is printed as YYYY-MM-DD", () => {
 
 test("the price grid round-trips; empty removes a price and bad text blocks saving", () => {
   const grid = {
-    branches: [{ id: 1, governmentVaccineFeePiastres: 5_000 }],
+    branches: [{ id: 1, governmentVaccineFeePiastres: 5_000, followUpFeePiastres: 30_000 }],
     visitTypes: [{ id: 7 }],
     products: [
       { id: 3, programme: "PRIVATE" as const },
@@ -37,13 +37,15 @@ test("the price grid round-trips; empty removes a price and bad text blocks savi
     vaccinePrices: [{ branchId: 1, productId: 3, amountPiastres: 125_050 }],
   };
   const draft = priceDraftOf(grid);
-  assert.deepEqual(draft, { "fee:1:7": "500", "vax:1:3": "1250.5", "gov:1": "50" });
+  assert.deepEqual(draft, { "fee:1:7": "500", "vax:1:3": "1250.5", "gov:1": "50", "follow:1": "300" });
   assert.deepEqual(pricesRequestOf(grid, draft), {
     visitFees: [{ branchId: 1, visitTypeId: 7, amountPiastres: 50_000 }],
     vaccinePrices: [{ branchId: 1, productId: 3, amountPiastres: 125_050 }],
+    followUpFees: [{ branchId: 1, amountPiastres: 30_000 }],
     governmentFees: [{ branchId: 1, amountPiastres: 5_000 }],
   });
-  const cleared = pricesRequestOf(grid, { ...draft, "vax:1:3": " ", "gov:1": "" });
+  const cleared = pricesRequestOf(grid, { ...draft, "vax:1:3": " ", "gov:1": "", "follow:1": "" });
+  assert.equal(cleared?.followUpFees[0]?.amountPiastres, null);
   assert.equal(cleared?.vaccinePrices[0]?.amountPiastres, null);
   assert.equal(cleared?.governmentFees[0]?.amountPiastres, 0);
   assert.equal(pricesRequestOf(grid, { ...draft, "fee:1:7": "abc" }), null);

@@ -1,4 +1,4 @@
-// The doctor's prices (finance.md 2-3): visit fees per type per branch, private vaccine prices per branch and
+// The doctor's prices (finance.md 2-3): visit fees per type per branch, the follow-up fee per branch, private vaccine prices per branch and
 // the government-vaccine service fee per branch. Saved as one grid in one transaction.
 import { ErrorCode, type Prices, type PricesRequest } from "@pedo/shared";
 import { db } from "../db.ts";
@@ -8,7 +8,7 @@ export async function readPrices(): Promise<Prices> {
   const [branches, visitTypes, products, visitFees, vaccinePrices] = await Promise.all([
     db().branch.findMany({
       orderBy: { id: "asc" },
-      select: { id: true, nameAr: true, nameEn: true, governmentVaccineFeePiastres: true },
+      select: { id: true, nameAr: true, nameEn: true, governmentVaccineFeePiastres: true, followUpFeePiastres: true },
     }),
     db().visitType.findMany({ orderBy: { id: "asc" }, select: { id: true, nameAr: true, nameEn: true } }),
     db().vaccineProduct.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, programme: true } }),
@@ -42,6 +42,9 @@ export async function savePrices(input: PricesRequest): Promise<void> {
             create: { ...key, amountPiastres: p.amountPiastres },
             update: { amountPiastres: p.amountPiastres },
           });
+      }
+      for (const f of input.followUpFees) {
+        await tx.branch.update({ where: { id: f.branchId }, data: { followUpFeePiastres: f.amountPiastres } });
       }
       for (const g of input.governmentFees) {
         await tx.branch.update({ where: { id: g.branchId }, data: { governmentVaccineFeePiastres: g.amountPiastres } });

@@ -19,6 +19,8 @@ Each item says why it waits. Remove it when done, in the same PR.
 - **[KAREN] After merging the Release 2 prescriptions PR** (part 3): run "Migrate production"
   (`20261230110000_document_sent_letterhead`), then the doctor fills in "Edit the doctor's details and logos" on the
   print screen. Until then prescriptions print the clinic's name only.
+- **[KAREN] After merging the Release 2 money PR** (part 5): run "Migrate production"
+  (`20261230120000_follow_up_fee`), then the doctor types the follow-up fee per branch in Finances, Prices.
 - **[KAREN] Colours of the prescription sheet**: confirm them; only the `paper-*` tokens change.
 - **[KAREN] After merging the review-fixes PR**: run "Migrate production" (visit reason and status,
   `20261210150000_visit_reason_status`), then "Load demo data into production" (adds the Salaries category).

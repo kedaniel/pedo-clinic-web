@@ -171,6 +171,7 @@ model SchedulerLease {
 /// A clinic branch. Its names and address print on the letterhead (visits.md 8).
 // SQL-only check Branch_whatsapp_format_check: "whatsappPhone" ~ '^\+[1-9][0-9]{7,14}$'
 // SQL-only check Branch_government_fee_check: "governmentVaccineFeePiastres" >= 0
+// SQL-only check Branch_follow_up_fee_check: "followUpFeePiastres" >= 0
 model Branch {
   id                           Int            @id @default(autoincrement())
   /// Stable key for config and demo data, for example "nozha".
@@ -183,6 +184,8 @@ model Branch {
   whatsappPhone                String
   /// Service fee for a government-programme vaccine (finance.md 3).
   governmentVaccineFeePiastres Int            @default(0)
+  /// Fee of a paid follow-up (finance.md 8). Null until the doctor sets it: the visit fee is charged meanwhile.
+  followUpFeePiastres          Int?
   createdAt                    DateTime       @default(now()) @db.Timestamptz(3)
   updatedAt                    DateTime       @updatedAt @db.Timestamptz(3)
   children                     Child[]
@@ -807,7 +810,7 @@ model Bill {
   @@index([collectedAt])
 }
 
-/// A free follow-up has a fee line of 0, so the bill still shows why (finance.md 1).
+/// FOLLOW_UP_FEE is any follow-up, so the report can split it (finance.md 8). A free one has a fee line of 0, so the bill still shows why (finance.md 1).
 // SQL-only check BillLine_kind_check: "amountPiastres" >= 0 AND (kind = 'VACCINE') = ("vaccineDoseId" IS NOT NULL)
 model BillLine {
   id             Int          @id @default(autoincrement())
@@ -825,6 +828,7 @@ model BillLine {
 
 enum BillLineKind {
   VISIT_FEE
+  FOLLOW_UP_FEE
   VACCINE
 }
 

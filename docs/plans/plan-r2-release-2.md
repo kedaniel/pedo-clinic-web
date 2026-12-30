@@ -45,6 +45,13 @@ opened on top of each other (2026-12-30), so merge them in order. Only the open 
 - Overdue, due today and not due yet, then the vaccine history (vaccinations.md 10). Adding a new vaccine (DR-84) was
   already built. No migration.
 
+## Part 5: money
+
+- A follow-up fee per branch and income split into visit, follow-up and vaccine fees (finance.md 8 and 9). The 14-day
+  rule is unchanged until Karen answers.
+- Migration `20261230120000_follow_up_fee`: a nullable `Branch.followUpFeePiastres` and a bill line kind
+  `FOLLOW_UP_FEE`; old follow-up lines get the new kind, no amount changes.
+
 ## Checked by
 
 - `packages/shared/src/rx-text.test.ts`, `apps/backend/tests/integration/doctor-documents.test.ts` (Send, letterhead)
