@@ -11,6 +11,7 @@ opened on top of each other (2026-12-30), so merge them in order. Only the open 
 | 3    | Prescriptions: dose to confirm, new print template, Send                         | DR-77 to DR-79               | the colours of the sheet                      |
 | 4    | Vaccines in the visit: history, due today, overdue                               | DR-82, DR-83                 | nothing                                       |
 | 5    | Money: follow-up fee, income in three lines                                      | DR-85, DR-90                 | whether a follow-up within 14 days stays free |
+| 6    | Mothers' booklet in the Guide                                                    | BK-01 to BK-10               | Dr. Samuel's answers, for 24 of the 30 pages  |
 
 ## Part 1: what was wrong and what changed
 
@@ -51,6 +52,12 @@ opened on top of each other (2026-12-30), so merge them in order. Only the open 
   rule is unchanged until Karen answers.
 - Migration `20261230120000_follow_up_fee`: a nullable `Branch.followUpFeePiastres` and a bill line kind
   `FOLLOW_UP_FEE`; old follow-up lines get the new kind, no amount changes.
+
+## Part 6: mothers' booklet
+
+- The booklet sits in the Guide; each page is data made of a few plain parts, so a new page needs no new design. Six
+  pages have no open question and are shown; `docs/rules/booklet-pages.md` lists what the other 24 wait for. No
+  migration.
 
 ## Checked by
 

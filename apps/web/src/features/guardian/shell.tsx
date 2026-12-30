@@ -6,6 +6,7 @@ import { useLang } from "../../i18n/i18n.ts";
 import { CataloguePage } from "../../pages/catalogue.tsx";
 import { SetPasswordScreen, SignInScreen } from "./auth-screens.tsx";
 import { BookScreen } from "./book.tsx";
+import { BookletPageScreen } from "./booklet/booklet-screen.tsx";
 import { GrowthChartScreen, GrowthScreen } from "./growth.tsx";
 import { HomeScreen } from "./home.tsx";
 import { GuideScreen } from "./guide-screen.tsx";
@@ -22,7 +23,7 @@ function subscribeHash(cb: () => void): () => void {
   return () => window.removeEventListener("hashchange", cb);
 }
 
-const SCREENS: Record<Exclude<Route["name"], "document">, () => ReactNode> = {
+const SCREENS: Record<Exclude<Route["name"], "document" | "booklet">, () => ReactNode> = {
   "sign-in": () => <SignInScreen />,
   join: () => <SetPasswordScreen kind="join" />,
   reset: () => <SetPasswordScreen kind="reset" />,
@@ -42,6 +43,7 @@ const SCREENS: Record<Exclude<Route["name"], "document">, () => ReactNode> = {
 };
 
 function screenOf(route: Route): ReactNode {
+  if (route.name === "booklet") return <BookletPageScreen key={route.id} id={route.id} />;
   return route.name === "document" ? <DocumentScreen id={route.id} /> : SCREENS[route.name]();
 }
 
@@ -63,6 +65,7 @@ const TAB_OF: Partial<Record<Route["name"], (typeof TABS)[number]["name"]>> = {
   visits: "me",
   "report-dose": "vaccines",
   document: "me",
+  booklet: "guide",
 };
 
 export function GuardianApp() {

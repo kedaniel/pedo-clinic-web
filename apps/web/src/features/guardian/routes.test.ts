@@ -12,7 +12,7 @@ test("known hashes parse, unknown ones fall back to home", () => {
 });
 
 test("hrefOf round-trips", () => {
-  for (const route of [{ name: "me" }, { name: "document", id: 7 }] as const) {
+  for (const route of [{ name: "me" }, { name: "document", id: 7 }, { name: "booklet", id: "toys" }] as const) {
     assert.deepEqual(parseRoute(hrefOf(route)), route);
   }
 });
