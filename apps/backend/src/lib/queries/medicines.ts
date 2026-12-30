@@ -48,7 +48,7 @@ function toMedicine(r: Row): Medicine {
 /** Which medicines a list shows: the picker only active ones (then only ready ones), the managed list by filter. */
 export type MedicineScope = "PICKER" | "ACTIVE" | "INACTIVE";
 
-/** Trade, generic or Arabic name containing the text, alphabetical; the picker takes 30, the managed list 500. */
+/** Trade, generic or Arabic name containing the text, alphabetical; the managed list takes 500, the picker the first 30 ready ones. */
 export async function searchMedicines(text: string, scope: MedicineScope): Promise<MedicineList> {
   const q = text.trim();
   const match: Prisma.MedicineWhereInput = q
@@ -66,9 +66,11 @@ export async function searchMedicines(text: string, scope: MedicineScope): Promi
     ...(scope === "PICKER" ? { form: { not: null } } : {}),
   };
   const [rows, groups] = await Promise.all([
-    db().medicine.findMany({ where, orderBy: { tradeName: "asc" }, take: scope === "PICKER" ? 30 : 500, select }),
+    db().medicine.findMany({ where, orderBy: { tradeName: "asc" }, take: 500, select }),
     db().medicineGroup.findMany({ orderBy: { name: "asc" }, select: { name: true } }),
   ]);
-  const medicines = rows.map(toMedicine).filter((m) => scope !== "PICKER" || m.ready);
+  // Incomplete medicines are left out before the 30 are counted, so they never push a ready one off the picker.
+  const all = rows.map(toMedicine);
+  const medicines = scope === "PICKER" ? all.filter((m) => m.ready).slice(0, 30) : all;
   return { medicines, groups: groups.map((g) => g.name) };
 }

@@ -239,6 +239,37 @@ const MEDICINES: DemoMedicine[] = [
   },
 ];
 
+/** The fields added with the dose rules (medicines.md 9, 10). */
+function ruleFields(x: DemoMedicine) {
+  return {
+    nameAr: x.nameAr,
+    form: x.form,
+    strengthMg: x.mg ?? null,
+    strengthMl: x.ml ?? null,
+    dropsPerMl: x.form === "DROPS" ? 20 : null,
+    dosePerKgDayMg: x.perKgDay ?? null,
+    maxSingleDoseMg: x.single ?? null,
+    maxDailyDoseMg: x.daily ?? null,
+    fixedDose: x.fixedDose ?? null,
+    timesPerDay: x.times,
+    durationDays: x.days ?? null,
+    usageNoteAr: x.noteAr ?? null,
+  };
+}
+
+/**
+ * Demo medicines loaded before 2026-12-12 have no form or dose rule, so the prescription picker hides them.
+ * Fills in the demo ones only (matched by their invented trade name); returns how many changed.
+ */
+export async function completeDemoMedicines(tx: Tx): Promise<number> {
+  let changed = 0;
+  for (const x of MEDICINES) {
+    const where = { tradeName: x.tradeName, strength: x.strength, form: null };
+    changed += (await tx.medicine.updateMany({ where, data: ruleFields(x) })).count;
+  }
+  return changed;
+}
+
 async function medicines(tx: Tx) {
   const groups: Record<string, number> = {};
   for (const name of new Set(MEDICINES.map((m) => m.group))) {
@@ -251,20 +282,9 @@ async function medicines(tx: Tx) {
       data: {
         genericName: x.genericName,
         tradeName: x.tradeName,
-        nameAr: x.nameAr,
         strength: x.strength,
         groupId,
-        form: x.form,
-        strengthMg: x.mg ?? null,
-        strengthMl: x.ml ?? null,
-        dropsPerMl: x.form === "DROPS" ? 20 : null,
-        dosePerKgDayMg: x.perKgDay ?? null,
-        maxSingleDoseMg: x.single ?? null,
-        maxDailyDoseMg: x.daily ?? null,
-        fixedDose: x.fixedDose ?? null,
-        timesPerDay: x.times,
-        durationDays: x.days ?? null,
-        usageNoteAr: x.noteAr ?? null,
+        ...ruleFields(x),
         active: x.active ?? true,
       },
     });
