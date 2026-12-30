@@ -10,6 +10,7 @@ import {
   childGuardiansSchema,
   codeResultSchema,
   deskSchema,
+  queueSchema,
   recentChildrenSchema,
 } from "@pedo/shared";
 import { db } from "../../src/lib/db.ts";
@@ -45,8 +46,8 @@ const child = (extra = {}) => ({
   ...extra,
 });
 
-test("only the receptionist registers a child; dates in the future are refused", async () => {
-  assert.equal((await send("POST", "/children", child(), "doctor")).status, 403);
+test("the receptionist and the doctor register a child, a guardian cannot; dates in the future are refused", async () => {
+  assert.equal((await send("POST", "/children", child({ nameEn: "By doctor" }), "doctor")).status, 201);
   assert.equal((await send("POST", "/children", child(), "mona")).status, 403);
   assert.equal((await send("POST", "/children", child({ birthDate: "2999-01-01" }))).status, 400);
   assert.equal((await send("POST", "/children", child({ avatar: "dragon" }))).status, 400);
@@ -98,7 +99,7 @@ test("check-in opens one visit a day and the desk shows it without clinical deta
   const id = (data(await send("POST", "/children", child({ nameEn: "Demo Desk" }))) as { id: number }).id;
   const body = { childId: id, branchId, visitTypeId, reason: "FEVER" };
   assert.equal((await send("POST", "/visits", { ...body, reason: "OTHER" })).status, 400, "Other needs words");
-  assert.equal((await send("POST", "/visits", body, "doctor")).status, 403);
+  assert.equal((await send("POST", "/visits", body, "mona")).status, 403);
   assert.equal((await send("POST", "/visits", body)).status, 201);
   assert.equal((await send("POST", "/visits", body)).status, 409, "already checked in today");
   const desk = deskSchema.parse(data(await send("GET", "/desk")));
@@ -195,4 +196,19 @@ test("she reads a child's vaccine schedule to print the card, but never plans it
   assert.equal(res.status, 200);
   assert.ok(Array.isArray((data(res) as { products: unknown[] }).products));
   assert.equal((await send("GET", `/children/${id}/vaccine-plan`)).status, 403);
+});
+
+test("the doctor checks in a registered child once a day, and never invites (DR-71)", async () => {
+  const id = (data(await send("POST", "/children", child({ nameEn: "Doctor child" }), "doctor")) as { id: number }).id;
+  const body = { childId: id, branchId, visitTypeId, reason: "FEVER" };
+  assert.equal((await send("POST", "/visits", { ...body, reason: undefined }, "doctor")).status, 400, "needs a reason");
+  assert.equal((await send("POST", "/visits", { ...body, reason: "OTHER" }, "doctor")).status, 400, "needs words");
+  assert.equal((await send("POST", "/visits", body, "doctor")).status, 201);
+  assert.equal((await send("POST", "/visits", body, "doctor")).status, 409);
+  assert.equal(await db().visit.count({ where: { childId: id } }), 1);
+  const queue = queueSchema.parse(data(await send("GET", "/queue", undefined, "doctor")));
+  const row = queue.visits.find((v) => v.child.id === id);
+  assert.deepEqual([row?.branch.id, row?.calledInAt], [branchId, null], "waiting under the chosen branch");
+  const invite = { phone: "0100 999 0077", name: "Demo", relationship: "MOTHER" };
+  assert.equal((await send("POST", `/children/${id}/guardians`, invite, "doctor")).status, 403);
 });

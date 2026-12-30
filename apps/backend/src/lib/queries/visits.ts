@@ -1,7 +1,9 @@
 // The doctor's reads of visits: one visit with every comment, and a child's visit list (visits.md 3-5).
 import { lastPaidVisitDay, type ChildVisits, type VisitDetail } from "@pedo/shared";
+import type { Prisma } from "../../generated/prisma/client.ts";
 import { db } from "../db.ts";
 import { clinicDay } from "../days.ts";
+import { doseLineOf, prescriptionLineSelect } from "./prescription-line.ts";
 import { editableUntil, isEditable } from "../visits/window.ts";
 
 const named = { select: { nameAr: true, nameEn: true } } as const;
@@ -20,37 +22,44 @@ async function history(childId: number, before: Date) {
   };
 }
 
+const detailSelect = {
+  id: true,
+  childId: true,
+  openedAt: true,
+  kind: true,
+  weightGrams: true,
+  heightMm: true,
+  headMm: true,
+  followUpOn: true,
+  finishedAt: true,
+  diagnosis: true,
+  diagnosisCorrections: {
+    orderBy: { id: "asc" },
+    select: { id: true, body: true, createdAt: true, author: { select: { name: true } } },
+  },
+  branch: named,
+  visitType: named,
+  comments: {
+    orderBy: { createdAt: "asc" },
+    select: {
+      id: true,
+      body: true,
+      visibility: true,
+      createdAt: true,
+      correctsId: true,
+      author: { select: { name: true } },
+      _count: { select: { revisions: true } },
+    },
+  },
+} as const satisfies Prisma.VisitSelect;
+
 export async function findVisitDetail(id: number, now: Date, today: string): Promise<VisitDetail | null> {
   const row = await db().visit.findUnique({
     where: { id },
-    select: {
-      id: true,
-      childId: true,
-      openedAt: true,
-      kind: true,
-      weightGrams: true,
-      heightMm: true,
-      headMm: true,
-      followUpOn: true,
-      finishedAt: true,
-      branch: named,
-      visitType: named,
-      comments: {
-        orderBy: { createdAt: "asc" },
-        select: {
-          id: true,
-          body: true,
-          visibility: true,
-          createdAt: true,
-          correctsId: true,
-          author: { select: { name: true } },
-          _count: { select: { revisions: true } },
-        },
-      },
-    },
+    select: detailSelect,
   });
   if (!row) return null;
-  const { openedAt, followUpOn, finishedAt, comments, ...rest } = row;
+  const { openedAt, followUpOn, finishedAt, comments, diagnosisCorrections, ...rest } = row;
   return {
     ...rest,
     today,
@@ -60,6 +69,11 @@ export async function findVisitDetail(id: number, now: Date, today: string): Pro
     finished: finishedAt !== null,
     followUpOn: followUpOn ? followUpOn.toISOString().slice(0, 10) : null,
     ...(await history(row.childId, openedAt)),
+    diagnosisCorrections: diagnosisCorrections.map(({ createdAt, author, ...c }) => ({
+      ...c,
+      createdAt: createdAt.toISOString(),
+      author: author?.name ?? null,
+    })),
     comments: comments.map(({ createdAt, author, _count, ...c }) => ({
       ...c,
       createdAt: createdAt.toISOString(),
@@ -76,7 +90,20 @@ export async function listChildVisits(childId: number): Promise<ChildVisits> {
     where: { childId },
     orderBy: { openedAt: "desc" },
     take: 100,
-    select: { id: true, openedAt: true, kind: true, branch: named, _count: { select: { comments: true } } },
+    select: {
+      id: true,
+      openedAt: true,
+      kind: true,
+      branch: named,
+      diagnosis: true,
+      diagnosisCorrections: { orderBy: { id: "desc" }, take: 1, select: { body: true } },
+      documents: {
+        where: { kind: "PRESCRIPTION", replacedBy: { is: null } },
+        orderBy: { id: "asc" },
+        select: { items: { orderBy: { position: "asc" }, select: { id: true, ...prescriptionLineSelect } } },
+      },
+      _count: { select: { comments: true } },
+    },
   });
   return {
     visits: rows.map((r) => ({
@@ -85,6 +112,17 @@ export async function listChildVisits(childId: number): Promise<ChildVisits> {
       kind: r.kind,
       branch: r.branch,
       comments: r._count.comments,
+      diagnosis: r.diagnosisCorrections[0]?.body ?? r.diagnosis,
+      diagnosisCorrected: r.diagnosisCorrections.length > 0,
+      medicines: r.documents
+        .flatMap((d) => d.items)
+        .map((i) => ({
+          id: i.id,
+          tradeName: i.medicine.tradeName,
+          strength: i.medicine.strength,
+          dose: doseLineOf(i),
+          instructions: i.instructions,
+        })),
     })),
   };
 }

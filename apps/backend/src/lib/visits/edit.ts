@@ -67,9 +67,21 @@ export async function updateVisit(id: number, body: UpdateVisitRequest, now: Dat
       weightGrams: body.weightGrams,
       heightMm: body.heightMm,
       headMm: body.headMm,
+      diagnosis: body.diagnosis,
       followUpOn: body.followUpOn === undefined ? undefined : body.followUpOn && dateOf(body.followUpOn),
     },
   });
+}
+
+/** A fix after the 24 hours (visits.md 14); until then the diagnosis itself is edited. */
+export async function correctDiagnosis(userId: number, visitId: number, body: string, now: Date): Promise<number> {
+  const visit = await db().visit.findUnique({ where: { id: visitId }, select: { openedAt: true } });
+  if (!visit) throw notFound("Visit");
+  if (isEditable(visit.openedAt, now)) {
+    throw new ApiError(ErrorCode.CONFLICT, "The diagnosis can still be edited; edit it instead.");
+  }
+  const data = { visitId, body, authorId: userId };
+  return (await db().diagnosisCorrection.create({ data, select: { id: true } })).id;
 }
 
 export async function addComment(userId: number, visitId: number, body: AddCommentRequest): Promise<number> {

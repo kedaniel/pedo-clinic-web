@@ -169,8 +169,16 @@ erDiagram
     Int heightMm "nullable"
     Int headMm "nullable"
     DateTime followUpOn "nullable"
+    String diagnosis "nullable"
     DateTime createdAt
     DateTime updatedAt
+  }
+  DiagnosisCorrection {
+    Int id PK
+    Int visitId FK
+    String body
+    Int authorId FK "nullable"
+    DateTime createdAt
   }
   VisitComment {
     Int id PK
@@ -372,6 +380,8 @@ erDiagram
   Branch ||--o{ Visit : "branch"
   VisitType ||--o{ Visit : "visitType"
   User ||--o{ Visit : "openedBy"
+  Visit ||--o{ DiagnosisCorrection : "visit"
+  User ||--o{ DiagnosisCorrection : "author"
   Visit ||--o{ VisitComment : "visit"
   VisitComment ||--o{ VisitComment : "corrects"
   VisitComment ||--o{ VisitComment : "corrections"

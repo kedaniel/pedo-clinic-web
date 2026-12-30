@@ -47,6 +47,7 @@ type VisitSeed = {
   kind: "NEW" | "FOLLOW_UP";
   weightGrams: number;
   followUpOn?: string;
+  diagnosis?: string;
 };
 
 /** Length and head a little above the WHO median for the child's age, so the demo growth chart has points. */
@@ -77,7 +78,7 @@ async function visit(
       openedById: staff.receptionistId,
       weightGrams: v.weightGrams,
       ...(await measuresOf(tx, v.childId, v.on)),
-      followUpOn: v.followUpOn ? day(v.followUpOn) : null,
+      ...{ followUpOn: v.followUpOn ? day(v.followUpOn) : null, diagnosis: v.diagnosis ?? null },
     },
   });
   const bill = await tx.bill.create({
@@ -137,6 +138,7 @@ async function salmaWithPrescription(ctx: Ctx): Promise<number> {
     kind: "NEW",
     weightGrams: 14200,
     followUpOn: addDays(t, 5),
+    diagnosis: "Acute otitis media, right ear",
   });
   await comment(ctx, v, "Ear infection. Finish the full antibiotic course.", "SHARED");
   await comment(ctx, v, "Demo note: right ear drum red and bulging.", "DOCTOR_ONLY");

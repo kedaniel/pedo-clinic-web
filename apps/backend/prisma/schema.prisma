@@ -42,45 +42,46 @@ datasource db {
 // SQL-only check User_phone_format_check: phone ~ '^\+[1-9][0-9]{7,14}$'
 // SQL-only check User_sign_in_check: (role = 'GUARDIAN' AND phone IS NOT NULL) OR (role <> 'GUARDIAN' AND email IS NOT NULL)
 model User {
-  id                 Int                    @id @default(autoincrement())
-  role               Role
+  id                   Int                    @id @default(autoincrement())
+  role                 Role
   /// Staff sign in with it; optional for guardians (emailed reset link).
-  email              String?                @unique
+  email                String?                @unique
   /// E.164, for example +201001234567. Guardians sign in with it and receive WhatsApp codes on it.
-  phone              String?                @unique
-  name               String
+  phone                String?                @unique
+  name                 String
   /// Screen language; also the default print language for a guardian's children.
-  language           Language               @default(AR)
+  language             Language               @default(AR)
   /// Opt-in email reminders (vaccinations.md 7); sent only when email is set too.
-  emailReminders     Boolean                @default(false)
+  emailReminders       Boolean                @default(false)
   /// Null until the invite is accepted.
-  passwordHash       String?
+  passwordHash         String?
   /// Access tokens issued before this instant are refused (logout-all, password change or reset).
-  sessionsValidFrom  DateTime               @default(now()) @db.Timestamptz(3)
+  sessionsValidFrom    DateTime               @default(now()) @db.Timestamptz(3)
   /// Set when a guardian leaves or asks for deletion: no sign-in, no reminders (roles.md 8).
-  closedAt           DateTime?              @db.Timestamptz(3)
-  createdAt          DateTime               @default(now()) @db.Timestamptz(3)
-  updatedAt          DateTime               @updatedAt @db.Timestamptz(3)
-  refreshTokens      RefreshToken[]
-  inviteTokens       InviteToken[]
-  passwordResetToken PasswordResetToken[]
-  children           GuardianChild[]
-  childrenCreated    Child[]                @relation("ChildCreatedBy")
-  childrenUpdated    Child[]                @relation("ChildUpdatedBy")
-  parentPhonesSet    ParentPhone[]
-  allergiesCreated   Allergy[]
-  chronicCreated     ChronicCondition[]
-  visitsOpened       Visit[]
-  comments           VisitComment[]
-  commentRevisions   VisitCommentRevision[]
-  documents          Document[]
-  dosesRecorded      VaccineDose[]          @relation("DoseRecordedBy")
-  dosesVerified      VaccineDose[]          @relation("DoseVerifiedBy")
-  doseOverrides      VaccineDateOverride[]
-  billsCollected     Bill[]
-  expenses           Expense[]
-  pushSubscriptions  PushSubscription[]
-  remindersSent      ReminderSent[]
+  closedAt             DateTime?              @db.Timestamptz(3)
+  createdAt            DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime               @updatedAt @db.Timestamptz(3)
+  refreshTokens        RefreshToken[]
+  inviteTokens         InviteToken[]
+  passwordResetToken   PasswordResetToken[]
+  children             GuardianChild[]
+  childrenCreated      Child[]                @relation("ChildCreatedBy")
+  childrenUpdated      Child[]                @relation("ChildUpdatedBy")
+  parentPhonesSet      ParentPhone[]
+  allergiesCreated     Allergy[]
+  chronicCreated       ChronicCondition[]
+  visitsOpened         Visit[]
+  comments             VisitComment[]
+  commentRevisions     VisitCommentRevision[]
+  documents            Document[]
+  dosesRecorded        VaccineDose[]          @relation("DoseRecordedBy")
+  dosesVerified        VaccineDose[]          @relation("DoseVerifiedBy")
+  doseOverrides        VaccineDateOverride[]
+  billsCollected       Bill[]
+  expenses             Expense[]
+  pushSubscriptions    PushSubscription[]
+  remindersSent        ReminderSent[]
+  diagnosisCorrections DiagnosisCorrection[]
 }
 
 enum Role {
@@ -400,47 +401,65 @@ model VisitType {
 // SQL-only check Visit_height_check: "heightMm" BETWEEN 300 AND 2200
 // SQL-only check Visit_head_check: "headMm" BETWEEN 250 AND 650
 model Visit {
-  id           Int            @id @default(autoincrement())
-  childId      Int
-  branchId     Int
-  visitTypeId  Int
+  id                   Int                   @id @default(autoincrement())
+  childId              Int
+  branchId             Int
+  visitTypeId          Int
   /// Null until the doctor marks it (visits.md 3).
-  kind         VisitKind?
+  kind                 VisitKind?
   /// Why the child came, picked by the receptionist at check-in (visits.md 10); null on older visits.
-  reason       VisitReason?
+  reason               VisitReason?
   /// The receptionist's words when the reason is OTHER, at most 100 characters.
   // SQL-only check Visit_reason_note_check: "reasonNote" only with reason OTHER, 1 to 100 characters
-  reasonNote   String?
+  reasonNote           String?
   /// When the doctor tapped Call in: null means waiting, set means in the room (visits.md 10).
-  calledInAt   DateTime?      @db.Timestamptz(3)
+  calledInAt           DateTime?             @db.Timestamptz(3)
   /// When the doctor tapped Finish visit: the child is seen and ready for the bill (visits.md 11). Notes stay
   /// editable for 24 hours as before.
-  finishedAt   DateTime?      @db.Timestamptz(3)
-  openedAt     DateTime       @default(now()) @db.Timestamptz(3)
-  openedById   Int?
+  finishedAt           DateTime?             @db.Timestamptz(3)
+  openedAt             DateTime              @default(now()) @db.Timestamptz(3)
+  openedById           Int?
   /// Today's weight, for dosing (medicines.md 5) and the growth chart (growth.md 1).
-  weightGrams  Int?
+  weightGrams          Int?
   /// Length lying down (under 2 years) or height standing, in millimetres (growth.md 1).
-  heightMm     Int?
+  heightMm             Int?
   /// Head circumference in millimetres (growth.md 1).
-  headMm       Int?
+  headMm               Int?
   /// Follow-up date the doctor sets on a paid visit; drives the follow-up reminder.
-  followUpOn   DateTime?      @db.Date
-  createdAt    DateTime       @default(now()) @db.Timestamptz(3)
-  updatedAt    DateTime       @updatedAt @db.Timestamptz(3)
-  child        Child          @relation(fields: [childId], references: [id], onDelete: Restrict)
-  branch       Branch         @relation(fields: [branchId], references: [id], onDelete: Restrict)
-  visitType    VisitType      @relation(fields: [visitTypeId], references: [id], onDelete: Restrict)
-  openedBy     User?          @relation(fields: [openedById], references: [id], onDelete: SetNull)
-  comments     VisitComment[]
-  documents    Document[]
-  vaccineDoses VaccineDose[]
-  bill         Bill?
+  followUpOn           DateTime?             @db.Date
+  /// The doctor's diagnosis, apart from the notes (visits.md 14). Staff at the desk and guardians never read it here.
+  diagnosis            String?
+  createdAt            DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime              @updatedAt @db.Timestamptz(3)
+  child                Child                 @relation(fields: [childId], references: [id], onDelete: Restrict)
+  branch               Branch                @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  visitType            VisitType             @relation(fields: [visitTypeId], references: [id], onDelete: Restrict)
+  openedBy             User?                 @relation(fields: [openedById], references: [id], onDelete: SetNull)
+  comments             VisitComment[]
+  documents            Document[]
+  vaccineDoses         VaccineDose[]
+  bill                 Bill?
+  diagnosisCorrections DiagnosisCorrection[]
 
   @@index([childId, openedAt])
   @@index([branchId, openedAt])
   @@index([visitTypeId])
   @@index([openedById])
+}
+
+/// kind: append-only
+/// A later fix of a diagnosis that is locked after 24 hours (visits.md 14); the last one is the current diagnosis.
+model DiagnosisCorrection {
+  id        Int      @id @default(autoincrement())
+  visitId   Int
+  body      String
+  authorId  Int?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  visit     Visit    @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  author    User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([visitId])
+  @@index([authorId])
 }
 
 enum VisitKind {

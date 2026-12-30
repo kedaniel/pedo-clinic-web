@@ -433,6 +433,46 @@
       "column_default": null
     },
     {
+      "table_name": "DiagnosisCorrection",
+      "column_name": "authorId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "DiagnosisCorrection",
+      "column_name": "body",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "DiagnosisCorrection",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "DiagnosisCorrection",
+      "column_name": "id",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "nextval('\"DiagnosisCorrection_id_seq\"'::regclass)"
+    },
+    {
+      "table_name": "DiagnosisCorrection",
+      "column_name": "visitId",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
       "table_name": "Disease",
       "column_name": "code",
       "data_type": "text",
@@ -1866,6 +1906,14 @@
     },
     {
       "table_name": "Visit",
+      "column_name": "diagnosis",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Visit",
       "column_name": "finishedAt",
       "data_type": "timestamp with time zone",
       "datetime_precision": 3,
@@ -2304,6 +2352,21 @@
       "table_name": "\"ChronicCondition\"",
       "conname": "ChronicCondition_pkey",
       "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"DiagnosisCorrection\"",
+      "conname": "DiagnosisCorrection_authorId_fkey",
+      "definition": "FOREIGN KEY (\"authorId\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE SET NULL"
+    },
+    {
+      "table_name": "\"DiagnosisCorrection\"",
+      "conname": "DiagnosisCorrection_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"DiagnosisCorrection\"",
+      "conname": "DiagnosisCorrection_visitId_fkey",
+      "definition": "FOREIGN KEY (\"visitId\") REFERENCES \"Visit\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
     },
     {
       "table_name": "\"Disease\"",
@@ -2891,6 +2954,21 @@
       "tablename": "ChronicCondition",
       "indexname": "ChronicCondition_pkey",
       "indexdef": "CREATE UNIQUE INDEX \"ChronicCondition_pkey\" ON public.\"ChronicCondition\" USING btree (id)"
+    },
+    {
+      "tablename": "DiagnosisCorrection",
+      "indexname": "DiagnosisCorrection_authorId_idx",
+      "indexdef": "CREATE INDEX \"DiagnosisCorrection_authorId_idx\" ON public.\"DiagnosisCorrection\" USING btree (\"authorId\")"
+    },
+    {
+      "tablename": "DiagnosisCorrection",
+      "indexname": "DiagnosisCorrection_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"DiagnosisCorrection_pkey\" ON public.\"DiagnosisCorrection\" USING btree (id)"
+    },
+    {
+      "tablename": "DiagnosisCorrection",
+      "indexname": "DiagnosisCorrection_visitId_idx",
+      "indexdef": "CREATE INDEX \"DiagnosisCorrection_visitId_idx\" ON public.\"DiagnosisCorrection\" USING btree (\"visitId\")"
     },
     {
       "tablename": "Disease",
