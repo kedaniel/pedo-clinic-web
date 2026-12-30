@@ -4,7 +4,8 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
 
 ## Rulings
 
-1. **No online booking.** Children walk in; the receptionist opens the visit when the child arrives. Guardians
+1. **No online booking.** Children walk in; the receptionist or the doctor (Karen, 2026-12-30,
+   DR-71) checks the child in on arrival. A child is checked in once a day. Guardians
    see a "Book appointment" button that opens WhatsApp with the number of the child's registered branch (the
    number is a per-branch setting).
 2. Each child is **registered in one branch** (Nozha, Triumph or Gardenia); a visit records the branch where it
@@ -24,7 +25,7 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
    their instructions print in Arabic or English as the mother chooses (default: the guardian's app language;
    the doctor switches at the print step; Karen, 2026-12-11). The doctor picks Arabic or English for each school report. Trade
    names stay as written on the box. The child's name is stored in Arabic; English is optional.
-10. **Reason and status** (Karen, 2026-12-10): the receptionist picks the reason at check-in (check-up, vaccine,
+10. **Reason and status** (Karen, 2026-12-10): whoever checks the child in picks the reason (check-up, vaccine,
     fever, cough or cold, tummy, rash, or other with a few words). The doctor taps **Call in** to move the child
     from waiting to in room; the desk sees the status. Visit types marked urgent show an "Urgent" badge.
 11. **Finish visit** (Karen, 2026-12-11): one button at the end of the visit screen marks the child as seen, so
@@ -35,6 +36,9 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
 13. **Saving says what is wrong** (Karen, 2026-12-30, DR-88 and DR-89): Save document can always be tapped and names
     each missing item ("Medicine 2: number of days"); a failed save keeps everything typed. A follow-up date can be
     picked or typed, is saved only once it is complete, and a refused date shows a message.
+14. **Diagnosis** (Karen, 2026-12-30, DR-80 and DR-81): each visit has its own diagnosis field, for the doctor only.
+    It is optional, editable for 24 hours, then locked; a later fix is a correction kept beside the original with who
+    and when. The child's visit history shows each visit's diagnosis and the medicines prescribed with their doses.
 
 ## Deferred (and why)
 

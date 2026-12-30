@@ -1,5 +1,5 @@
 // The doctor's visit screen (plan B2, Karen 2026-12-11): the sticky patient header (visit-header.tsx) with new visit
-// or follow-up, then in order: measurements, notes with the mother preview, prescriptions, vaccines, the follow-up
+// or follow-up, then in order: measurements with BMI and the growth chart, the diagnosis, notes with the mother preview, prescriptions, vaccines, the follow-up
 // date on a paid visit (visits.md 3-5), and one Finish visit at the end (visits.md 11).
 import { addDays, type VisitDetail } from "@pedo/shared";
 import { useState } from "react";
@@ -9,6 +9,9 @@ import { DateField } from "../../design/date-field.tsx";
 import { useFinishVisit, useVisit, useVisitEdit } from "../../hooks/use-visits.ts";
 import { formatDay, useLang } from "../../i18n/i18n.ts";
 import { Async, Page } from "../guardian/parts.tsx";
+import { useChildProfile } from "../../hooks/use-guardian.ts";
+import { GrowthCard } from "../growth/growth-card.tsx";
+import { DiagnosisCard } from "./diagnosis.tsx";
 import { Comments } from "./comments.tsx";
 import { GiveVaccine } from "./give-vaccine.tsx";
 import { DocumentsCard } from "./documents.tsx";
@@ -58,6 +61,13 @@ function FollowUpForm({ visit, fee }: { visit: VisitDetail; fee: Fee }) {
   );
 }
 
+/** The growth chart as soon as this visit has a measurement, with a point per visit and this one marked (DR-74, 75). */
+function VisitGrowth({ visit }: { visit: VisitDetail }) {
+  const child = useChildProfile(visit.childId).data;
+  const measured = visit.weightGrams !== null || visit.heightMm !== null || visit.headMm !== null;
+  return child && measured ? <GrowthCard child={child} mode="doctor" markOn={visit.on} /> : null;
+}
+
 function FinishVisit({ visit }: { visit: VisitDetail }) {
   const { t } = useLang();
   const finish = useFinishVisit(visit.id);
@@ -97,8 +107,10 @@ function VisitBody({ visit }: { visit: VisitDetail }) {
       <Card>
         <MeasurementsForm visit={visit} />
       </Card>
+      <VisitGrowth visit={visit} />
+      <DiagnosisCard visit={visit} />
       <Comments visit={visit} />
-      <DocumentsCard visitId={visit.id} locked={!visit.editable} />
+      <DocumentsCard visitId={visit.id} childId={visit.childId} locked={!visit.editable} />
       <GiveVaccine visit={visit} />
       {fee.status === "UNMARKED" ? null : (
         <Card>

@@ -71,7 +71,8 @@ function Latest({ growth, indicator }: { growth: Growth; indicator: GrowthIndica
 
 type ChildRef = { id: number; nameAr: string; nameEn: string | null };
 
-export function GrowthCard({ child, mode }: { child: ChildRef; mode: Mode }) {
+/** `markOn` is the day of the visit it is shown in; that point stands out and the note under it says so. */
+export function GrowthCard({ child, mode, markOn }: { child: ChildRef; mode: Mode; markOn?: string }) {
   const { lang, t } = useLang();
   const query = useGrowth(child.id);
   const name = childName(lang, child);
@@ -86,11 +87,13 @@ export function GrowthCard({ child, mode }: { child: ChildRef; mode: Mode }) {
             growth={growth}
             indicator={indicator}
             today={localToday()}
+            markOn={markOn}
             labelled={mode === "doctor"}
             label={t("growth.chartLabel", { name, what: t(`growth.${indicator}`) })}
           />
         ) : null}
         {growth && mode === "doctor" ? <Latest growth={growth} indicator={indicator} /> : null}
+        {markOn ? <p className="text-sm text-text-muted">{t("growth.marked")}</p> : null}
         {mode === "parent" ? <p>{t("growth.parentHint")}</p> : null}
         <p className="text-sm text-text-muted">{t("growth.source")}</p>
       </div>

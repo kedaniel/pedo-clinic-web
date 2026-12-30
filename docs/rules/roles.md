@@ -8,6 +8,8 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
    later. The demo doctor is "Dr. Samuel" and the demo receptionist "Eman": Karen chose on 2026-12-12 to put
    these two names in the public code (`DECISIONS.md` 44). Patients stay fake.
 2. **One admin account, run by the receptionist.** It registers children and sends invitations in every branch.
+   The doctor also registers children and checks them in, in any branch; only the receptionist invites parents
+   (Karen, 2026-12-30, DR-71 and DR-72).
    It never sees visit comments or finance totals. It sees the bill it collects (`docs/rules/finance.md`).
    It reads each child's vaccine schedule (no notes, no money) to print the vaccine card with the invitation QR
    right after inviting a parent (Karen, 2026-12-10); only the doctor plans or changes the schedule.

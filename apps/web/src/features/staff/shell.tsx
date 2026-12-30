@@ -46,7 +46,7 @@ function gatedScreen(route: StaffRoute): Gated | null {
     case "vaccines":
       return { cap: "vaccine.manageProducts", screen: () => <VaccineCatalogueScreen /> };
     case "desk":
-      return { cap: "visit.open", screen: () => <DeskScreen /> };
+      return { cap: "bill.collect", screen: () => <DeskScreen /> };
     case "bill":
       return { cap: "bill.collect", screen: () => <BillScreen visitId={route.id} /> };
     case "calls":
@@ -68,7 +68,7 @@ function screenOf(route: StaffRoute, role: Role, denied: ReactNode): ReactNode {
   const gated = gatedScreen(route);
   if (gated) return can(role, gated.cap) ? gated.screen() : denied;
   if (can(role, "visit.readClinical")) return <QueueScreen />;
-  return can(role, "visit.open") ? <DeskScreen /> : denied;
+  return can(role, "bill.collect") ? <DeskScreen /> : denied;
 }
 
 /** Sign out: a word on a laptop, a round icon in the phone's top bar where space is short (still named for readers). */
@@ -97,7 +97,7 @@ function SignOutButton({ icon = false }: { icon?: boolean }) {
 
 const SECTIONS: { route: StaffRoute; label: MessageKey; cap: Capability }[] = [
   { route: { name: "queue" }, label: "staff.queue", cap: "visit.readClinical" },
-  { route: { name: "desk" }, label: "desk.title", cap: "visit.open" },
+  { route: { name: "desk" }, label: "desk.title", cap: "bill.collect" },
   { route: { name: "children" }, label: "staff.children", cap: "child.read" },
   { route: { name: "calls" }, label: "calls.title", cap: "reminder.dailyList" },
   { route: { name: "my-expenses" }, label: "fin.expenses", cap: "expense.record" },

@@ -67,12 +67,24 @@ function DocRow({ doc, onEdit, onReplace }: { doc: Doc; onEdit: () => void; onRe
   );
 }
 
-function DocumentsBody({ visitId, ctx, locked }: { visitId: number; ctx: VisitDocuments; locked: boolean }) {
+function DocumentsBody({
+  visitId,
+  childId,
+  ctx,
+  locked,
+}: {
+  visitId: number;
+  childId: number;
+  ctx: VisitDocuments;
+  locked: boolean;
+}) {
   const { t } = useLang();
   const [target, setTarget] = useState<FormTarget | null>(null);
   const medicinesReady = useEveryMedicine() !== undefined;
   if (target && medicinesReady)
-    return <DocumentForm visitId={visitId} ctx={ctx} target={target} onDone={() => setTarget(null)} />;
+    return (
+      <DocumentForm visitId={visitId} childId={childId} ctx={ctx} target={target} onDone={() => setTarget(null)} />
+    );
   return (
     <div className="grid gap-3">
       {ctx.documents.length === 0 ? <p className="text-text-muted">{t("doc.none")}</p> : null}
@@ -101,12 +113,22 @@ function DocumentsBody({ visitId, ctx, locked }: { visitId: number; ctx: VisitDo
 }
 
 /** `locked`: the visit is past its 24 hours, so no new document; a locked one can still be replaced (visits.md 7). */
-export function DocumentsCard({ visitId, locked = false }: { visitId: number; locked?: boolean }) {
+export function DocumentsCard({
+  visitId,
+  childId,
+  locked = false,
+}: {
+  visitId: number;
+  childId: number;
+  locked?: boolean;
+}) {
   const { t } = useLang();
   const query = useVisitDocuments(visitId);
   return (
     <Card title={t("doc.title")}>
-      <Async query={query}>{(ctx) => <DocumentsBody visitId={visitId} ctx={ctx} locked={locked} />}</Async>
+      <Async query={query}>
+        {(ctx) => <DocumentsBody visitId={visitId} childId={childId} ctx={ctx} locked={locked} />}
+      </Async>
     </Card>
   );
 }

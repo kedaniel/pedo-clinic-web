@@ -40,3 +40,9 @@ export function codeMessage(kind: "invite" | "reset", code: string, site: string
     `Or open ${site} and choose "I have a reset code".`,
   ].join("\n");
 }
+
+/** Why a birth date cannot be registered (DR-72): empty, or after today. */
+export function birthDateIssue(birthDate: string, today: string): "MISSING" | "FUTURE" | null {
+  if (birthDate === "") return "MISSING";
+  return birthDate > today ? "FUTURE" : null;
+}

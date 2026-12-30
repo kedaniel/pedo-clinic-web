@@ -1,6 +1,7 @@
 // A child's profile for the doctor (plan B1): the red allergy banner, allergies and long-term conditions he
 // records, the first foods the family ticked (medicines.md 6-8) and the vaccine plan (vaccinations.md 3-5).
-// The receptionist sees only the header, check-in and the guardians (plan C, roles.md 2).
+// The receptionist sees only the header, check-in and the guardians (plan C, roles.md 2). Both check children in
+// (DR-71); only the receptionist invites guardians.
 import { GrowthCard } from "../growth/growth-card.tsx";
 import { can, FOODS, type ChildProfile, type Role } from "@pedo/shared";
 import { useState, type FormEvent } from "react";
@@ -178,7 +179,7 @@ export function StaffChildScreen({ id, role }: { id: number; role: Role }) {
                 {t("card.print")}
               </ButtonLink>
             ) : null}
-            {can(role, "visit.open") ? <CheckInCard child={child} /> : null}
+            {can(role, "visit.open") ? <CheckInCard child={child} role={role} /> : null}
             {can(role, "guardian.invite") ? <GuardiansCard childId={child.id} /> : null}
             {child.allergies !== null ? <ClinicalPart child={child} /> : null}
             {child.allergies === null && !can(role, "visit.open") ? <Card>{t("staff.notAllowed")}</Card> : null}

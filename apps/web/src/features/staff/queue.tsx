@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { Queue } from "@pedo/shared";
 import { Card, Pill } from "../../design/card.tsx";
-import { Button } from "../../design/button.tsx";
+import { Button, ButtonLink } from "../../design/button.tsx";
 import { useCallIn, useQueue } from "../../hooks/use-staff.ts";
 import { useLang } from "../../i18n/i18n.ts";
 import { Async, Page } from "../guardian/parts.tsx";
@@ -107,6 +107,14 @@ function QueueBody({ queue }: { queue: Queue }) {
         onFilter={setFilter}
       />
       <h1 className="text-2xl font-black">{t("staff.queue")}</h1>
+      <div className="flex flex-wrap gap-2">
+        <ButtonLink href={staffHref({ name: "children" })} variant="secondary">
+          {t("desk.checkIn")}
+        </ButtonLink>
+        <ButtonLink href={staffHref({ name: "register" })} variant="secondary">
+          {t("reg.title")}
+        </ButtonLink>
+      </div>
       <BranchChips branches={branches} value={branch?.id ?? null} />
       {shown.length === 0 ? (
         <Card>{t("staff.queueEmpty")}</Card>

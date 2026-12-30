@@ -78,7 +78,11 @@ export function useCheckIn() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (body: CheckInRequest) => apiSend(created, "POST", "/visits", body),
-    onSuccess: () => void client.invalidateQueries({ queryKey: queryKeys.desk() }),
+    onSuccess: (_visit, { childId }) => {
+      void client.invalidateQueries({ queryKey: queryKeys.desk() });
+      void client.invalidateQueries({ queryKey: queryKeys.queue() });
+      void client.invalidateQueries({ queryKey: queryKeys.childVisits(childId) });
+    },
   });
 }
 

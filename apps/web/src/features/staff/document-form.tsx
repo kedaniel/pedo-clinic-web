@@ -157,17 +157,19 @@ function FormButtons({ pending, onCancel }: { pending: boolean; onCancel: () => 
 
 export function DocumentForm({
   visitId,
+  childId,
   ctx,
   target,
   onDone,
 }: {
   visitId: number;
+  childId: number;
   ctx: VisitDocuments;
   target: FormTarget;
   onDone: () => void;
 }) {
   const { t } = useLang();
-  const save = useSaveDocument(visitId);
+  const save = useSaveDocument(visitId, childId);
   const all = useEveryMedicine() ?? [];
   const source = target.edit ?? target.replaces;
   // The print language is chosen at the print step (Karen, 2026-12-11); this stays the family's language.
