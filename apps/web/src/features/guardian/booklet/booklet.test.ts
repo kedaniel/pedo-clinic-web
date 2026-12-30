@@ -30,6 +30,7 @@ test("page addresses are unique, and an unknown one finds nothing", () => {
   assert.equal(new Set(BOOKLET.map((p) => p.id)).size, BOOKLET.length);
   assert.equal(bookletPage("toys")?.chapter, "growth");
   assert.equal(bookletPage("safe-sleep"), undefined, "waits for the doctor");
+  assert.equal(bookletPage("medicines"), undefined, "waits for two unreadable words on the card");
 });
 
 test("the pages for the child's age come first and no page is lost or repeated", () => {

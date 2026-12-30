@@ -20,7 +20,7 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
 
 ## Deferred (and why)
 
-- **24 booklet pages**: they wait for Dr. Samuel's answers (`docs/rules/booklet-pages.md`). The growth charts on the
+- **25 booklet pages**: they wait for Dr. Samuel's answers (`docs/rules/booklet-pages.md`). The growth charts on the
   weight and height page also wait for DR-91.
 - Printing the booklet: not in Release 2.
 - Tip of the day: needs a stream of content.

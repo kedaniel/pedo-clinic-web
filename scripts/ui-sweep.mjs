@@ -36,7 +36,6 @@ const ROLES = {
       "guide",
       "guide/milestones",
       "guide/toys",
-      "guide/medicines",
       "guide/cradle-cap",
       "guide/teeth-potty-screens",
       "guide/sea-and-sun",

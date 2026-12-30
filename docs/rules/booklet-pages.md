@@ -3,7 +3,7 @@
 Status: working list · Owner: Karen · Ruling: `docs/rules/content.md` 4 and 5
 
 The booklet has 30 pages from the clinic's 31 cards. A page is shown to mothers only when Dr. Samuel has no open
-question on it (BK-08). The numbers are the questions on his sign-off page; his answer and its date go here.
+question on it (BK-08) and every word of its card can be read. The numbers are the questions on his sign-off page; his answer and its date go here.
 
 | Page | Card                               | State                        |
 | ---- | ---------------------------------- | ---------------------------- |
@@ -33,7 +33,7 @@ question on it (BK-08). The numbers are the questions on his sign-off page; his 
 | 24   | Common illnesses 1                 | waits: 1, 13, 14, 15         |
 | 25   | Common illnesses quick guide       | waits: 1, 13, 14             |
 | 26   | Common illnesses 2                 | waits: 4, 15, 32             |
-| 27   | Medicines                          | shown: `medicines`           |
+| 27   | Medicines                          | waits: the ORS line (below)  |
 | 28   | Cradle cap                         | shown: `cradle-cap`          |
 | 29   | Teeth, potty, screens and teething | shown: `teeth-potty-screens` |
 | 30   | Sea, sunblock and sun              | shown: `sea-and-sun`         |
@@ -42,10 +42,14 @@ question on it (BK-08). The numbers are the questions on his sign-off page; his 
 
 No medical advice changed. These are misprints on the shown pages, corrected so that they read as Arabic:
 
-| Page | Printed                                                                           | In the booklet                              |
-| ---- | --------------------------------------------------------------------------------- | ------------------------------------------- |
-| 27   | An unreadable verb and word before "the amount of water stated on the pack" (ORS) | يُحضّر المحلول بكمية الماء المحددة على العبوة |
-| 27   | مع السبريط (Spacer)                                                               | مع الـ Spacer                               |
-| 28   | "gentle" printed twice; the sign-off line misspelt                                | once; مع خالص اهتمامي                       |
-| 30   | الستخدم                                                                           | استخدم                                      |
-| 30   | The sunblock title also has a stray number 3                                      | left out                                    |
+| Page | Printed                                            | In the booklet        |
+| ---- | -------------------------------------------------- | --------------------- |
+| 28   | "gentle" printed twice; the sign-off line misspelt | once; مع خالص اهتمامي |
+| 30   | الستخدم                                            | استخدم                |
+| 30   | The sunblock title also has a stray number 3       | left out              |
+
+## The Medicines page (27)
+
+Two words before "the amount of water stated on the pack" on the ORS line cannot be read. This line is not among the
+33 questions, so it must be asked separately. No wording is guessed (Karen, 2026-12-30: "dont change any medical
+advice"). The rest of the page is typed in commit 1988efc; its misprint "مع السبريط (Spacer)" reads "مع الـ Spacer".
