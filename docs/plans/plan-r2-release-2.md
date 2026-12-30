@@ -33,6 +33,11 @@ opened on top of each other (2026-12-30), so merge them in order. Only the open 
 - BMI, today's point on the chart (growth.md 4), the diagnosis with corrections and the fuller history (visits.md 14).
 - Migration `20261230100000_visit_diagnosis`: a nullable `Visit.diagnosis` and a new table `DiagnosisCorrection`.
 
+## Part 4: vaccines in the visit
+
+- Overdue, due today and not due yet, then the vaccine history (vaccinations.md 10). Adding a new vaccine (DR-84) was
+  already built. No migration.
+
 ## Checked by
 
 - `apps/web/src/design/date-field-model.test.ts`, `apps/web/src/features/staff/rx-models.test.ts`

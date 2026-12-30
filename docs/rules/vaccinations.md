@@ -25,6 +25,10 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
 9. **Planning a child's vaccines** (Karen chose both, 2026-12-11): a ready set in one tap (all vaccines, or the
    government programme only), or a tick per vaccine; the planned doses also show as one list by date. A dose
    recorded before its scheduled day asks the doctor to confirm and shows the due date.
+10. **In the visit** (Karen, 2026-12-30, DR-82 and DR-83): the visit lists the doses that are overdue, with their
+    dates, and the doses due on the visit's day; a later dose stays folded under "Not due yet" and can still be given
+    early (ruling 9). Below, every dose given shows newest first with its date and who recorded it; a family's report
+    the doctor has not checked is marked. The history stays visible on a locked visit.
 
 ## Deferred (and why)
 
@@ -40,6 +44,7 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
 
 - `apps/backend/tests/integration/doctor-vaccines.test.ts` (rulings 1-3 and 5: products and rules, the child's
   plan, overrides, doses given at a visit, verifying or rejecting a guardian's report)
+- `apps/web/src/features/staff/vaccine-models.test.ts` (ruling 10)
 - `apps/backend/tests/integration/reminders.test.ts`, `apps/backend/tests/unit/reminders.test.ts` (rulings 7-8)
 - `packages/shared/src/rules/vaccines.test.ts` (per product; counting a combination dose per disease waits for
   the real schedule, plan B5)
