@@ -12,6 +12,8 @@ Each item says why it waits. Remove it when done, in the same PR.
 
 - **[KAREN] After merging the prescriptions PR**: run "Migrate production" (`20261212120000_prescription_rules`),
   then complete each existing medicine on the Medicines page (it shows "Incomplete" until then).
+- **[KAREN] After merging the Release 2 bug-fix PR**: run "Load demo data into production" once. It completes the
+  demo medicines loaded before 2026-12-12, which the prescription picker hides until then.
 - **[KAREN] After merging the review-fixes PR**: run "Migrate production" (visit reason and status,
   `20261210150000_visit_reason_status`), then "Load demo data into production" (adds the Salaries category).
 - **[DOCTOR] Review the guide tips** in `apps/web/src/features/guardian/guide-tips.ts` before launch (drafts).

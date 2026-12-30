@@ -32,6 +32,9 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
 12. **Locked visit screen** (Karen, 2026-12-12): after 24 hours the visit is read-only. A banner says why. Notes,
     measurements, new documents, vaccines and Finish are hidden; view and print stay, and so do a correction
     note (rule 5) and replacing a document (rule 7), which Karen chose to keep.
+13. **Saving says what is wrong** (Karen, 2026-12-30, DR-88 and DR-89): Save document can always be tapped and names
+    each missing item ("Medicine 2: number of days"); a failed save keeps everything typed. A follow-up date can be
+    picked or typed, is saved only once it is complete, and a refused date shows a message.
 
 ## Deferred (and why)
 
