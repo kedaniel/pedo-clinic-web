@@ -116,6 +116,31 @@ function LinesEditor({
   );
 }
 
+/** Why nothing was saved: the save failed, or something is still missing. */
+function Problems({
+  failed,
+  missing,
+  lines,
+  ctx,
+}: {
+  failed: boolean;
+  missing: boolean;
+  lines: Line[] | null;
+  ctx: VisitDocuments;
+}) {
+  const { t } = useLang();
+  return (
+    <>
+      {failed ? (
+        <p role="alert" className="font-bold">
+          {t("doc.saveFailed")}
+        </p>
+      ) : null}
+      {missing ? <MissingList lines={lines} ctx={ctx} /> : null}
+    </>
+  );
+}
+
 function FormButtons({ pending, onCancel }: { pending: boolean; onCancel: () => void }) {
   const { t } = useLang();
   return (
@@ -167,12 +192,7 @@ export function DocumentForm({
         <TextBox label={t("doc.reportText")} value={text} onChange={setText} rows={6} />
       )}
       <TextBox label={t("doc.notes")} value={notes} onChange={setNotes} rows={3} />
-      {save.isError ? (
-        <p role="alert" className="font-bold">
-          {t("doc.saveFailed")}
-        </p>
-      ) : null}
-      {tried && !body ? <MissingList lines={isRx ? lines : null} ctx={ctx} /> : null}
+      <Problems failed={save.isError} missing={tried && !body} lines={isRx ? lines : null} ctx={ctx} />
       <FormButtons pending={save.isPending} onCancel={onDone} />
     </form>
   );
