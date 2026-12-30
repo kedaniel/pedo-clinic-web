@@ -87,7 +87,9 @@ export type {
   MedicineList,
 } from "./medicines.ts";
 export { MEDICINE_CSV_COLUMNS, parseMedicinesCsv } from "./medicines-csv.ts";
-export { DURATION_KINDS, doseLineText } from "./rx-text.ts";
+export { letterheadResponseSchema, letterheadSchema, MAX_LOGO_CHARS } from "./letterhead.ts";
+export type { Letterhead } from "./letterhead.ts";
+export { DURATION_KINDS, doseLineParts, doseLineText } from "./rx-text.ts";
 export type { DoseLine, DurationKind } from "./rx-text.ts";
 export { documentRequestSchema, visitDocumentsSchema } from "./documents.ts";
 export type { DocumentRequest, VisitDocuments } from "./documents.ts";

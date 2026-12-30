@@ -2,7 +2,12 @@
 // edit window, replacement after it, and guardians seeing only final documents without doses.
 import assert from "node:assert/strict";
 import { before, test } from "node:test";
-import { printableDocumentSchema, visitDocumentsSchema } from "@pedo/shared";
+import {
+  letterheadResponseSchema,
+  printableDocumentSchema,
+  sharedVisitsSchema,
+  visitDocumentsSchema,
+} from "@pedo/shared";
 import { db } from "../../src/lib/db.ts";
 import { useServer } from "./helpers.ts";
 import { seedClinic, signIn } from "./staff-seed.ts";
@@ -97,6 +102,9 @@ test("edit for 24 hours, then only a replacement; guardians see the final one wi
   assert.equal(old.editable, false);
 
   assert.equal((await send("GET", `/documents/${id}`, undefined, "samira")).status, 404, "replaced stays doctor-only");
+  assert.equal((await send("GET", `/documents/${newId}`, undefined, "samira")).status, 404, "not sent yet");
+  assert.equal((await send("POST", `/documents/${id}/send`, {})).status, 409, "a replaced one is never sent");
+  assert.equal((await send("POST", `/documents/${newId}/send`, {})).status, 204);
   const printable = await send("GET", `/documents/${newId}`, undefined, "samira");
   assert.equal(printable.status, 200);
   assert.ok(!JSON.stringify(data(printable)).includes("doseMg"), "no dose calculation for guardians");
@@ -142,4 +150,68 @@ test("a school report needs its text; the receptionist cannot write documents", 
   assert.equal((await send("POST", path, report)).status, 400);
   assert.equal((await send("POST", path, { ...report, reportText: "Fit for school." })).status, 201);
   assert.equal((await send("POST", path, { ...report, reportText: "x" }, "reception")).status, 403);
+});
+
+test("a document reaches the family only after Send, and a corrected one at once", async () => {
+  const child = (await db().visit.findUniqueOrThrow({ where: { id: visitId }, select: { childId: true } })).childId;
+  const shared = async () =>
+    sharedVisitsSchema
+      .parse(data(await send("GET", `/children/${child}/shared-visits`, undefined, "samira")))
+      .visits.flatMap((v) => v.documents.map((d) => d.id));
+  const sentAt = async (id: number) => (await docs()).documents.find((d) => d.id === id)!.sentAt;
+  const created = await send("POST", `/visits/${visitId}/documents`, rx([line("Demo-Cetri", 2)]));
+  const id = (data(created) as { id: number }).id;
+  assert.equal(await sentAt(id), null);
+  assert.ok(!(await shared()).includes(id), "not sent: not in her list");
+  assert.equal((await send("POST", `/documents/${id}/send`, {}, "reception")).status, 403);
+  assert.equal((await send("POST", `/documents/${id}/send`, {}, "samira")).status, 403);
+
+  assert.equal((await send("POST", `/documents/${id}/send`, {})).status, 204);
+  const first = await sentAt(id);
+  assert.ok(first);
+  assert.equal((await send("POST", `/documents/${id}/send`, {})).status, 204);
+  assert.equal(await sentAt(id), first, "the first time is kept");
+  assert.ok((await shared()).includes(id));
+
+  await db().document.update({ where: { id }, data: { createdAt: new Date(Date.now() - 25 * 3_600_000) } });
+  const repl = await send("POST", `/visits/${visitId}/documents`, rx([line("Demo-Cetri", 3)], { replacesId: id }));
+  const newId = (data(repl) as { id: number }).id;
+  const ids = await shared();
+  assert.ok(ids.includes(newId) && !ids.includes(id), "the replacement of a sent one is there at once");
+});
+
+test("a prescription prints this visit's measurements and corrected diagnosis; a report has no diagnosis", async () => {
+  await db().visit.update({
+    where: { id: visitId },
+    data: { weightGrams: 21_000, heightMm: null, diagnosis: "First thought" },
+  });
+  await db().diagnosisCorrection.create({ data: { visitId, body: "Corrected" } });
+  const print = async (body: unknown) => {
+    const made = data(await send("POST", `/visits/${visitId}/documents`, body)) as { id: number };
+    return printableDocumentSchema.parse(data(await send("GET", `/documents/${made.id}`)));
+  };
+  const sheet = await print(rx([line("Demo-Cetri", 2)]));
+  assert.deepEqual([sheet.weightGrams, sheet.heightMm, sheet.diagnosis], [21_000, null, "Corrected"]);
+  assert.equal(sheet.items[0]!.form, "SYRUP");
+  const report = await print({ kind: "SCHOOL_REPORT", language: "EN", notes: null, reportText: "Fit." });
+  assert.equal(report.diagnosis, null);
+});
+
+test("only the doctor edits the letterhead; a guardian reads it for her prints", async () => {
+  const head = {
+    nameAr: "طبيب تجريبي",
+    nameEn: "Demo Doctor",
+    titles: "",
+    contacts: "",
+    whatsappPhone: "+201000000009",
+    doctorLogo: "data:image/png;base64,AAAA",
+    clinicLogo: null,
+  };
+  assert.equal((await send("PUT", "/letterhead", head, "reception")).status, 403);
+  assert.equal((await send("PUT", "/letterhead", head, "samira")).status, 403);
+  assert.equal((await send("PUT", "/letterhead", { ...head, doctorLogo: "https://example.test/x.png" })).status, 400);
+  assert.equal((await send("PUT", "/letterhead", head)).status, 204);
+  const read = letterheadResponseSchema.parse(data(await send("GET", "/letterhead", undefined, "samira")));
+  assert.deepEqual(read.letterhead, head);
+  assert.equal((await send("GET", "/letterhead", undefined, "reception")).status, 403);
 });

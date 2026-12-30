@@ -207,6 +207,20 @@ erDiagram
     String notes "nullable"
     Int replacesId FK "nullable"
     Int authorId FK "nullable"
+    DateTime sentAt "nullable"
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  Letterhead {
+    Int id PK
+    String nameAr
+    String nameEn
+    String titles
+    String contacts
+    String whatsappPhone "nullable"
+    String doctorLogo "nullable"
+    String clinicLogo "nullable"
+    Int updatedById FK "nullable"
     DateTime createdAt
     DateTime updatedAt
   }
@@ -392,6 +406,7 @@ erDiagram
   Document ||--o{ Document : "replaces"
   Document ||--o{ Document : "replacedBy"
   User ||--o{ Document : "author"
+  User ||--o{ Letterhead : "updatedBy"
   Document ||--o{ PrescriptionItem : "document"
   Medicine ||--o{ PrescriptionItem : "medicine"
   VaccineProduct ||--o{ ProductDisease : "product"

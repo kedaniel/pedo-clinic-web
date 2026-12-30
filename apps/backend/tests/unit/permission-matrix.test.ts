@@ -73,6 +73,7 @@ const EXPECTED: Record<string, string> = {
   "visit.writeClinical": "x . .",
   "visit.readShared": ". . x",
   "document.print": "x . x",
+  "letterhead.edit": "x . .",
   "medicine.manage": "x . .",
   "vaccine.manageProducts": "x . .",
   "vaccine.planChild": "x . .",

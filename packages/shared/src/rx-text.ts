@@ -62,19 +62,34 @@ function arDays(n: number): string {
   return `لمدة ${n} ${n <= 10 ? "أيام" : "يومًا"}`;
 }
 
-/** Keeps a fixed dose typed in the other language in its own direction inside the line (Unicode isolates). */
-const isolate = (text: string) => `\u2068${text}\u2069`;
+/**
+ * Keeps a fixed dose typed in the other language in its own direction inside the line (Unicode isolates). The Arabic
+ * comma after it keeps the times apart: without it "1 sachet" and "3 times" show side by side as "3 1 sachet".
+ */
+const isolate = (ar: boolean, text: string) => `\u2068${text}\u2069${ar ? "،" : ""}`;
 
-export function doseLineText(lang: "ar" | "en", d: DoseLine): string {
+/** The dose, and the duration apart because the print underlines it (visits.md 16); null when it is "when needed". */
+export function doseLineParts(lang: "ar" | "en", d: DoseLine): { dose: string; duration: string | null } {
   const ar = lang === "ar";
   const dose =
-    d.amount !== null && d.unit !== null ? (ar ? arAmount : enAmount)(d.amount, d.unit) : isolate(d.fixedDose ?? "");
+    d.amount !== null && d.unit !== null
+      ? (ar ? arAmount : enAmount)(d.amount, d.unit)
+      : isolate(ar, d.fixedDose ?? "");
   const times = (ar ? arTimes : enTimes)(d.timesPerDay);
   if (d.durationKind === "WHEN_NEEDED") {
-    return ar ? `${dose} عند اللزوم، بحد أقصى ${times}` : `${dose} when needed, up to ${times}`;
+    return {
+      dose: ar ? `${dose} عند اللزوم، بحد أقصى ${times}` : `${dose} when needed, up to ${times}`,
+      duration: null,
+    };
   }
   const until = d.durationKind === "UNTIL_FINISHED" || d.durationDays === null;
   const days = d.durationDays ?? 0;
-  if (ar) return `${dose} ${times} ${until ? "حتى نهاية العبوة" : arDays(days)}`;
-  return `${dose} ${times} ${until ? "until the pack is finished" : `for ${days} ${days === 1 ? "day" : "days"}`}`;
+  const enDays = `for ${days} ${days === 1 ? "day" : "days"}`;
+  const duration = ar ? (until ? "حتى نهاية العبوة" : arDays(days)) : until ? "until the pack is finished" : enDays;
+  return { dose: `${dose} ${times}`, duration };
+}
+
+export function doseLineText(lang: "ar" | "en", d: DoseLine): string {
+  const { dose, duration } = doseLineParts(lang, d);
+  return duration ? `${dose} ${duration}` : dose;
 }

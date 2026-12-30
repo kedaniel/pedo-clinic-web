@@ -12,6 +12,7 @@ import { BillScreen } from "./bill.tsx";
 import { CallListScreen } from "./call-list.tsx";
 import { StaffChildScreen } from "./child.tsx";
 import { DeskScreen } from "./desk.tsx";
+import { LetterheadScreen } from "./letterhead.tsx";
 import { MyExpensesScreen } from "./my-expenses.tsx";
 import { RegisterChildScreen } from "./register-child.tsx";
 import { FinanceScreen } from "./finance.tsx";
@@ -39,6 +40,8 @@ function gatedScreen(route: StaffRoute): Gated | null {
       return { cap: "visit.readClinical", screen: () => <VisitScreen id={route.id} /> };
     case "print":
       return { cap: "document.print", screen: () => <PrintScreen id={route.id} /> };
+    case "letterhead":
+      return { cap: "letterhead.edit", screen: () => <LetterheadScreen /> };
     case "medicines":
       return { cap: "medicine.manage", screen: () => <MedicinesScreen /> };
     case "finance":
@@ -109,7 +112,7 @@ const SECTIONS: { route: StaffRoute; label: MessageKey; cap: Capability }[] = [
 /** Which top-bar section a screen belongs to. */
 function sectionOf(route: StaffRoute): StaffRoute["name"] {
   if (route.name === "child" || route.name === "register" || route.name === "vaccine-card") return "children";
-  if (route.name === "visit" || route.name === "print") return "queue";
+  if (route.name === "visit" || route.name === "print" || route.name === "letterhead") return "queue";
   if (route.name === "bill") return "desk";
   return route.name;
 }

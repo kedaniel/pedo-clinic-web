@@ -22,6 +22,8 @@ export type Line = {
   durationDays: string;
   /** Typed text, in the medicine's unit (ml, drops, tablets, suppositories). */
   amount: string;
+  /** The doctor confirmed the calculated amount, or typed his own (medicines.md 15). */
+  confirmed: boolean;
   /** Extra instructions, starting with the medicine's Arabic usage note. */
   instructions: string;
   ackMax: boolean;
@@ -41,25 +43,53 @@ export function blankLine(): Line {
     durationKind: "DAYS",
     durationDays: "",
     amount: "",
+    confirmed: false,
     instructions: "",
     ackMax: false,
     ackAllergy: false,
   };
 }
 
-/** A new line for the picked medicine: times, duration and usage note start from its defaults (medicines.md 14). */
-export function lineFor(m: Medicine, line: Line = blankLine()): Line {
-  return {
+/** The calculated amount in the box, waiting for the doctor to confirm it; empty when nothing can be calculated. */
+function withCalculated(line: Line, ctx: VisitDocuments): Line {
+  const s = suggestionOf(line, ctx);
+  return { ...line, amount: s?.status === "SUGGESTED" ? String(s.amount) : "", confirmed: false };
+}
+
+/** The amount the doctor typed counts as confirmed; emptying the box does not. */
+export function withAmount(line: Line, amount: string): Line {
+  return { ...line, amount, confirmed: amount.trim() !== "" };
+}
+
+/** Other times a day change the calculated amount, so it is worked out again; an amount he typed himself stays. */
+export function withTimes(line: Line, timesPerDay: number, ctx: VisitDocuments): Line {
+  const s = suggestionOf(line, ctx);
+  const calculated = s?.status === "SUGGESTED" && numberOf(line.amount) === s.amount;
+  const next = { ...line, timesPerDay };
+  return calculated ? withCalculated(next, ctx) : next;
+}
+
+/** Whether the box holds a calculated amount nobody has confirmed yet. */
+export function needsConfirm(line: Line): boolean {
+  return line.amount !== "" && !line.confirmed;
+}
+
+/**
+ * A new line for the picked medicine: times, duration and usage note start from its defaults (medicines.md 14), and
+ * the dose box holds the calculated amount to confirm (medicines.md 15).
+ */
+export function lineFor(m: Medicine, ctx: VisitDocuments, line: Line = blankLine()): Line {
+  const picked: Line = {
     ...line,
     medicine: m,
     timesPerDay: m.timesPerDay ?? 3,
     durationKind: "DAYS",
     durationDays: m.durationDays === null ? "" : String(m.durationDays),
-    amount: "",
     instructions: m.usageNoteAr ?? "",
     ackMax: false,
     ackAllergy: false,
   };
+  return withCalculated(picked, ctx);
 }
 
 /** An existing line, back in the form. Lines from before 2026-12-12 keep their text as the instructions. */
@@ -71,6 +101,7 @@ export function lineOf(item: Item, medicines: Medicine[]): Line {
     durationKind: item.durationKind ?? "DAYS",
     durationDays: item.durationDays === null ? "" : String(item.durationDays),
     amount: item.doseAmount === null ? "" : String(item.doseAmount),
+    confirmed: true,
     instructions: item.instructions,
     ackMax: item.maxDoseAcknowledged,
     ackAllergy: item.allergyAcknowledged,
@@ -136,7 +167,7 @@ export function doseLineOf(line: Line): DoseLine | null {
 }
 
 /** What still stops a line from being saved, in the order the form shows it. */
-type Missing = "MEDICINE" | "MEDICINE_DETAILS" | "AMOUNT" | "DAYS" | "ACK_ALLERGY" | "ACK_MAX";
+type Missing = "MEDICINE" | "MEDICINE_DETAILS" | "AMOUNT" | "CONFIRM" | "DAYS" | "ACK_ALLERGY" | "ACK_MAX";
 
 /** A line nobody has filled in: it is left out of the prescription instead of stopping it. */
 export function isUntouched(line: Line): boolean {
@@ -151,6 +182,7 @@ function missingDose(line: Line): Missing[] {
   if (doseUnitOf(m.form!) !== null) {
     if (amount === null || amount <= 0 || amount > 1000) out.push("AMOUNT");
     else if (doseMgOf(line) === null) out.push("MEDICINE_DETAILS");
+    else if (needsConfirm(line)) out.push("CONFIRM");
   }
   if (line.durationKind === "DAYS" && !(days !== null && Number.isInteger(days) && days >= 1 && days <= 365)) {
     out.push("DAYS");

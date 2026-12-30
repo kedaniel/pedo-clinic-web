@@ -16,11 +16,13 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
 5. Comments are **editable for 24 hours, then locked**. Later fixes are correction comments. Every change keeps
    who and when.
 6. **Documents** from a visit: prescription and school medical report. The doctor prints them; guardians see
-   them in the child's profile. Guardians see only the final prescription, not the dose calculation.
+   them in the child's profile once the doctor has sent them (rule 15). Guardians see only the final prescription,
+   not the dose calculation.
 7. Documents are **editable for 24 hours, then locked**. After that the doctor issues a new document that
    replaces it; the old one stays as "replaced", visible to the doctor only. Each document has a number and an
    issue date.
-8. Prints carry the **letterhead of the visit's branch** and a space for the doctor's signature and stamp.
+8. School reports carry the **letterhead of the visit's branch** and a space for the doctor's signature and stamp;
+   prescriptions follow rule 16.
 9. **Language**: screens in Arabic and English (each user picks; right to left supported). Prescriptions and
    their instructions print in Arabic or English as the mother chooses (default: the guardian's app language;
    the doctor switches at the print step; Karen, 2026-12-11). The doctor picks Arabic or English for each school report. Trade
@@ -39,9 +41,20 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
 14. **Diagnosis** (Karen, 2026-12-30, DR-80 and DR-81): each visit has its own diagnosis field, for the doctor only.
     It is optional, editable for 24 hours, then locked; a later fix is a correction kept beside the original with who
     and when. The child's visit history shows each visit's diagnosis and the medicines prescribed with their doses.
+15. **Send** (Karen, 2026-12-30, DR-79, "when the dr taps send"): the family sees a document only after the doctor taps
+    **Send to family**. Until then it shows "Not sent". Sending again keeps the first time. A document that replaces a
+    sent one is sent at once, so the family never keeps an outdated one. Documents from before this rule count as sent.
+    Built for school reports too, so both kinds behave the same way.
+16. **Prescription sheet** (Karen, 2026-12-30, DR-78): every prescription prints on A5 in the layout of the clinic's
+    asthma sheet: doctor's name and titles, a box with the child's name, age, weight, length, file number and date, one
+    row per medicine with the duration underlined, the diagnosis, the doctor's logo and room to sign, the WhatsApp QR
+    code, the clinic logo and the branches. The doctor types these details and picks the logos once in the app; they are
+    never in the public code. Titles and addresses stay in Arabic on English prints too, as in the approved sample.
 
 ## Deferred (and why)
 
+- **Colours of the prescription sheet**: Karen has not confirmed them, so it prints in black and grey (the `paper-*`
+  tokens hold the colours).
 - Online booking into time slots: backlog (needs working hours, slots and holidays rules).
 
 ## Out of scope

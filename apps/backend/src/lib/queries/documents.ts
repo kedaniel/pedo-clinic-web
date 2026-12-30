@@ -89,6 +89,7 @@ export async function findVisitDocuments(visitId: number, now: Date, today: stri
       editable: isEditable(d.createdAt, now) && !d.replacedBy,
       replacesId: d.replacesId,
       replacedById: d.replacedBy?.id ?? null,
+      sentAt: d.sentAt?.toISOString() ?? null,
       reportText: d.reportText,
       notes: d.notes,
       items: d.items.map(itemOf),

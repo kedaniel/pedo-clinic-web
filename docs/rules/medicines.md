@@ -40,6 +40,8 @@ Status: Ruled on 2026-12-06 (grill-me session), 9-14 added on 2026-12-12 · Owne
     changed. Lines can be removed and moved up or down. The app writes the dose line (amount, times per day,
     duration) in the print language; the doctor edits the amount, times and duration, and adds extra instructions,
     which start with the usage note.
+15. **Dose to confirm** (Karen, 2026-12-30, DR-77): the calculated dose is filled in and marked "to confirm". The
+    prescription is not saved until the doctor taps **Confirm dose** or changes the amount.
 
 ## Deferred (and why)
 

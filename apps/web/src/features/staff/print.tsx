@@ -3,10 +3,12 @@
 // step (Karen, 2026-12-11), starting from the document's language.
 import { useState } from "react";
 import { Button } from "../../design/button.tsx";
+import { useLetterhead } from "../../hooks/use-letterhead.ts";
 import { useDocument } from "../../hooks/use-guardian.ts";
 import { useLang } from "../../i18n/i18n.ts";
 import { Async } from "../guardian/parts.tsx";
 import { DocumentSheet } from "../guardian/visits.tsx";
+import { staffHref } from "./routes.ts";
 
 type Language = "AR" | "EN";
 
@@ -28,6 +30,20 @@ function LanguagePicker({ value, onChange }: { value: Language; onChange: (v: La
   );
 }
 
+/** Where the doctor fills in what prints around the prescription (visits.md 16). */
+function LetterheadLink() {
+  const { t } = useLang();
+  const letterhead = useLetterhead();
+  return (
+    <p className="no-print flex flex-wrap items-center gap-2">
+      {letterhead.data === null ? <span className="font-bold">{t("head.empty")}</span> : null}
+      <a href={staffHref({ name: "letterhead" })} className="font-extrabold text-primary underline">
+        {t("head.edit")}
+      </a>
+    </p>
+  );
+}
+
 export function PrintScreen({ id }: { id: number }) {
   const { t } = useLang();
   const doc = useDocument(id);
@@ -46,6 +62,7 @@ export function PrintScreen({ id }: { id: number }) {
             <div className="no-print">
               <LanguagePicker value={language ?? data.language} onChange={setLanguage} />
             </div>
+            {data.kind === "PRESCRIPTION" ? <LetterheadLink /> : null}
             <DocumentSheet doc={{ ...data, language: language ?? data.language }} />
             <Button className="no-print" wide onClick={() => window.print()}>
               {t("doc.print")}

@@ -34,6 +34,8 @@ export const CAPABILITIES = {
   "visit.readShared": [G],
   /** A final prescription or school report: the doctor prints it, guardians read their own (visits.md 6). */
   "document.print": [D, G],
+  /** The doctor's name, titles, contacts and logos on every prescription (visits.md 16). */
+  "letterhead.edit": [D],
   "medicine.manage": [D],
   "vaccine.manageProducts": [D],
   "vaccine.planChild": [D],

@@ -75,6 +75,15 @@ export function useVisitDocuments(visitId: number) {
   });
 }
 
+/** Send (visits.md 15): the child's guardians see the document from now on. */
+export function useSendDocument(visitId: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => apiSend(z.undefined(), "POST", `/documents/${id}/send`, {}),
+    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.visitDocuments(visitId) }),
+  });
+}
+
 /** Saves a new document (or a replacement) or edits one inside its 24 hours. */
 export function useSaveDocument(visitId: number, childId: number) {
   const client = useQueryClient();

@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { doseLineSchema } from "./rx-text.ts";
 import { FOOD_CODES } from "./foods.ts";
+import { MEDICINE_FORMS } from "./medicines.ts";
 
 const day = z.iso.date();
 const language = z.enum(["AR", "EN"]);
@@ -59,7 +60,13 @@ export const sharedVisitsSchema = z.object({
 });
 
 export const printableDocumentSchema = documentRefSchema.extend({
-  child: z.object({ nameAr: z.string(), nameEn: z.string().nullable(), birthDate: day }),
+  /** `id` prints as the file number. */
+  child: z.object({ id: z.number(), nameAr: z.string(), nameEn: z.string().nullable(), birthDate: day }),
+  /** Measured at this visit; a value not recorded prints blank. */
+  weightGrams: z.number().nullable(),
+  heightMm: z.number().nullable(),
+  /** The visit's diagnosis, corrected if it was, on a prescription only (Karen, 2026-12-30). */
+  diagnosis: z.string().nullable(),
   branch: z.object({ nameAr: z.string(), nameEn: z.string(), addressAr: z.string(), addressEn: z.string() }),
   reportText: z.string().nullable(),
   notes: z.string().nullable(),
@@ -68,6 +75,7 @@ export const printableDocumentSchema = documentRefSchema.extend({
       position: z.number(),
       tradeName: z.string(),
       strength: z.string(),
+      form: z.enum(MEDICINE_FORMS).nullable(),
       /** Written in the print language by doseLineText; null on lines from before 2026-12-12. */
       dose: doseLineSchema.nullable(),
       instructions: z.string(),

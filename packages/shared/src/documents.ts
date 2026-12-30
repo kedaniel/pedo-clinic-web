@@ -51,6 +51,8 @@ export const visitDocumentsSchema = z.object({
       editable: z.boolean(),
       replacesId: z.number().nullable(),
       replacedById: z.number().nullable(),
+      /** Null until the doctor taps Send; the family sees only sent documents (visits.md 15). */
+      sentAt: instant.nullable(),
       reportText: z.string().nullable(),
       notes: z.string().nullable(),
       items: z.array(itemSchema),

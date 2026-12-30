@@ -8,7 +8,7 @@ opened on top of each other (2026-12-30), so merge them in order. Only the open 
 | ---- | -------------------------------------------------------------------------------- | ---------------------------- | --------------------------------------------- |
 | 1    | Bug fixes: Save document and the follow-up date                                  | DR-88, DR-89                 | nothing                                       |
 | 2    | The visit: doctor checks in and registers, BMI, growth chart, diagnosis, history | DR-71 to DR-75, DR-80, DR-81 | nothing; the new curves (DR-91, DR-92) wait   |
-| 3    | Prescriptions: dose to confirm, new print template, Send                         | DR-77 to DR-79               | the approved template                         |
+| 3    | Prescriptions: dose to confirm, new print template, Send                         | DR-77 to DR-79               | the colours of the sheet                      |
 | 4    | Vaccines in the visit: history, due today, overdue                               | DR-82, DR-83                 | nothing                                       |
 | 5    | Money: follow-up fee, income in three lines                                      | DR-85, DR-90                 | whether a follow-up within 14 days stays free |
 
@@ -33,6 +33,13 @@ opened on top of each other (2026-12-30), so merge them in order. Only the open 
 - BMI, today's point on the chart (growth.md 4), the diagnosis with corrections and the fuller history (visits.md 14).
 - Migration `20261230100000_visit_diagnosis`: a nullable `Visit.diagnosis` and a new table `DiagnosisCorrection`.
 
+## Part 3: prescriptions
+
+- The calculated dose is filled in and must be confirmed (medicines.md 15); Send (visits.md 15); the A5 sheet and the
+  screen where the doctor types what prints on it (visits.md 16).
+- Migration `20261230110000_document_sent_letterhead`: `Document.sentAt` (existing documents count as sent) and a
+  one-row table `Letterhead`. Logos are shrunk in the browser and kept in that row, so no file storage is needed.
+
 ## Part 4: vaccines in the visit
 
 - Overdue, due today and not due yet, then the vaccine history (vaccinations.md 10). Adding a new vaccine (DR-84) was
@@ -40,6 +47,7 @@ opened on top of each other (2026-12-30), so merge them in order. Only the open 
 
 ## Checked by
 
+- `packages/shared/src/rx-text.test.ts`, `apps/backend/tests/integration/doctor-documents.test.ts` (Send, letterhead)
 - `apps/web/src/design/date-field-model.test.ts`, `apps/web/src/features/staff/rx-models.test.ts`
 - `apps/backend/tests/integration/doctor-medicines.test.ts` (the picker), `doctor-visits.test.ts` (follow-up rules)
 - `apps/backend/tests/integration/reception.test.ts` (the doctor registers and checks in), `doctor-visits.test.ts`
