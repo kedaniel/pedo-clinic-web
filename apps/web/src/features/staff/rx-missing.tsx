@@ -1,6 +1,6 @@
 // Why a document cannot be saved yet (DR-88): each missing item by name, and a way to the Medicines page when a
 // medicine's details are the reason. The page opens in a new tab, so nothing typed in the form is lost.
-import type { VisitDocuments } from "@pedo/shared";
+import type { Medicine, VisitDocuments } from "@pedo/shared";
 import { useLang } from "../../i18n/i18n.ts";
 import { isUntouched, missingOf, type Line } from "./rx-models.ts";
 import { staffHref } from "./routes.ts";
@@ -19,8 +19,10 @@ function MedicinesLink() {
   );
 }
 
-export function NoReadyMedicine() {
+/** Shown only when none of the clinic's medicines can be prescribed yet. */
+export function NoReadyMedicine({ medicines }: { medicines: Medicine[] }) {
   const { t } = useLang();
+  if (medicines.some((m) => m.ready)) return null;
   return (
     <div role="status" className="grid gap-1 rounded-card bg-attention px-4 py-3 text-on-attention">
       <p className="font-bold">{t("rx.noneReady")}</p>

@@ -185,7 +185,7 @@ export function DocumentForm({
   };
   return (
     <form onSubmit={submit} className="grid gap-4">
-      {isRx && !all.some((m) => m.ready) ? <NoReadyMedicine /> : null}
+      {isRx ? <NoReadyMedicine medicines={all} /> : null}
       {isRx ? (
         <LinesEditor lines={lines} ctx={ctx} printLang={language === "EN" ? "en" : "ar"} onChange={setLines} />
       ) : (
