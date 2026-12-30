@@ -7,7 +7,8 @@ import { useEveryMedicine } from "../../hooks/use-staff.ts";
 import { useSaveDocument } from "../../hooks/use-visits.ts";
 import { useLang } from "../../i18n/i18n.ts";
 import { LineEditor } from "./rx-line.tsx";
-import { blankLine, itemRequestOf, lineOf, moveLine, type Line } from "./rx-models.ts";
+import { MissingList, NoReadyMedicine } from "./rx-missing.tsx";
+import { blankLine, isUntouched, itemRequestOf, lineOf, moveLine, type Line } from "./rx-models.ts";
 
 type Doc = VisitDocuments["documents"][number];
 type Kind = Doc["kind"];
@@ -28,9 +29,8 @@ function requestOf(
 ): DocumentRequest | null {
   const base = { language, notes: notes.trim() || null, ...(replacesId ? { replacesId } : {}) };
   if (kind === "SCHOOL_REPORT") return text.trim() ? { kind, reportText: text.trim(), ...base } : null;
-  const ready = lines.filter((l) => l.medicine);
-  const items = ready.map((l) => itemRequestOf(l, ctx));
-  if (!ready.length || items.some((i) => i === null)) return null;
+  const items = lines.filter((l) => !isUntouched(l)).map((l) => itemRequestOf(l, ctx));
+  if (!items.length || items.some((i) => i === null)) return null;
   return { kind, items: items as NonNullable<(typeof items)[number]>[], ...base };
 }
 
@@ -116,6 +116,20 @@ function LinesEditor({
   );
 }
 
+function FormButtons({ pending, onCancel }: { pending: boolean; onCancel: () => void }) {
+  const { t } = useLang();
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button type="submit" pending={pending}>
+        {t("doc.save")}
+      </Button>
+      <Button variant="secondary" onClick={onCancel}>
+        {t("common.cancel")}
+      </Button>
+    </div>
+  );
+}
+
 export function DocumentForm({
   visitId,
   ctx,
@@ -136,14 +150,18 @@ export function DocumentForm({
   const [notes, setNotes] = useState(source?.notes ?? "");
   const [text, setText] = useState(source?.reportText ?? "");
   const [lines, setLines] = useState<Line[]>(() => linesOf(source, all));
+  const [tried, setTried] = useState(false);
+  const isRx = target.kind === "PRESCRIPTION";
   const body = requestOf(target.kind, language, notes, text, lines, ctx, target.replaces?.id);
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    setTried(true);
     if (body) save.mutate({ id: target.edit?.id ?? null, body }, { onSuccess: onDone });
   };
   return (
     <form onSubmit={submit} className="grid gap-4">
-      {target.kind === "PRESCRIPTION" ? (
+      {isRx && !all.some((m) => m.ready) ? <NoReadyMedicine /> : null}
+      {isRx ? (
         <LinesEditor lines={lines} ctx={ctx} printLang={language === "EN" ? "en" : "ar"} onChange={setLines} />
       ) : (
         <TextBox label={t("doc.reportText")} value={text} onChange={setText} rows={6} />
@@ -151,17 +169,11 @@ export function DocumentForm({
       <TextBox label={t("doc.notes")} value={notes} onChange={setNotes} rows={3} />
       {save.isError ? (
         <p role="alert" className="font-bold">
-          {t("common.error")}
+          {t("doc.saveFailed")}
         </p>
       ) : null}
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" pending={save.isPending} disabled={!body}>
-          {t("doc.save")}
-        </Button>
-        <Button variant="secondary" onClick={onDone}>
-          {t("common.cancel")}
-        </Button>
-      </div>
+      {tried && !body ? <MissingList lines={isRx ? lines : null} ctx={ctx} /> : null}
+      <FormButtons pending={save.isPending} onCancel={onDone} />
     </form>
   );
 }
