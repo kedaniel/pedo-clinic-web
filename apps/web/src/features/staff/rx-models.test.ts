@@ -42,7 +42,7 @@ const ors: Medicine = { ...syrup, id: 2, form: "OTHER", strengthMg: null, streng
 const ctx: VisitDocuments = {
   defaultLanguage: "AR",
   medicineAllergies: [],
-  weight: { grams: 12_300, on: "2026-12-01" },
+  weightGrams: 12_300,
   today: "2026-12-07",
   documents: [],
 };
@@ -131,7 +131,7 @@ test("the calculated dose waits for the doctor to confirm or change it (DR-77)",
   const own = withTimes(withAmount(picked, "6"), 3, ctx);
   assert.deepEqual([own.amount, needsConfirm(own)], ["6", false], "his own amount stays");
 
-  const oldWeight = { ...ctx, weight: { grams: 12_300, on: "2026-10-01" } };
-  assert.equal(lineFor(syrup, oldWeight).amount, "", "never calculated from an old weight");
+  const notWeighed = { ...ctx, weightGrams: null };
+  assert.equal(lineFor(syrup, notWeighed).amount, "", "nothing calculated before the weight is entered (DR-76)");
   assert.equal(needsConfirm(lineFor(ors, ctx)), false, "a fixed dose has nothing to confirm");
 });

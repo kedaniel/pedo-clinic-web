@@ -127,8 +127,7 @@ export function suggestionOf(line: Line, ctx: VisitDocuments): DoseSuggestion | 
   if (!m?.form) return null;
   return suggestDose({
     medicine: { ...m, form: m.form },
-    weight: ctx.weight,
-    today: ctx.today,
+    weightGrams: ctx.weightGrams,
     timesPerDay: line.timesPerDay,
   });
 }
