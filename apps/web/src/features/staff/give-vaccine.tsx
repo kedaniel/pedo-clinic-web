@@ -1,4 +1,5 @@
-// Records a vaccine dose given at this visit (vaccinations.md 5): the next dose of each planned product, one tap.
+// Vaccines at the visit: what is overdue and what is due today (vaccinations.md 10), each recorded with one tap
+// (vaccinations.md 5). The next dose of any other planned vaccine waits folded under "Not due yet".
 // The dose is verified at once and dated the visit day. The sticker it earns on the mother's side shows here
 // (Karen, 2026-12-10): stickers follow the given doses in order, so the new one is number "doses given so far".
 // A dose before its scheduled day asks first and shows the due date (Karen, 2026-12-11).
@@ -11,14 +12,7 @@ import { errorCodeOf } from "../../hooks/errors.ts";
 import { useChildVaccinePlan, useVaccinePlanEdit } from "../../hooks/use-vaccines.ts";
 import { useChildProfile } from "../../hooks/use-guardian.ts";
 import { childName, formatDay, useLang } from "../../i18n/i18n.ts";
-
-/** The first dose of each planned product that is not given or skipped. */
-function nextDoses(plan: ChildVaccinePlan) {
-  return plan.products.flatMap((p) => {
-    const next = p.planned ? p.doses.find((d) => d.status !== "GIVEN" && d.status !== "SKIPPED") : undefined;
-    return next ? [{ product: p, dose: next }] : [];
-  });
-}
+import { dosesAtVisit, type WaitingDose } from "./vaccine-models.ts";
 
 const givenCount = (plan: ChildVaccinePlan) =>
   plan.products.reduce((n, p) => n + p.doses.filter((d) => d.status === "GIVEN").length, 0);
@@ -38,19 +32,9 @@ function StickerMoment({ childId, sticker }: { childId: number; sticker: number 
   );
 }
 
-type Next = ReturnType<typeof nextDoses>[number];
+type RowProps = { visit: VisitDetail; onGive: (item: WaitingDose) => void; pending: boolean };
 
-function DoseRow({
-  item,
-  visit,
-  onGive,
-  pending,
-}: {
-  item: Next;
-  visit: VisitDetail;
-  onGive: () => void;
-  pending: boolean;
-}) {
+function DoseRow({ item, visit, onGive, pending }: { item: WaitingDose } & RowProps) {
   const { lang, t } = useLang();
   const [asking, setAsking] = useState(false);
   const { product, dose } = item;
@@ -64,8 +48,8 @@ function DoseRow({
           </span>{" "}
           <span className="text-text-muted">{dose.on ? formatDay(lang, dose.on) : ""}</span>
         </span>
-        {asking ? null : (
-          <Button disabled={pending} onClick={() => (early ? setAsking(true) : onGive())}>
+        {asking || !item.next ? null : (
+          <Button disabled={pending} onClick={() => (early ? setAsking(true) : onGive(item))}>
             {t("vax.give")}
           </Button>
         )}
@@ -78,7 +62,7 @@ function DoseRow({
         >
           <p className="font-bold">{t("vax.notDueYet", { name: product.name, day: formatDay(lang, dose.on) })}</p>
           <span className="flex flex-wrap gap-2">
-            <Button disabled={pending} onClick={() => (setAsking(false), onGive())}>
+            <Button disabled={pending} onClick={() => (setAsking(false), onGive(item))}>
               {t("vax.giveAnyway")}
             </Button>
             <Button variant="secondary" onClick={() => setAsking(false)}>
@@ -91,48 +75,66 @@ function DoseRow({
   );
 }
 
-export function GiveVaccine({ visit }: { visit: VisitDetail }) {
+/** One titled list of doses; nothing at all when it is empty. */
+function DoseList({ title, items, ...row }: { title: string; items: WaitingDose[] } & RowProps) {
+  if (items.length === 0) return null;
+  return (
+    <section className="grid gap-2">
+      <h3 className="font-black">{title}</h3>
+      <ul className="grid gap-3">
+        {items.map((item) => (
+          <DoseRow key={`${item.product.id}-${item.dose.doseNumber}`} item={item} {...row} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function VaccinesNow({ visit, plan }: { visit: VisitDetail; plan: ChildVaccinePlan }) {
   const { t } = useLang();
-  const plan = useChildVaccinePlan(visit.childId);
   const { give } = useVaccinePlanEdit(visit.childId);
   const [earned, setEarned] = useState<number | null>(null);
-  // Always on an open visit, even while loading or with nothing due (Karen, 2026-12-12); hidden once locked.
-  if (!visit.editable) return null;
-  if (!plan.data)
-    return (
-      <Card title={t("vax.giveTitle")}>
-        <p className="text-text-muted">{t(plan.isError ? "common.error" : "common.loading")}</p>
-      </Card>
-    );
-  const data = plan.data;
-  const next = nextDoses(data);
+  const { overdue, today, later } = dosesAtVisit(plan, visit.on);
   const error = give.isError ? t(errorCodeOf(give.error) === "CONFLICT" ? "staff.duplicate" : "common.error") : null;
-  const giveDose = ({ product, dose }: Next) => {
-    const sticker = givenCount(data);
+  const onGive = ({ product, dose }: WaitingDose) => {
+    const sticker = givenCount(plan);
     give.mutate(
       { visitId: visit.id, productId: product.id, doseNumber: dose.doseNumber },
       { onSuccess: () => setEarned(sticker) },
     );
   };
+  const row = { visit, pending: give.isPending, onGive };
   return (
-    <Card title={t("vax.giveTitle")}>
-      {next.length === 0 ? (
-        <p className="text-text-muted">{t("vax.nothingDue")}</p>
-      ) : (
-        <ul className="grid gap-3">
-          {next.map((item) => (
-            <DoseRow
-              key={item.product.id}
-              item={item}
-              visit={visit}
-              pending={give.isPending}
-              onGive={() => giveDose(item)}
-            />
-          ))}
-        </ul>
-      )}
+    <div className="grid gap-4">
+      <DoseList title={t("vax.statusOVERDUE")} items={overdue} {...row} />
+      <DoseList title={t("vax.dueToday")} items={today} {...row} />
+      {today.length === 0 ? <p className="text-text-muted">{t("vax.nothingToday")}</p> : null}
+      {later.length ? (
+        <details>
+          <summary className="flex min-h-11 cursor-pointer items-center font-bold text-primary underline">
+            {t("vax.later", { n: later.length })}
+          </summary>
+          <DoseList title={t("vax.laterTitle")} items={later} {...row} />
+        </details>
+      ) : null}
       {error ? <p role="alert">{error}</p> : null}
       {earned !== null ? <StickerMoment childId={visit.childId} sticker={earned} /> : null}
+    </div>
+  );
+}
+
+export function GiveVaccine({ visit }: { visit: VisitDetail }) {
+  const { t } = useLang();
+  const plan = useChildVaccinePlan(visit.childId);
+  // Always on an open visit, even while loading or with nothing due (Karen, 2026-12-12); hidden once locked.
+  if (!visit.editable) return null;
+  return (
+    <Card title={t("vax.giveTitle")}>
+      {plan.data ? (
+        <VaccinesNow visit={visit} plan={plan.data} />
+      ) : (
+        <p className="text-text-muted">{t(plan.isError ? "common.error" : "common.loading")}</p>
+      )}
     </Card>
   );
 }

@@ -1,6 +1,7 @@
 // The doctor's visit screen (plan B2, Karen 2026-12-11): the sticky patient header (visit-header.tsx) with new visit
-// or follow-up, then in order: measurements with BMI and the growth chart, the diagnosis, notes with the mother preview, prescriptions, vaccines, the follow-up
-// date on a paid visit (visits.md 3-5), and one Finish visit at the end (visits.md 11).
+// or follow-up, then in order: measurements with BMI and the growth chart, the diagnosis, notes with the mother
+// preview, prescriptions, vaccines due and given, the follow-up date on a paid visit (visits.md 3-5), and one Finish
+// visit at the end (visits.md 11).
 import { addDays, type VisitDetail } from "@pedo/shared";
 import { useState } from "react";
 import { Button } from "../../design/button.tsx";
@@ -17,6 +18,7 @@ import { GiveVaccine } from "./give-vaccine.tsx";
 import { DocumentsCard } from "./documents.tsx";
 import { MeasurementsForm } from "./measurements.tsx";
 import { canSetFollowUp, feeOf, type Fee } from "./models.ts";
+import { VaccineHistory } from "./vaccine-history.tsx";
 import { VisitHeader } from "./visit-header.tsx";
 
 function FeeNote({ fee }: { fee: Fee }) {
@@ -112,6 +114,7 @@ function VisitBody({ visit }: { visit: VisitDetail }) {
       <Comments visit={visit} />
       <DocumentsCard visitId={visit.id} childId={visit.childId} locked={!visit.editable} />
       <GiveVaccine visit={visit} />
+      <VaccineHistory childId={visit.childId} />
       {fee.status === "UNMARKED" ? null : (
         <Card>
           <FollowUpForm visit={visit} fee={fee} />
