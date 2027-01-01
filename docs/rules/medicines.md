@@ -11,8 +11,9 @@ Status: Ruled on 2026-12-06 (grill-me session), 9-14 added on 2026-12-12 · Owne
 3. The app **suggests a weight-based dose; the doctor confirms it**. Going over a maximum shows a warning he must
    acknowledge; it never blocks.
 4. Age is always **calculated from the birth date**, never typed.
-5. If the **last weight is older than 30 days**, the doctor enters today's weight before any dose is suggested.
-   The app never doses from an old weight or a chart weight.
+5. A weight-based dose uses only **the weight entered in the same visit** (Dr. Samuel, 2027-01-01, DR-76). Without one,
+   no dose shows and the app asks for the weight, even if the child was weighed the day before. A fixed dose does not
+   ask. This replaces the earlier rule that accepted a weight up to 30 days old.
 6. **Allergies** show as a red banner on visit and prescription screens. The doctor enters the exact medicine or
    food allergen (food from a list, plus "other" for one not listed). Prescribing a medicine whose group matches
    an allergy shows a warning he must acknowledge. Guardians see allergies but cannot add them.

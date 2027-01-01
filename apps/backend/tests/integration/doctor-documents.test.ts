@@ -48,6 +48,19 @@ const rx = (items: unknown[], extra = {}) => ({
   ...extra,
 });
 
+test("the dose weight is the one entered in this visit, never an earlier one (DR-76)", async () => {
+  const { childId, branchId, visitTypeId, weightGrams } = await db().visit.findUniqueOrThrow({
+    where: { id: visitId },
+  });
+  assert.ok(weightGrams, "the child was weighed at the visit before");
+  const { id } = await db().visit.create({ data: { childId, branchId, visitTypeId } });
+  const weight = async () => visitDocumentsSchema.parse(data(await send("GET", `/visits/${id}/documents`))).weightGrams;
+  assert.equal(await weight(), null);
+  assert.equal((await send("PATCH", `/visits/${id}`, { weightGrams: 21_000 })).status, 204);
+  assert.equal(await weight(), 21_000);
+  await db().visit.delete({ where: { id } });
+});
+
 test("an allergy-group match and an over-maximum dose need the doctor's acknowledgement", async () => {
   const path = `/visits/${visitId}/documents`;
   assert.equal((await send("POST", path, rx([line("Demo-Amox", 2)]))).status, 409, "Nour is allergic to amoxicillin");

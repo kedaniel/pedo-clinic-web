@@ -1,12 +1,12 @@
 // The visit screen's patient header (Karen, 2026-12-10, 2026-12-11): stays on screen while the doctor scrolls, never
 // behind a tab. Avatar, name and age; new visit or follow-up as two buttons; allergy and condition chips; the weight
-// (amber with "Weigh today" when over 30 days old); vaccines and the last visit. On a phone it is one compact line.
+// (amber with "Weigh today" until it is entered in this visit, medicines.md 5); vaccines and the last
+// visit. On a phone it is one compact line.
 import type { ChildVaccinePlan, VisitDetail } from "@pedo/shared";
 import { useChildProfile } from "../../hooks/use-guardian.ts";
 import { useChildVaccinePlan } from "../../hooks/use-vaccines.ts";
 import { useChildVisits } from "../../hooks/use-visits.ts";
 import { formatDay, isolate, useLang, type T } from "../../i18n/i18n.ts";
-import { isWeightStale } from "./models.ts";
 import { ChildRow, SafetyChips } from "./parts.tsx";
 import { VisitKind } from "./visit-kind.tsx";
 import { staffHref } from "./routes.ts";
@@ -67,7 +67,7 @@ export function VisitHeader({ visit }: { visit: VisitDetail }) {
       <PatientBar visit={visit} />
       <div className="flex flex-wrap items-center gap-2">
         <VisitKind visit={visit} />
-        {isWeightStale(visit.weightGrams, visit.lastWeight, visit.on) && visit.editable ? <WeighToday /> : null}
+        {visit.weightGrams === null && visit.editable ? <WeighToday /> : null}
       </div>
     </>
   );
@@ -80,7 +80,7 @@ function PatientBar({ visit }: { visit: VisitDetail }) {
   const plan = useChildVaccinePlan(visit.childId);
   const visits = useChildVisits(visit.childId);
   const last = visits.data?.visits.find((v) => v.on < visit.on);
-  const stale = isWeightStale(visit.weightGrams, visit.lastWeight, visit.on);
+  const missing = visit.weightGrams === null && visit.editable;
   const weight = weightOf(visit, t, lang);
   const facts = [
     { label: t("header.vaccines"), value: vaccinesOf(plan.data, t, lang) },
@@ -95,10 +95,10 @@ function PatientBar({ visit }: { visit: VisitDetail }) {
           </a>
         ) : null}
         <span
-          className={`text-sm font-extrabold md:hidden ${stale ? "rounded-control bg-attention px-2 text-on-attention" : ""}`}
+          className={`text-sm font-extrabold md:hidden ${missing ? "rounded-control bg-attention px-2 text-on-attention" : ""}`}
         >
           {weight}
-          {stale ? ` · ${t("header.weighToday")}` : ""}
+          {missing ? ` · ${t("header.weighToday")}` : ""}
         </span>
         <p className="text-base text-text-muted max-md:hidden">
           {t("visit.title", { day: formatDay(lang, visit.on) })} ·{" "}
@@ -112,8 +112,8 @@ function PatientBar({ visit }: { visit: VisitDetail }) {
       <div className="grid grid-cols-3 gap-3 rounded-card bg-surface px-4 py-3 max-md:hidden">
         <Fact
           label={t("header.weight")}
-          value={stale ? `${weight} · ${t("header.weighToday")}` : weight}
-          amber={stale}
+          value={missing ? `${weight} · ${t("header.weighToday")}` : weight}
+          amber={missing}
         />
         {facts.map((f) => (
           <Fact key={f.label} label={f.label} value={f.value} />

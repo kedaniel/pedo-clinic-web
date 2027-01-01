@@ -25,6 +25,7 @@ opened on top of each other (2026-12-30), so merge them in order. Only the open 
   shared `DateField` now passes a typed day on only when the person leaves the box or presses Enter; a day picked
   from the picker is still passed on at once. While typing, the browser's own box shows, because the "1 Dec 2026"
   text cannot show a half-typed date. This applies to every date box in the app.
+- The follow-up date stays optional, and its label now says so (visits.md 13).
 - No migration, no new dependency.
 
 ## Part 2: the visit
@@ -36,6 +37,7 @@ opened on top of each other (2026-12-30), so merge them in order. Only the open 
 
 ## Part 3: prescriptions
 
+- A dose is calculated only from the weight entered in the same visit (medicines.md 5, Dr. Samuel, 2027-01-01).
 - The calculated dose is filled in and must be confirmed (medicines.md 15); Send (visits.md 15); the A5 sheet and the
   screen where the doctor types what prints on it (visits.md 16).
 - Migration `20261230110000_document_sent_letterhead`: `Document.sentAt` (existing documents count as sent) and a

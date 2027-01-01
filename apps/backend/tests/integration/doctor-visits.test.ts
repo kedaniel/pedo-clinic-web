@@ -64,6 +64,16 @@ test("a follow-up date only on a paid visit, after the visit day", async () => {
   await db().visit.update({ where: { id: visitId }, data: { followUpOn: null, kind: "NEW" } });
 });
 
+test("the follow-up date is optional: a paid visit without one is saved and finished (DR-89)", async () => {
+  const me = as("doctor");
+  await db().visit.update({ where: { id: visitId }, data: { kind: "NEW", followUpOn: null, finishedAt: null } });
+  assert.equal((await me.patch(`/visits/${visitId}`, { weightGrams: 9400 })).status, 204);
+  assert.equal((await me.post(`/visits/${visitId}/finish`, {})).status, 204);
+  const v = await detail();
+  assert.deepEqual([v.finished, v.followUpOn], [true, null]);
+  await db().visit.update({ where: { id: visitId }, data: { finishedAt: null } });
+});
+
 test("comments: edit keeps revisions, share one way, lock after 24 hours, then correct", async () => {
   const me = as("doctor");
   const created = await me.post(`/visits/${visitId}/comments`, { body: "Doctor note", visibility: "DOCTOR_ONLY" });
