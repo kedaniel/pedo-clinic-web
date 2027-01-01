@@ -4,7 +4,8 @@
 /** The same words in Arabic, then English. */
 export type Words = readonly [ar: string, en: string];
 
-type Group = { title: Words; list: Words[] };
+/** `picture` is a file under public/booklet, only where the card's picture teaches something (BK-03). */
+export type Group = { title: Words; list: Words[]; picture?: string };
 
 export type Block = {
   title: Words;

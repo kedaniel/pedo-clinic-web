@@ -6,7 +6,7 @@ import { useLetterhead } from "../../../hooks/use-letterhead.ts";
 import { useLang } from "../../../i18n/i18n.ts";
 import { Page } from "../parts.tsx";
 import { bookletFor, bookletPage, chapterTitle } from "./booklet.ts";
-import type { Block, BookletPage, Words } from "./types.ts";
+import type { Block, BookletPage, Group, Words } from "./types.ts";
 
 function useWords() {
   const { lang } = useLang();
@@ -63,6 +63,26 @@ function Lines({ items, ordered }: { items: Words[]; ordered?: boolean }) {
   );
 }
 
+function GroupPart({ group }: { group: Group }) {
+  const w = useWords();
+  return (
+    <div className="grid gap-1">
+      <h3 className="font-bold">{w(group.title)}</h3>
+      {group.picture ? (
+        <img
+          src={group.picture}
+          alt={w(group.title)}
+          width={200}
+          height={150}
+          loading="lazy"
+          className="rounded-card"
+        />
+      ) : null}
+      <Lines items={group.list} />
+    </div>
+  );
+}
+
 function BlockCard({ block }: { block: Block }) {
   const w = useWords();
   return (
@@ -75,10 +95,7 @@ function BlockCard({ block }: { block: Block }) {
       ))}
       {block.list ? <Lines items={block.list} ordered={block.ordered} /> : null}
       {block.groups?.map((g) => (
-        <div key={g.title[1]} className="grid gap-1">
-          <h3 className="font-bold">{w(g.title)}</h3>
-          <Lines items={g.list} />
-        </div>
+        <GroupPart key={g.title[1]} group={g} />
       ))}
       {block.foot ? <p className="font-bold">{w(block.foot)}</p> : null}
     </section>

@@ -34,6 +34,8 @@ const ROLES = {
       "growth",
       "growth-chart",
       "guide",
+      "guide/burping",
+      "guide/constipation",
       "guide/milestones",
       "guide/toys",
       "guide/cradle-cap",

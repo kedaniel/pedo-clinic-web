@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { BOOKLET, bookletFor, bookletPage } from "./booklet.ts";
 
@@ -26,6 +27,12 @@ test("every line is in Arabic and in English, with the same numbers in both", ()
   }
 });
 
+test("every picture a page names is in the app", () => {
+  const pictures = BOOKLET.flatMap((p) => p.blocks.flatMap((b) => (b.groups ?? []).flatMap((g) => g.picture ?? [])));
+  assert.equal(pictures.length, 4, "the four burping positions");
+  for (const file of pictures) assert.ok(existsSync(new URL(`../../../../public${file}`, import.meta.url)), file);
+});
+
 test("page addresses are unique, and an unknown one finds nothing", () => {
   assert.equal(new Set(BOOKLET.map((p) => p.id)).size, BOOKLET.length);
   assert.equal(bookletPage("toys")?.chapter, "growth");
@@ -35,7 +42,7 @@ test("page addresses are unique, and an unknown one finds nothing", () => {
 
 test("the pages for the child's age come first and no page is lost or repeated", () => {
   const newborn = bookletFor(0, 1);
-  assert.equal(newborn.now[0]!.id, "cradle-cap");
+  assert.equal(newborn.now[0]!.id, "burping");
   assert.ok(!newborn.now.some((p) => p.id === "teeth-potty-screens"));
   for (const [from, to] of [
     [0, 1],
