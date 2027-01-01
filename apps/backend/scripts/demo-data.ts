@@ -8,7 +8,7 @@ import { acceptInvite, createInvite } from "../src/lib/auth/invites.ts";
 import { config } from "../src/lib/config.ts";
 import { db, disconnectDb } from "../src/lib/db.ts";
 import { clinicDayRange } from "../src/lib/days.ts";
-import { createCatalogue } from "./demo/catalogue.ts";
+import { completeDemoMedicines, createCatalogue } from "./demo/catalogue.ts";
 import { createFamilies, DEMO_CHILD_RENAMES, measuresOf } from "./demo/families.ts";
 import { openTodaysQueue } from "./demo/queue.ts";
 import { assertDemoTarget } from "./demo/guard.ts";
@@ -118,6 +118,7 @@ async function main(): Promise<void> {
     console.log(`This database already has clinic data. Opened ${opened} visits in today's queue.`);
     console.log(`Added demo length and head to ${measured} weighed visits.`);
     if (await ensureSalaries()) console.log("Added the Salaries expense category with one demo salary.");
+    console.log(`Completed ${await db().$transaction(completeDemoMedicines)} demo medicines.`);
     console.log(`Renamed ${await ensureDemoNames()} demo staff and children.`);
     return;
   }

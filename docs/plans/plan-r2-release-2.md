@@ -1,0 +1,32 @@
+# Plan R2: Release 2, doctor and finance
+
+Karen's requirements of 2026-12-30 (DR-71 to DR-92). Dr. Samuel is still reviewing them, so his answers may change parts 2 to 5. One pull request per part, bug fixes first; each part is tested
+and merged by Karen before the next one's pull request.
+
+| Part | What                                                                             | Requirements                 | Waits for                                     |
+| ---- | -------------------------------------------------------------------------------- | ---------------------------- | --------------------------------------------- |
+| 1    | Bug fixes: Save document and the follow-up date                                  | DR-88, DR-89                 | nothing                                       |
+| 2    | The visit: doctor checks in and registers, BMI, growth chart, diagnosis, history | DR-71 to DR-75, DR-80, DR-81 | nothing; the new curves (DR-91, DR-92) wait   |
+| 3    | Prescriptions: dose to confirm, new print template, Send                         | DR-77 to DR-79               | the approved template                         |
+| 4    | Vaccines in the visit: history, due today, overdue                               | DR-82, DR-83                 | nothing                                       |
+| 5    | Money: follow-up fee, income in three lines                                      | DR-85, DR-90                 | whether a follow-up within 14 days stays free |
+
+## Part 1: what was wrong and what changed
+
+- **Save document** was greyed out with no reason while a line had no dose or duration. It can now always be tapped,
+  and lists each missing item by line. When no medicine is ready, the form says so and links to the Medicines page
+  in a new tab, so nothing typed is lost.
+- **The picker** cut the list to 30 before leaving out incomplete medicines, so incomplete ones could hide ready
+  ones. It now leaves them out first.
+- **Demo medicines** loaded before 2026-12-12 stay incomplete; loading demo data again now completes them.
+- **Follow-up date**: a native date box reports a change after every key, so typing the year saved year 0002. The
+  shared `DateField` now passes a typed day on only when the person leaves the box or presses Enter; a day picked
+  from the picker is still passed on at once. While typing, the browser's own box shows, because the "1 Dec 2026"
+  text cannot show a half-typed date. This applies to every date box in the app.
+- The follow-up date stays optional, and its label now says so (visits.md 13).
+- No migration, no new dependency.
+
+## Checked by
+
+- `apps/web/src/design/date-field-model.test.ts`, `apps/web/src/features/staff/rx-models.test.ts`
+- `apps/backend/tests/integration/doctor-medicines.test.ts` (the picker), `doctor-visits.test.ts` (follow-up rules)

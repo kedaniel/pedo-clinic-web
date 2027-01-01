@@ -77,6 +77,18 @@ test("a medicine from before the new fields is listed as incomplete and stays ou
   assert.deepEqual([old?.form, old?.ready], [null, false]);
 });
 
+test("many incomplete medicines never push a ready one off the picker (DR-88)", async () => {
+  const groupId = (await db().medicineGroup.findFirstOrThrow()).id;
+  const row = (n: number) => ({ genericName: "Crowd", tradeName: `Crowd-A${n}`, strength: "1 mg", groupId });
+  const data = Array.from({ length: 31 }, (_, n) => ({ ...row(n), form: "SYRUP" as const }));
+  await db().medicine.createMany({ data });
+  assert.equal((await send("POST", "/medicines", { ...ibu, genericName: "Crowd", tradeName: "Crowd-Z" })).status, 201);
+  assert.deepEqual(
+    (await picker("Crowd")).medicines.map((m) => m.tradeName),
+    ["Crowd-Z"],
+  );
+});
+
 test("the CSV import creates, updates by trade name and strength, and names each failed row", async () => {
   const csv = [
     MEDICINE_CSV_COLUMNS.join(","),

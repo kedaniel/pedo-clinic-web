@@ -2,6 +2,7 @@
 // or follow-up, then in order: measurements, notes with the mother preview, prescriptions, vaccines, the follow-up
 // date on a paid visit (visits.md 3-5), and one Finish visit at the end (visits.md 11).
 import { addDays, type VisitDetail } from "@pedo/shared";
+import { useState } from "react";
 import { Button } from "../../design/button.tsx";
 import { Callout, Card } from "../../design/card.tsx";
 import { DateField } from "../../design/date-field.tsx";
@@ -24,8 +25,16 @@ function FeeNote({ fee }: { fee: Fee }) {
 }
 
 function FollowUpForm({ visit, fee }: { visit: VisitDetail; fee: Fee }) {
-  const { t } = useLang();
+  const { lang, t } = useLang();
   const { update } = useVisitEdit(visit.id, visit.childId);
+  const [early, setEarly] = useState(false);
+  const save = (day: string) => {
+    const tooEarly = day <= visit.on;
+    setEarly(tooEarly);
+    if (tooEarly) update.reset();
+    else update.mutate({ followUpOn: day });
+  };
+  const failed = update.isError ? t("visit.followUpFailed") : null;
   if (fee.status === "UNMARKED") return null;
   if (!canSetFollowUp(fee)) return <p className="text-text-muted">{t("visit.followUpNotPaid")}</p>;
   return (
@@ -36,8 +45,10 @@ function FollowUpForm({ visit, fee }: { visit: VisitDetail; fee: Fee }) {
         value={visit.followUpOn ?? ""}
         disabled={!visit.editable || update.isPending}
         hint={t("visit.followUpHint")}
-        onChange={(day) => day && update.mutate({ followUpOn: day })}
+        error={early ? t("visit.followUpEarly", { day: formatDay(lang, visit.on) }) : failed}
+        onChange={(day) => day && save(day)}
       />
+      {update.isSuccess && visit.followUpOn ? <p role="status">✓ {t("visit.followUpSaved")}</p> : null}
       {visit.followUpOn && visit.editable ? (
         <Button variant="quiet" onClick={() => update.mutate({ followUpOn: null })}>
           {t("visit.clearFollowUp")}

@@ -135,13 +135,44 @@ export function doseLineOf(line: Line): DoseLine | null {
   };
 }
 
-/** The line as a request, or null while it is incomplete or a warning is not acknowledged. */
+/** What still stops a line from being saved, in the order the form shows it. */
+type Missing = "MEDICINE" | "MEDICINE_DETAILS" | "AMOUNT" | "DAYS" | "ACK_ALLERGY" | "ACK_MAX";
+
+/** A line nobody has filled in: it is left out of the prescription instead of stopping it. */
+export function isUntouched(line: Line): boolean {
+  return line.medicine === null && line.amount === "" && line.instructions === "";
+}
+
+function missingDose(line: Line): Missing[] {
+  const m = line.medicine!;
+  const amount = numberOf(line.amount);
+  const days = numberOf(line.durationDays);
+  const out: Missing[] = [];
+  if (doseUnitOf(m.form!) !== null) {
+    if (amount === null || amount <= 0 || amount > 1000) out.push("AMOUNT");
+    else if (doseMgOf(line) === null) out.push("MEDICINE_DETAILS");
+  }
+  if (line.durationKind === "DAYS" && !(days !== null && Number.isInteger(days) && days >= 1 && days <= 365)) {
+    out.push("DAYS");
+  }
+  return out;
+}
+
+export function missingOf(line: Line, ctx: VisitDocuments): Missing[] {
+  if (!line.medicine) return ["MEDICINE"];
+  if (!line.medicine.form) return ["MEDICINE_DETAILS"];
+  const out = missingDose(line);
+  const w = warningsOf(line, ctx);
+  if (w.some((x) => x.kind === "ALLERGY") && !line.ackAllergy) out.push("ACK_ALLERGY");
+  if (w.some((x) => x.kind !== "ALLERGY") && !line.ackMax) out.push("ACK_MAX");
+  return out;
+}
+
+/** The line as a request, or null while something is missing. */
 export function itemRequestOf(line: Line, ctx: VisitDocuments): ItemRequest | null {
+  if (missingOf(line, ctx).length > 0) return null;
   const dose = doseLineOf(line);
   if (!line.medicine || !dose) return null;
-  const w = warningsOf(line, ctx);
-  if (w.some((x) => x.kind === "ALLERGY") && !line.ackAllergy) return null;
-  if (w.some((x) => x.kind !== "ALLERGY") && !line.ackMax) return null;
   const s = suggestionOf(line, ctx);
   return {
     medicineId: line.medicine.id,

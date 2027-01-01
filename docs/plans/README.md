@@ -14,5 +14,6 @@ Steps marked `[KAREN]` are for Karen only (production database, deploy, merge, a
 | `docs/plans/plan-a-mother.md`         | In review   |
 | `docs/plans/plan-b-doctor.md`         | Done        |
 | `docs/plans/plan-c-receptionist.md`   | Done        |
+| `docs/plans/plan-r2-release-2.md`     | In progress |
 | `docs/plans/plan-d3-growth.md`        | In review   |
 | `docs/plans/plan-rx-prescriptions.md` | In progress |

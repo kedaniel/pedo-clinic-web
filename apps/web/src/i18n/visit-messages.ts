@@ -20,6 +20,9 @@ export const visitEn = {
   "vax.giveAnyway": "Yes, give today",
   "queue.finished": "Finished",
   "desk.seen": "Seen",
+  "visit.followUpEarly": "Choose a day after the visit ({day}). This date was not saved.",
+  "visit.followUpFailed": "The follow-up date was not saved. Check your connection and try again.",
+  "visit.followUpSaved": "Follow-up date saved.",
 };
 
 export const visitAr: Record<keyof typeof visitEn, string> = {
@@ -41,4 +44,7 @@ export const visitAr: Record<keyof typeof visitEn, string> = {
   "vax.giveAnyway": "نعم، أعطه اليوم",
   "queue.finished": "انتهت",
   "desk.seen": "تم الكشف",
+  "visit.followUpEarly": "اختر يومًا بعد يوم الزيارة ({day}). لم يُحفظ هذا التاريخ.",
+  "visit.followUpFailed": "لم يُحفظ موعد المتابعة. تأكد من الاتصال وحاول مرة أخرى.",
+  "visit.followUpSaved": "تم حفظ موعد المتابعة.",
 };

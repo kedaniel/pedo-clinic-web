@@ -1,7 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Medicine, VisitDocuments } from "@pedo/shared";
-import { blankLine, doseLineOf, itemRequestOf, lineFor, moveLine, numberOf, suggestionOf } from "./rx-models.ts";
+import {
+  blankLine,
+  doseLineOf,
+  isUntouched,
+  itemRequestOf,
+  lineFor,
+  missingOf,
+  moveLine,
+  numberOf,
+  suggestionOf,
+} from "./rx-models.ts";
 
 // Invented numbers, not clinical advice.
 const syrup: Medicine = {
@@ -82,4 +92,23 @@ test("lines move up and down, and typed numbers read Arabic digits", () => {
   assert.equal(numberOf("١٢,٥"), 12.5);
   assert.equal(numberOf(""), null);
   assert.equal(numberOf("abc"), null);
+});
+
+test("a line that cannot be saved names every missing item (DR-88)", () => {
+  assert.deepEqual(missingOf(blankLine(), ctx), ["MEDICINE"]);
+  assert.deepEqual(missingOf({ ...lineFor(syrup), durationDays: "" }, ctx), ["AMOUNT", "DAYS"]);
+  assert.deepEqual(missingOf({ ...lineFor(syrup), amount: "2000" }, ctx), ["AMOUNT", "ACK_MAX"]);
+  assert.deepEqual(missingOf({ ...lineFor(syrup), amount: "30" }, ctx), ["ACK_MAX"]);
+  assert.deepEqual(missingOf({ ...lineFor(syrup), amount: "5" }, ctx), []);
+  assert.deepEqual(missingOf(lineFor(ors), ctx), [], "a fixed dose has no amount");
+  assert.deepEqual(missingOf(lineFor({ ...syrup, form: null }), ctx), ["MEDICINE_DETAILS"]);
+  assert.deepEqual(missingOf({ ...lineFor({ ...syrup, strengthMg: null }), amount: "5" }, ctx), ["MEDICINE_DETAILS"]);
+  const allergic = { ...ctx, medicineAllergies: [{ medicineId: 9, group: "Analgesics" }] };
+  assert.deepEqual(missingOf({ ...lineFor(syrup), amount: "5" }, allergic), ["ACK_ALLERGY"]);
+});
+
+test("only a line nobody touched is left out of a prescription", () => {
+  assert.equal(isUntouched(blankLine()), true);
+  assert.equal(isUntouched({ ...blankLine(), instructions: "بعد الأكل" }), false, "an old line whose medicine is gone");
+  assert.equal(isUntouched(lineFor(syrup)), false);
 });
