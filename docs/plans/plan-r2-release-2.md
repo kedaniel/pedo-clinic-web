@@ -1,17 +1,19 @@
 # Plan R2: Release 2, doctor and finance
 
 Karen's requirements of 2026-12-30 (DR-71 to DR-92). Dr. Samuel answered on 2027-01-01 and changed DR-76 and DR-89;
-his answers are applied here. One pull request per part, bug fixes first. For this release Karen asked for the pull requests to be
-opened on top of each other (2026-12-30), so merge them in order. Only the open points in the last column wait.
+his answers are applied here. One pull request per part, bug fixes first. For this release Karen asked for the pull
+requests to be opened on top of each other (2026-12-30), so merge them in order. Only the open points in the last
+column wait.
 
 | Part | What                                                                             | Requirements                 | Waits for                                     |
 | ---- | -------------------------------------------------------------------------------- | ---------------------------- | --------------------------------------------- |
 | 1    | Bug fixes: Save document and the follow-up date                                  | DR-88, DR-89                 | nothing                                       |
-| 2    | The visit: doctor checks in and registers, BMI, growth chart, diagnosis, history | DR-71 to DR-75, DR-80, DR-81 | nothing; the new curves (DR-91, DR-92) wait   |
+| 2    | The visit: doctor checks in and registers, BMI, growth chart, diagnosis, history | DR-71 to DR-75, DR-80, DR-81 | nothing                                       |
 | 3    | Prescriptions: dose to confirm, new print template, Send                         | DR-77 to DR-79               | the colours of the sheet                      |
 | 4    | Vaccines in the visit: history, due today, overdue                               | DR-82, DR-83                 | nothing                                       |
 | 5    | Money: follow-up fee, income in three lines                                      | DR-85, DR-90                 | whether a follow-up within 14 days stays free |
 | 6    | Mothers' booklet in the Guide                                                    | BK-01 to BK-10               | Dr. Samuel's answers, for 23 of the 30 pages  |
+| 7    | Growth curves of the chart sheets Karen sent                                     | DR-91, DR-92                 | the BMI curve, and head after 24 months       |
 
 ## Part 1: what was wrong and what changed
 
@@ -61,6 +63,11 @@ opened on top of each other (2026-12-30), so merge them in order. Only the open 
   pages have no open question and are shown; `docs/rules/booklet-pages.md` lists what the other 23 wait for. No
   migration.
 
+## Part 7: growth curves
+
+- The curves, lines and ages of the sheets Karen sent, and the weight-for-length chart (growth.md 2, 3 and 5). BMI and
+  head after 24 months stay as they were until Karen decides. No migration, no new dependency (`DECISIONS.md` 45).
+
 ## Checked by
 
 - `packages/shared/src/rx-text.test.ts`, `apps/backend/tests/integration/doctor-documents.test.ts` (Send, letterhead)
@@ -68,3 +75,4 @@ opened on top of each other (2026-12-30), so merge them in order. Only the open 
 - `apps/backend/tests/integration/doctor-medicines.test.ts` (the picker), `doctor-visits.test.ts` (follow-up rules)
 - `apps/backend/tests/integration/reception.test.ts` (the doctor registers and checks in), `doctor-visits.test.ts`
   (diagnosis lock, corrections, history)
+- `packages/shared/src/growth/growth.test.ts` (values against the printed sheets)

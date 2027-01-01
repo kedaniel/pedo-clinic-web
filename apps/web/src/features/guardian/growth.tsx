@@ -1,5 +1,5 @@
 // The guardian's growth screens (growth.md, ui.md 4, E-Growth mock-up): a one-line summary, the height ruler
-// with a giraffe, the latest height, weight and head, and the WHO curves one tap away. Never a percentile
+// with a giraffe, the latest height, weight and head, and the curves one tap away. Never a percentile
 // (Karen, 2026-12-09; the doctor may change this later).
 import type { ChildSummary, Growth } from "@pedo/shared";
 import { Avatar } from "../../design/art.tsx";
@@ -128,7 +128,7 @@ export function GrowthScreen() {
   );
 }
 
-/** The WHO curves behind "See full chart". */
+/** The curves behind "See full chart". */
 export function GrowthChartScreen() {
   const { t } = useLang();
   const children = useMyChildren();

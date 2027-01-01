@@ -1,7 +1,7 @@
 // Pure helpers for the guardian's growth screen (ui.md 4): the height ruler's marks and range, the latest
 // value per measurement, and the one-line summary. The summary never shows a percentile (growth.md).
-import { PERCENTILE_LINES, zScoreOf, type Growth, type GrowthIndicator } from "@pedo/shared";
-import { ageInDays, pointsOf } from "./growth-models.ts";
+import { linesFor, zScoreOf, type Growth, type GrowthIndicator } from "@pedo/shared";
+import { pointsOf } from "./growth-models.ts";
 
 /** One pill on the ruler: the day of the visit and the height in cm; "now" only for a recent newest one. */
 export type RulerMark = { on: string; cm: number; now: boolean };
@@ -39,25 +39,22 @@ export function rulerRange(marks: RulerMark[]): [number, number] {
 /** The newest value of one measurement and the day it was taken, or null. */
 export function latestOf(growth: Growth, indicator: GrowthIndicator): { value: number; on: string } | null {
   const last = pointsOf(growth, indicator).at(-1);
-  if (!last) return null;
-  const on = growth.measurements.find((m) => ageInDays(growth.birthDate, m.on) === last[0])?.on;
-  return on ? { value: last[1], on } : null;
+  return last ? { value: last.value, on: last.on } : null;
 }
 
 type GrowthSummary = "none" | "typical" | "ask";
 
-const TYPICAL = PERCENTILE_LINES.at(-1)?.z ?? 1.881;
-
 /**
- * "typical" when the newest weight and height are inside the green band (3rd to 97th percentile), "ask" when
- * one is outside it, "none" before any measurement. Plain words only; the doctor reads the numbers.
+ * "typical" when the newest weight and height are inside the green band (from the
+ * lowest to the highest line of the sheet for that age), "ask" when one is outside it, "none" before any measurement. Plain words only; the doctor reads the numbers.
  */
 export function growthSummary(growth: Growth): GrowthSummary {
   const checks = (["weight", "height"] as const).flatMap((indicator) => {
     const last = pointsOf(growth, indicator).at(-1);
     if (!last) return [];
-    const z = zScoreOf(indicator, growth.sex, last[0], last[1]);
-    return z === null ? [] : [Math.abs(z) <= TYPICAL];
+    const z = zScoreOf(indicator, growth.sex, last.at, last.value);
+    const edge = linesFor(indicator, last.at).at(-1)?.z ?? 0;
+    return z === null ? [] : [Math.abs(z) <= edge];
   });
   if (checks.length === 0) return "none";
   return checks.every(Boolean) ? "typical" : "ask";
