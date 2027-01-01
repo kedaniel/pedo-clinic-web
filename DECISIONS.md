@@ -197,3 +197,9 @@ a new entry that supersedes it.
     Mother Home keeps only the family card (now shown for one child too) and shows a skeleton until the
     vaccines arrive, never "nothing this week" early. Friendly sentences use the first name; Latin vaccine
     names are wrapped in Unicode isolates so Arabic lines read in the right order. No new dependency.
+45. **Growth curves follow the sheets Karen sent; the CDC 2000 tables are vendored beside the WHO's** (2026-12-30,
+    built 2027-01-01). This changes decision 34 for weight and height after 24 months. `cdc-lms.json` comes from the
+    CDC's own `cdcanthro` repository, because cdc.gov is not reachable from the cloud; the numbers were compared with
+    a second published copy, and the drawn curves with all six printed sheets. Only the public-domain numbers are
+    used, none of that package's code. The WHO rows that no chart reads any more were dropped, so the two files
+    together are 93 KB instead of 80 KB.
