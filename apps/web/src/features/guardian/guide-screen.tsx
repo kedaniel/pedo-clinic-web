@@ -1,11 +1,12 @@
 // The month guide (plan A6, ui.md 4, E-Guide mock-up): age chips, picture-book cards for each topic, and this
-// month's list of things to do. Opens on the child's stage. Topic text waits for the clinic (guide.ts).
+// month's list of things to do, then the booklet's pages for that age (content.md 4). Opens on the child's stage. Topic text waits for the clinic (guide.ts).
 import type { ChildSummary, DueSoon } from "@pedo/shared";
 import { useEffect, useRef, useState, type UIEvent } from "react";
 import { Pill } from "../../design/card.tsx";
 import { CardPicture } from "../../design/scenes.tsx";
 import { useChildProfile, useDueSoon, useMyChildren } from "../../hooks/use-guardian.ts";
 import { childName, formatDay, useLang } from "../../i18n/i18n.ts";
+import { BookletList } from "./booklet/booklet-screen.tsx";
 import { STAGES, stageFor } from "./guide.ts";
 import { monthsOld, nextUp } from "./models.ts";
 import { Async } from "./parts.tsx";
@@ -155,6 +156,11 @@ function Guide({ child, today }: { child: ChildSummary | null; today: string }) 
       </div>
       <Chips stageId={stage.id} onPick={setStageId} />
       <Cards key={stage.id} stage={stage} />
+      <BookletList
+        from={stage.fromMonths}
+        to={STAGES[STAGES.indexOf(stage) + 1]?.fromMonths ?? 216}
+        label={stage.label[lang]}
+      />
       {child ? <MonthList child={child} dueSoon={dueSoon.data} /> : null}
     </div>
   );

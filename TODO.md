@@ -24,6 +24,9 @@ Each item says why it waits. Remove it when done, in the same PR.
 - **[KAREN] Colours of the prescription sheet**: confirm them; only the `paper-*` tokens change.
 - **[KAREN] After merging the review-fixes PR**: run "Migrate production" (visit reason and status,
   `20261210150000_visit_reason_status`), then "Load demo data into production" (adds the Salaries category).
+- **[DOCTOR] Confirm D1, D4, D6 and D17, settle N1 to N9 and answer D23 to D33**: 22 booklet pages wait for them, and
+  the Medicines page waits for two unreadable words on its ORS line
+  (`docs/rules/booklet-pages.md`).
 - **[DOCTOR] Review the guide tips** in `apps/web/src/features/guardian/guide-tips.ts` before launch (drafts).
 - **[KAREN] First real staff accounts**: add the repository secrets `SMTP_URL` and `EMAIL_FROM` (the Gmail
   sender, see `apps/backend/.env.example`), then run "Create staff account" in the Actions tab for the doctor

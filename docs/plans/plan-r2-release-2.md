@@ -1,7 +1,7 @@
 # Plan R2: Release 2, doctor and finance
 
-Karen's requirements of 2026-12-30 (DR-71 to DR-92). Dr. Samuel is still reviewing them, so his answers may change
-parts 2 to 6. One pull request per part, bug fixes first. For this release Karen asked for the pull requests to be
+Karen's requirements of 2026-12-30 (DR-71 to DR-92). Dr. Samuel answered on 2027-01-01 and changed DR-76 and DR-89;
+his answers are applied here. One pull request per part, bug fixes first. For this release Karen asked for the pull requests to be
 opened on top of each other (2026-12-30), so merge them in order. Only the open points in the last column wait.
 
 | Part | What                                                                             | Requirements                 | Waits for                                     |
@@ -11,6 +11,7 @@ opened on top of each other (2026-12-30), so merge them in order. Only the open 
 | 3    | Prescriptions: dose to confirm, new print template, Send                         | DR-77 to DR-79               | the colours of the sheet                      |
 | 4    | Vaccines in the visit: history, due today, overdue                               | DR-82, DR-83                 | nothing                                       |
 | 5    | Money: follow-up fee, income in three lines                                      | DR-85, DR-90                 | whether a follow-up within 14 days stays free |
+| 6    | Mothers' booklet in the Guide                                                    | BK-01 to BK-10               | Dr. Samuel's answers, for 23 of the 30 pages  |
 
 ## Part 1: what was wrong and what changed
 
@@ -53,6 +54,12 @@ opened on top of each other (2026-12-30), so merge them in order. Only the open 
   rule is unchanged until Karen answers.
 - Migration `20261230120000_follow_up_fee`: a nullable `Branch.followUpFeePiastres` and a bill line kind
   `FOLLOW_UP_FEE`; old follow-up lines get the new kind, no amount changes.
+
+## Part 6: mothers' booklet
+
+- The booklet sits in the Guide; each page is data made of a few plain parts, so a new page needs no new design. Seven
+  pages have no open question and are shown; `docs/rules/booklet-pages.md` lists what the other 23 wait for. No
+  migration.
 
 ## Checked by
 
