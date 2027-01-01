@@ -97,30 +97,47 @@ function fields(req: DocumentRequest) {
   };
 }
 
-async function checkReplacement(tx: Tx, visitId: number, req: DocumentRequest, now: Date) {
-  if (!req.replacesId) return;
+/** Checks the document being replaced. The family already has a sent one, so its replacement goes to them at once. */
+async function replacementSentAt(tx: Tx, visitId: number, req: DocumentRequest, now: Date): Promise<Date | null> {
+  if (!req.replacesId) return null;
   const old = await tx.document.findFirst({
     where: { id: req.replacesId, visitId },
-    select: { kind: true, createdAt: true, replacedBy: { select: { id: true } } },
+    select: { kind: true, createdAt: true, sentAt: true, replacedBy: { select: { id: true } } },
   });
   if (!old) throw notFound("Document");
   if (old.kind !== req.kind) throw conflict("A replacement must be the same kind of document.");
   if (old.replacedBy) throw conflict("This document was already replaced.");
   if (isEditable(old.createdAt, now)) throw conflict("This document can still be edited; edit it instead.");
+  return old.sentAt ? now : null;
 }
 
 export async function createDocument(userId: number, visitId: number, req: DocumentRequest, now: Date) {
   return db().$transaction(async (tx) => {
     const visit = await tx.visit.findUnique({ where: { id: visitId }, select: { childId: true } });
     if (!visit) throw notFound("Visit");
-    await checkReplacement(tx, visitId, req, now);
+    const sentAt = await replacementSentAt(tx, visitId, req, now);
     const items = req.kind === "PRESCRIPTION" ? await itemRows(tx, visit.childId, req, now) : [];
     const doc = await tx.document.create({
-      data: { visitId, authorId: userId, replacesId: req.replacesId ?? null, ...fields(req), items: { create: items } },
+      data: {
+        visitId,
+        authorId: userId,
+        replacesId: req.replacesId ?? null,
+        sentAt,
+        ...fields(req),
+        items: { create: items },
+      },
       select: { id: true },
     });
     return doc.id;
   });
+}
+
+/** Shows the document to every guardian of the child (visits.md 15). Sending twice keeps the first time. */
+export async function sendDocument(id: number, now: Date) {
+  const doc = await db().document.findUnique({ where: { id }, select: { replacedBy: { select: { id: true } } } });
+  if (!doc) throw notFound("Document");
+  if (doc.replacedBy) throw conflict("This document was replaced; send the new one.");
+  await db().document.updateMany({ where: { id, sentAt: null }, data: { sentAt: now } });
 }
 
 export async function updateDocument(id: number, req: DocumentRequest, now: Date) {

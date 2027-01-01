@@ -10,7 +10,7 @@ export const prescriptionLineSelect = {
   dosesPerDay: true,
   durationKind: true,
   durationDays: true,
-  medicine: { select: { tradeName: true, strength: true, fixedDose: true } },
+  medicine: { select: { tradeName: true, strength: true, form: true, fixedDose: true } },
 } as const;
 
 type ItemRow = {

@@ -4,6 +4,7 @@
 import { staffAr, staffEn } from "./staff-messages.ts";
 import { brandAr, brandEn } from "./brand-messages.ts";
 import { visitAr, visitEn } from "./visit-messages.ts";
+import { letterheadAr, letterheadEn } from "./letterhead-messages.ts";
 import { rxAr, rxEn } from "./rx-messages.ts";
 import { finAr, finEn } from "./finance-messages.ts";
 import { cardAr, cardEn } from "./card-messages.ts";
@@ -187,6 +188,7 @@ export const en = {
   ...brandEn,
   ...visitEn,
   ...rxEn,
+  ...letterheadEn,
   ...vaxEn,
   ...finEn,
   ...recEn,
@@ -372,6 +374,7 @@ export const ar: Record<MessageKey, string> = {
   ...brandAr,
   ...visitAr,
   ...rxAr,
+  ...letterheadAr,
   ...vaxAr,
   ...finAr,
   ...recAr,

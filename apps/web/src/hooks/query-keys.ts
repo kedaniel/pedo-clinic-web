@@ -27,6 +27,7 @@ export const queryKeys = {
   expenseCategories: () => ["finance", "categories"] as const,
   expenses: (from: string, to: string) => ["finance", "expenses", from, to] as const,
   financeReport: (from: string, to: string) => ["finance", "report", from, to] as const,
+  letterhead: () => ["letterhead"] as const,
   document: (id: number) => ["documents", id] as const,
   dueSoon: () => ["me", "due-soon"] as const,
   reminders: () => ["me", "reminders"] as const,

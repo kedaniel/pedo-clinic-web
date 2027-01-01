@@ -143,7 +143,7 @@ async function salmaWithPrescription(ctx: Ctx): Promise<number> {
   await comment(ctx, v, "Ear infection. Finish the full antibiotic course.", "SHARED");
   await comment(ctx, v, "Demo note: right ear drum red and bulging.", "DOCTOR_ONLY");
   const doc = await ctx.tx.document.create({
-    data: { visitId: v, kind: "PRESCRIPTION", language: "AR", authorId: ctx.staff.doctorId },
+    data: { visitId: v, kind: "PRESCRIPTION", language: "AR", authorId: ctx.staff.doctorId, sentAt: new Date() },
   });
   const amox = ctx.cat.medicines.amox!;
   await ctx.tx.prescriptionItem.create({
@@ -295,7 +295,7 @@ async function familyThree(ctx: Ctx): Promise<GuardianSeed[]> {
     data: {
       visitId: v,
       kind: "SCHOOL_REPORT",
-      language: "EN",
+      ...{ language: "EN", sentAt: new Date() },
       authorId: staff.doctorId,
       reportText: "Demo report: Nour is fit to attend school and take part in sports.",
     },

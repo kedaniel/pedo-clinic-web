@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { doseLineText, type DoseLine } from "./rx-text.ts";
+import { doseLineParts, doseLineText, type DoseLine } from "./rx-text.ts";
 
 const base: DoseLine = {
   amount: 5,
@@ -33,6 +33,11 @@ test("when needed, until finished, and a fixed dose", () => {
   assert.equal(doseLineText("ar", prn), "1 لبوسة عند اللزوم، بحد أقصى 4 مرات يوميًا");
   assert.equal(doseLineText("en", prn), "1 suppository when needed, up to 4 times a day");
   const fixed = { ...base, amount: null, unit: null, fixedDose: "1 sachet", durationKind: "UNTIL_FINISHED" as const };
-  assert.equal(doseLineText("ar", fixed), "\u20681 sachet\u2069 3 مرات يوميًا حتى نهاية العبوة");
+  assert.equal(doseLineText("ar", fixed), "\u20681 sachet\u2069، 3 مرات يوميًا حتى نهاية العبوة");
   assert.equal(doseLineText("en", fixed), "\u20681 sachet\u2069 3 times a day until the pack is finished");
+});
+
+test("the duration comes apart so the print can underline it", () => {
+  assert.deepEqual(doseLineParts("en", base), { dose: "5 ml 3 times a day", duration: "for 5 days" });
+  assert.equal(doseLineParts("ar", { ...base, durationKind: "WHEN_NEEDED", durationDays: null }).duration, null);
 });

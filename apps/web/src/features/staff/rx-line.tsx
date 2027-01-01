@@ -4,14 +4,25 @@
 import { DURATION_KINDS, doseLineText, doseUnitOf, type VisitDocuments } from "@pedo/shared";
 import { Button } from "../../design/button.tsx";
 import { Field, SelectField } from "../../design/field.tsx";
-import { formatDay, useLang } from "../../i18n/i18n.ts";
+import { useLang } from "../../i18n/i18n.ts";
 import { MedicinePicker } from "./rx-picker.tsx";
-import { doseLineOf, doseMgOf, lineFor, suggestionOf, warningsOf, type Line } from "./rx-models.ts";
+import {
+  doseLineOf,
+  doseMgOf,
+  lineFor,
+  needsConfirm,
+  numberOf,
+  suggestionOf,
+  warningsOf,
+  withAmount,
+  withTimes,
+  type Line,
+} from "./rx-models.ts";
 
 type Change = (l: Line) => void;
 
 function Calculation({ line, ctx, onChange }: { line: Line; ctx: VisitDocuments; onChange: Change }) {
-  const { lang, t } = useLang();
+  const { t } = useLang();
   const m = line.medicine!;
   if (m.form === "OTHER")
     return (
@@ -22,7 +33,7 @@ function Calculation({ line, ctx, onChange }: { line: Line; ctx: VisitDocuments;
     );
   const s = suggestionOf(line, ctx);
   if (!s || s.status === "NO_RULE") return <p className="text-sm text-text-muted">{t("doc.noRule")}</p>;
-  if (s.status === "NEEDS_TODAY_WEIGHT")
+  if (s.status === "NEEDS_WEIGHT")
     return (
       <p className="rounded-card bg-attention px-3 py-2 text-sm font-bold text-on-attention">{t("doc.needWeight")}</p>
     );
@@ -34,34 +45,54 @@ function Calculation({ line, ctx, onChange }: { line: Line; ctx: VisitDocuments;
     day: s.dayMg,
     times: line.timesPerDay,
     exact: s.exactMg,
-    on: formatDay(lang, ctx.weight!.on),
   };
   return (
     <div className="grid gap-2 rounded-card bg-surface-sunken px-3 py-2 text-sm">
       <p>{t("rx.calc", calc)}</p>
-      <Button variant="quiet" className="w-fit" onClick={() => onChange({ ...line, amount: String(s.amount) })}>
-        {t("rx.use", { amount: s.amount, unit, mg: s.doseMg })}
-      </Button>
+      {numberOf(line.amount) === s.amount ? null : (
+        <Button variant="quiet" className="w-fit" onClick={() => onChange(withAmount(line, String(s.amount)))}>
+          {t("rx.use", { amount: s.amount, unit, mg: s.doseMg })}
+        </Button>
+      )}
     </div>
   );
 }
 
-function DoseFields({ line, onChange }: { line: Line; onChange: Change }) {
+/** The dose box: it starts with the calculated amount, marked "to confirm" until he confirms or changes it. */
+function AmountField({ line, onChange }: { line: Line; onChange: Change }) {
   const { t } = useLang();
   const unit = doseUnitOf(line.medicine!.form!);
   const mg = doseMgOf(line);
+  if (!unit) return null;
+  const waiting = needsConfirm(line);
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      {unit ? (
-        <Field
-          label={t(`rx.amount.${unit}`)}
-          inputMode="decimal"
-          dir="ltr"
-          value={line.amount}
-          hint={mg === null ? undefined : t("rx.amountMg", { mg })}
-          onChange={(e) => onChange({ ...line, amount: e.target.value })}
-        />
+    <div className={`grid content-start gap-2 ${waiting ? "rounded-card bg-attention p-3 text-on-attention" : ""}`}>
+      <Field
+        label={t(`rx.amount.${unit}`)}
+        inputMode="decimal"
+        dir="ltr"
+        className="text-text"
+        value={line.amount}
+        hint={mg === null ? undefined : t("rx.amountMg", { mg })}
+        onChange={(e) => onChange(withAmount(line, e.target.value))}
+      />
+      {waiting ? (
+        <span className="flex flex-wrap items-center gap-2">
+          <Button variant="secondary" className="text-text" onClick={() => onChange({ ...line, confirmed: true })}>
+            {t("rx.confirm")}
+          </Button>
+          <span className="font-bold">{t("rx.toConfirm")}</span>
+        </span>
       ) : null}
+    </div>
+  );
+}
+
+function DoseFields({ line, ctx, onChange }: { line: Line; ctx: VisitDocuments; onChange: Change }) {
+  const { t } = useLang();
+  return (
+    <div className="grid items-start gap-3 sm:grid-cols-2">
+      <AmountField line={line} onChange={onChange} />
       <Field
         label={t("rx.times")}
         type="number"
@@ -69,7 +100,7 @@ function DoseFields({ line, onChange }: { line: Line; onChange: Change }) {
         max={12}
         dir="ltr"
         value={line.timesPerDay}
-        onChange={(e) => onChange({ ...line, timesPerDay: Math.min(12, Math.max(1, Number(e.target.value) || 1)) })}
+        onChange={(e) => onChange(withTimes(line, Math.min(12, Math.max(1, Number(e.target.value) || 1)), ctx))}
       />
       <SelectField
         label={t("rx.duration")}
@@ -187,7 +218,7 @@ export function LineEditor({
   onRemove: () => void;
 }) {
   const { t } = useLang();
-  if (!line.medicine?.form) return <MedicinePicker onPick={(m) => onChange(lineFor(m, line))} />;
+  if (!line.medicine?.form) return <MedicinePicker onPick={(m) => onChange(lineFor(m, ctx, line))} />;
   return (
     <div className="grid gap-3">
       <p className="flex flex-wrap items-center justify-between gap-2">
@@ -199,7 +230,7 @@ export function LineEditor({
         </Button>
       </p>
       <Calculation line={line} ctx={ctx} onChange={onChange} />
-      <DoseFields line={line} onChange={onChange} />
+      <DoseFields line={line} ctx={ctx} onChange={onChange} />
       <Field
         label={t("rx.extra")}
         dir="auto"

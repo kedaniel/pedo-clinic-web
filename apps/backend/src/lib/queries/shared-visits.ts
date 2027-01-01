@@ -8,6 +8,8 @@ import { childScope } from "../permissions/scope.ts";
 import { doseLineOf, prescriptionLineSelect } from "./prescription-line.ts";
 
 const finalDocument = { replacedBy: { is: null } } as const;
+/** What a guardian may see: final and sent by the doctor (visits.md 15). */
+const sentDocument = { ...finalDocument, sentAt: { not: null } } as const;
 
 export async function listSharedVisits(auth: AuthContext, childId: number): Promise<SharedVisits> {
   const rows = await db().visit.findMany({
@@ -24,7 +26,7 @@ export async function listSharedVisits(auth: AuthContext, childId: number): Prom
         select: { id: true, body: true, createdAt: true },
       },
       documents: {
-        where: finalDocument,
+        where: sentDocument,
         orderBy: { id: "asc" },
         select: { id: true, kind: true, language: true, createdAt: true },
       },
@@ -46,10 +48,10 @@ export async function listSharedVisits(auth: AuthContext, childId: number): Prom
   };
 }
 
-/** A final document of a child in scope, ready to print: the medicines and the dose line, never the mg or the calculation. */
+/** A final document of a child in scope, ready to print (a guardian: only once sent): the medicines and the dose line, never the mg or the calculation. */
 export async function findPrintableDocument(auth: AuthContext, id: number): Promise<PrintableDocument | null> {
   const row = await db().document.findFirst({
-    where: { id, ...finalDocument, visit: { child: childScope(auth) } },
+    where: { id, ...(auth.role === "GUARDIAN" ? sentDocument : finalDocument), visit: { child: childScope(auth) } },
     select: {
       id: true,
       kind: true,
@@ -59,7 +61,11 @@ export async function findPrintableDocument(auth: AuthContext, id: number): Prom
       notes: true,
       visit: {
         select: {
-          child: { select: { nameAr: true, nameEn: true, birthDate: true } },
+          weightGrams: true,
+          heightMm: true,
+          diagnosis: true,
+          diagnosisCorrections: { orderBy: { id: "desc" }, take: 1, select: { body: true } },
+          child: { select: { id: true, nameAr: true, nameEn: true, birthDate: true } },
           branch: { select: { nameAr: true, nameEn: true, addressAr: true, addressEn: true } },
         },
       },
@@ -70,13 +76,16 @@ export async function findPrintableDocument(auth: AuthContext, id: number): Prom
     },
   });
   if (!row) return null;
-  const { child, branch } = row.visit;
+  const { child, branch, weightGrams, heightMm, diagnosis, diagnosisCorrections } = row.visit;
   return {
     id: row.id,
     kind: row.kind,
     language: row.language,
     issuedOn: clinicDay(row.createdAt),
     child: { ...child, birthDate: dayOf(child.birthDate) },
+    weightGrams,
+    heightMm,
+    diagnosis: row.kind === "PRESCRIPTION" ? (diagnosisCorrections[0]?.body ?? diagnosis) : null,
     branch,
     reportText: row.reportText,
     notes: row.notes,
@@ -85,6 +94,7 @@ export async function findPrintableDocument(auth: AuthContext, id: number): Prom
       instructions: i.instructions,
       tradeName: i.medicine.tradeName,
       strength: i.medicine.strength,
+      form: i.medicine.form,
       dose: doseLineOf(i),
     })),
   };

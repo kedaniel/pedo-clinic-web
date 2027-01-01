@@ -1,8 +1,15 @@
 import { Router } from "express";
-import { documentRequestSchema, type PrintableDocument, type VisitDocuments } from "@pedo/shared";
+import {
+  documentRequestSchema,
+  letterheadSchema,
+  type Letterhead,
+  type PrintableDocument,
+  type VisitDocuments,
+} from "@pedo/shared";
 import { authOf } from "../lib/auth/require-auth.ts";
 import { clinicToday } from "../lib/days.ts";
-import { createDocument, updateDocument } from "../lib/documents/write.ts";
+import { createDocument, sendDocument, updateDocument } from "../lib/documents/write.ts";
+import { readLetterhead, saveLetterhead } from "../lib/documents/letterhead.ts";
 import { idParam, notFound, parseOr400 } from "../lib/http/helpers.ts";
 import { noContent, ok } from "../lib/http/respond.ts";
 import { requireCapability } from "../lib/permissions/gates.ts";
@@ -33,5 +40,20 @@ documentsRouter.post("/visits/:id/documents", ...requireCapability("visit.writeC
 
 documentsRouter.put("/documents/:id", ...requireCapability("visit.writeClinical"), async (req, res) => {
   await updateDocument(idParam(req), parseOr400(documentRequestSchema, req.body), new Date());
+  noContent(res);
+});
+
+/** Send: from now on the family sees it (visits.md 15). */
+documentsRouter.post("/documents/:id/send", ...requireCapability("visit.writeClinical"), async (req, res) => {
+  await sendDocument(idParam(req), new Date());
+  noContent(res);
+});
+
+documentsRouter.get("/letterhead", ...requireCapability("document.print"), async (_req, res) => {
+  ok<{ letterhead: Letterhead | null }>(res, { letterhead: await readLetterhead() });
+});
+
+documentsRouter.put("/letterhead", ...requireCapability("letterhead.edit"), async (req, res) => {
+  await saveLetterhead(authOf(res).userId, parseOr400(letterheadSchema, req.body));
   noContent(res);
 });

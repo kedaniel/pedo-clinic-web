@@ -82,6 +82,7 @@ model User {
   pushSubscriptions    PushSubscription[]
   remindersSent        ReminderSent[]
   diagnosisCorrections DiagnosisCorrection[]
+  letterheads          Letterhead[]
 }
 
 enum Role {
@@ -534,6 +535,8 @@ model Document {
   notes      String?
   replacesId Int?               @unique
   authorId   Int?
+  /// When the doctor tapped Send; guardians see only sent documents (visits.md 15).
+  sentAt     DateTime?          @db.Timestamptz(3)
   createdAt  DateTime           @default(now()) @db.Timestamptz(3)
   updatedAt  DateTime           @updatedAt @db.Timestamptz(3)
   visit      Visit              @relation(fields: [visitId], references: [id], onDelete: Restrict)
@@ -549,6 +552,30 @@ model Document {
 enum DocumentKind {
   PRESCRIPTION
   SCHOOL_REPORT
+}
+
+/// What prints around every prescription (visits.md 16): the doctor's name and titles, the clinic's contacts and
+/// two logos, typed in the app because real details never go in this public repo. One row for the whole clinic.
+// SQL-only check Letterhead_single_row_check: "id" = 1
+model Letterhead {
+  id            Int      @id @default(1)
+  nameAr        String
+  nameEn        String
+  /// One title per line.
+  titles      String
+  /// Branch addresses and phones, one per line; the part before ":" is underlined.
+  contacts    String
+  /// E.164; printed as a QR code that opens WhatsApp.
+  whatsappPhone String?
+  /// Small images as data URLs (the browser shrinks them first), since the clinic has no file storage.
+  doctorLogo    String?
+  clinicLogo    String?
+  updatedById   Int?
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+  updatedBy     User?    @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@index([updatedById])
 }
 
 /// One medicine on a prescription. The suggested dose and the warnings are doctor-only (visits.md 6); an

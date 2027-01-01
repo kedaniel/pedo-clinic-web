@@ -322,8 +322,22 @@ async function vaccines(tx: Tx, branches: Record<string, number>) {
   return out;
 }
 
+/** Invented titles and contacts: the doctor types the real ones in the app (visits.md 16). */
+async function letterhead(tx: Tx) {
+  await tx.letterhead.create({
+    data: {
+      nameAr: "د/ صموئيل",
+      nameEn: "Dr. Samuel",
+      titles: "طبيب أطفال (بيانات تجريبية)\nعيادة تجريبية",
+      contacts: BRANCHES.map((b) => `فرع ${b.nameAr}: عنوان تجريبي`).join("\n"),
+      whatsappPhone: BRANCHES[0]!.whatsappPhone,
+    },
+  });
+}
+
 export async function createCatalogue(tx: Tx): Promise<Catalogue> {
   const { branches, visitTypes } = await branchesAndPrices(tx);
+  await letterhead(tx);
   const expenseCategories = [];
   for (const name of ["Rent", "Medical supplies", "Cleaning", "Salaries"]) {
     expenseCategories.push((await tx.expenseCategory.create({ data: { name } })).id);

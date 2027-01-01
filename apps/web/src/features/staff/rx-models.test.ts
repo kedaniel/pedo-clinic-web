@@ -10,7 +10,10 @@ import {
   missingOf,
   moveLine,
   numberOf,
+  needsConfirm,
   suggestionOf,
+  withAmount,
+  withTimes,
 } from "./rx-models.ts";
 
 // Invented numbers, not clinical advice.
@@ -39,25 +42,25 @@ const ors: Medicine = { ...syrup, id: 2, form: "OTHER", strengthMg: null, streng
 const ctx: VisitDocuments = {
   defaultLanguage: "AR",
   medicineAllergies: [],
-  weight: { grams: 12_300, on: "2026-12-01" },
+  weightGrams: 12_300,
   today: "2026-12-07",
   documents: [],
 };
 
 test("picking a medicine fills times, duration and the usage note from its defaults", () => {
-  const line = lineFor(syrup);
+  const line = lineFor(syrup, ctx);
   assert.deepEqual(
     [line.timesPerDay, line.durationKind, line.durationDays, line.amount, line.instructions],
-    [4, "DAYS", "3", "", "بعد الأكل"],
+    [4, "DAYS", "3", "7.5", "بعد الأكل"],
   );
 });
 
 test("the suggestion follows the times per day; the request carries the amount, never the mg", () => {
-  const line = lineFor(syrup);
+  const line = lineFor(syrup, ctx);
   const s = suggestionOf(line, ctx);
   assert.equal(s?.status === "SUGGESTED" && s.amount, 7.5);
-  assert.equal(itemRequestOf(line, ctx), null, "no amount yet");
-  const filled = { ...line, amount: "٧٫٥" };
+  assert.equal(itemRequestOf(line, ctx), null, "not confirmed yet");
+  const filled = withAmount(line, "٧٫٥");
   assert.deepEqual(itemRequestOf(filled, ctx), {
     medicineId: 1,
     doseAmount: 7.5,
@@ -74,11 +77,11 @@ test("the suggestion follows the times per day; the request carries the amount, 
 });
 
 test("durations and fixed doses", () => {
-  const line = { ...lineFor(syrup), amount: "5" };
+  const line = withAmount(lineFor(syrup, ctx), "5");
   assert.equal(doseLineOf({ ...line, durationDays: "" }), null);
   assert.equal(doseLineOf({ ...line, durationDays: "2.5" }), null);
   assert.equal(doseLineOf({ ...line, durationKind: "WHEN_NEEDED", durationDays: "" })?.durationDays, null);
-  const fixed = doseLineOf({ ...lineFor(ors), durationKind: "UNTIL_FINISHED" });
+  const fixed = doseLineOf({ ...lineFor(ors, ctx), durationKind: "UNTIL_FINISHED" });
   assert.deepEqual([fixed?.amount, fixed?.unit, fixed?.fixedDose], [null, null, "1 sachet"]);
 });
 
@@ -96,19 +99,39 @@ test("lines move up and down, and typed numbers read Arabic digits", () => {
 
 test("a line that cannot be saved names every missing item (DR-88)", () => {
   assert.deepEqual(missingOf(blankLine(), ctx), ["MEDICINE"]);
-  assert.deepEqual(missingOf({ ...lineFor(syrup), durationDays: "" }, ctx), ["AMOUNT", "DAYS"]);
-  assert.deepEqual(missingOf({ ...lineFor(syrup), amount: "2000" }, ctx), ["AMOUNT", "ACK_MAX"]);
-  assert.deepEqual(missingOf({ ...lineFor(syrup), amount: "30" }, ctx), ["ACK_MAX"]);
-  assert.deepEqual(missingOf({ ...lineFor(syrup), amount: "5" }, ctx), []);
-  assert.deepEqual(missingOf(lineFor(ors), ctx), [], "a fixed dose has no amount");
-  assert.deepEqual(missingOf(lineFor({ ...syrup, form: null }), ctx), ["MEDICINE_DETAILS"]);
-  assert.deepEqual(missingOf({ ...lineFor({ ...syrup, strengthMg: null }), amount: "5" }, ctx), ["MEDICINE_DETAILS"]);
+  assert.deepEqual(missingOf({ ...lineFor(syrup, ctx), durationDays: "" }, ctx), ["CONFIRM", "DAYS"]);
+  assert.deepEqual(missingOf(withAmount(lineFor(syrup, ctx), "2000"), ctx), ["AMOUNT", "ACK_MAX"]);
+  assert.deepEqual(missingOf(withAmount(lineFor(syrup, ctx), "30"), ctx), ["ACK_MAX"]);
+  assert.deepEqual(missingOf(withAmount(lineFor(syrup, ctx), "5"), ctx), []);
+  assert.deepEqual(missingOf(lineFor(ors, ctx), ctx), [], "a fixed dose has no amount");
+  assert.deepEqual(missingOf(lineFor({ ...syrup, form: null }, ctx), ctx), ["MEDICINE_DETAILS"]);
+  assert.deepEqual(missingOf({ ...lineFor({ ...syrup, strengthMg: null }, ctx), amount: "5" }, ctx), [
+    "MEDICINE_DETAILS",
+  ]);
   const allergic = { ...ctx, medicineAllergies: [{ medicineId: 9, group: "Analgesics" }] };
-  assert.deepEqual(missingOf({ ...lineFor(syrup), amount: "5" }, allergic), ["ACK_ALLERGY"]);
+  assert.deepEqual(missingOf(withAmount(lineFor(syrup, ctx), "5"), allergic), ["ACK_ALLERGY"]);
 });
 
 test("only a line nobody touched is left out of a prescription", () => {
   assert.equal(isUntouched(blankLine()), true);
   assert.equal(isUntouched({ ...blankLine(), instructions: "بعد الأكل" }), false, "an old line whose medicine is gone");
-  assert.equal(isUntouched(lineFor(syrup)), false);
+  assert.equal(isUntouched(lineFor(syrup, ctx)), false);
+});
+
+test("the calculated dose waits for the doctor to confirm or change it (DR-77)", () => {
+  const picked = lineFor(syrup, ctx);
+  assert.equal(needsConfirm(picked), true);
+  assert.deepEqual(missingOf(picked, ctx), ["CONFIRM"]);
+  assert.ok(itemRequestOf({ ...picked, confirmed: true }, ctx));
+  assert.deepEqual(missingOf(withAmount(picked, "6"), ctx), [], "typing his own amount confirms it");
+  assert.deepEqual(missingOf(withAmount(picked, ""), ctx), ["AMOUNT"]);
+
+  const thrice = withTimes({ ...picked, confirmed: true }, 3, ctx);
+  assert.deepEqual([thrice.amount, needsConfirm(thrice)], ["10.5", true], "other times, a new amount to confirm");
+  const own = withTimes(withAmount(picked, "6"), 3, ctx);
+  assert.deepEqual([own.amount, needsConfirm(own)], ["6", false], "his own amount stays");
+
+  const notWeighed = { ...ctx, weightGrams: null };
+  assert.equal(lineFor(syrup, notWeighed).amount, "", "nothing calculated before the weight is entered (DR-76)");
+  assert.equal(needsConfirm(lineFor(ors, ctx)), false, "a fixed dose has nothing to confirm");
 });

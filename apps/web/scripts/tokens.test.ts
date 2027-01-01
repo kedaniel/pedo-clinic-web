@@ -39,6 +39,10 @@ const PAIRS: [string, string, number][] = [
   ["sticker", "surface", 3],
   ["on-nav", "nav", 4.5],
   ["nav-muted", "nav", 4.5],
+  ["on-paper", "paper", 4.5],
+  ["on-paper", "paper-fill", 4.5],
+  ["paper-muted", "paper", 4.5],
+  ["paper-muted", "paper-fill", 4.5],
 ];
 
 const PALETTES = { app: readTokens() };

@@ -50,6 +50,8 @@ const ROLES = {
       "register",
       "visits/{visit}",
       "vaccine-card/1",
+      "print/1",
+      "letterhead",
       "medicines",
       "vaccines",
       "finance",

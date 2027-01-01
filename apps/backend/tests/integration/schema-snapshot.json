@@ -586,6 +586,14 @@
     },
     {
       "table_name": "Document",
+      "column_name": "sentAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Document",
       "column_name": "updatedAt",
       "data_type": "timestamp with time zone",
       "datetime_precision": 3,
@@ -878,6 +886,94 @@
       "data_type": "integer",
       "datetime_precision": null,
       "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Letterhead",
+      "column_name": "clinicLogo",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Letterhead",
+      "column_name": "contacts",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Letterhead",
+      "column_name": "createdAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "Letterhead",
+      "column_name": "doctorLogo",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Letterhead",
+      "column_name": "id",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": "1"
+    },
+    {
+      "table_name": "Letterhead",
+      "column_name": "nameAr",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Letterhead",
+      "column_name": "nameEn",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Letterhead",
+      "column_name": "titles",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Letterhead",
+      "column_name": "updatedAt",
+      "data_type": "timestamp with time zone",
+      "datetime_precision": 3,
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "Letterhead",
+      "column_name": "updatedById",
+      "data_type": "integer",
+      "datetime_precision": null,
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "Letterhead",
+      "column_name": "whatsappPhone",
+      "data_type": "text",
+      "datetime_precision": null,
+      "is_nullable": "YES",
       "column_default": null
     },
     {
@@ -2479,6 +2575,21 @@
       "definition": "FOREIGN KEY (\"userId\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE CASCADE"
     },
     {
+      "table_name": "\"Letterhead\"",
+      "conname": "Letterhead_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "\"Letterhead\"",
+      "conname": "Letterhead_single_row_check",
+      "definition": "CHECK ((id = 1))"
+    },
+    {
+      "table_name": "\"Letterhead\"",
+      "conname": "Letterhead_updatedById_fkey",
+      "definition": "FOREIGN KEY (\"updatedById\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE SET NULL"
+    },
+    {
       "table_name": "\"Medicine\"",
       "conname": "Medicine_doses_check",
       "definition": "CHECK (((\"dosePerKgMg\" > (0)::numeric) AND (\"maxSingleDoseMg\" > (0)::numeric) AND (\"maxDailyDoseMg\" > (0)::numeric)))"
@@ -3074,6 +3185,16 @@
       "tablename": "InviteToken",
       "indexname": "InviteToken_userId_idx",
       "indexdef": "CREATE INDEX \"InviteToken_userId_idx\" ON public.\"InviteToken\" USING btree (\"userId\")"
+    },
+    {
+      "tablename": "Letterhead",
+      "indexname": "Letterhead_pkey",
+      "indexdef": "CREATE UNIQUE INDEX \"Letterhead_pkey\" ON public.\"Letterhead\" USING btree (id)"
+    },
+    {
+      "tablename": "Letterhead",
+      "indexname": "Letterhead_updatedById_idx",
+      "indexdef": "CREATE INDEX \"Letterhead_updatedById_idx\" ON public.\"Letterhead\" USING btree (\"updatedById\")"
     },
     {
       "tablename": "Medicine",

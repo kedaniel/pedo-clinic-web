@@ -5,26 +5,47 @@ import { useState } from "react";
 import { Button, ButtonLink } from "../../design/button.tsx";
 import { Card, Pill } from "../../design/card.tsx";
 import { useEveryMedicine } from "../../hooks/use-staff.ts";
-import { useVisitDocuments } from "../../hooks/use-visits.ts";
-import { formatDay, useLang } from "../../i18n/i18n.ts";
+import { useSendDocument, useVisitDocuments } from "../../hooks/use-visits.ts";
+import { formatDay, useLang, type Lang } from "../../i18n/i18n.ts";
 import { Async } from "../guardian/parts.tsx";
 import { DocumentForm, type FormTarget } from "./document-form.tsx";
 
 type Doc = VisitDocuments["documents"][number];
 
+const timeOf = (lang: Lang, at: Date) =>
+  new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(at);
+
 function Status({ doc }: { doc: Doc }) {
   const { lang, t } = useLang();
   const until = new Date(Date.parse(doc.createdAt) + 24 * 3_600_000);
-  const time = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(until);
+  const time = timeOf(lang, until);
   if (doc.replacedById) return <Pill tone="sunken">{t("doc.replaced", { id: doc.replacedById })}</Pill>;
   if (doc.editable) return <Pill tone="mint">{t("doc.editableUntil", { time })}</Pill>;
   return <Pill tone="sunken">🔒 {t("doc.locked")}</Pill>;
 }
 
-function DocRow({ doc, onEdit, onReplace }: { doc: Doc; onEdit: () => void; onReplace: () => void }) {
+/** Send, or when it was sent (visits.md 15). The family sees nothing before Send. */
+function SendState({ doc, visitId }: { doc: Doc; visitId: number }) {
+  const { lang, t } = useLang();
+  const send = useSendDocument(visitId);
+  if (doc.sentAt) return <Pill tone="mint">✓ {t("doc.sentAt", { time: timeOf(lang, new Date(doc.sentAt)) })}</Pill>;
+  return (
+    <span className="flex flex-wrap items-center gap-2">
+      <Pill tone="attention">{t("doc.notSent")}</Pill>
+      <Button pending={send.isPending} onClick={() => send.mutate(doc.id)}>
+        {t("doc.send")}
+      </Button>
+      {send.isError ? <span role="alert">{t("common.error")}</span> : null}
+    </span>
+  );
+}
+
+type RowProps = { doc: Doc; visitId: number; onEdit: () => void; onReplace: () => void };
+
+function DocRow({ doc, visitId, onEdit, onReplace }: RowProps) {
   const { lang, t } = useLang();
   return (
     <li className="grid gap-2 rounded-card bg-surface-sunken px-4 py-3">
@@ -46,7 +67,8 @@ function DocRow({ doc, onEdit, onReplace }: { doc: Doc; onEdit: () => void; onRe
           ))}
         </ul>
       ) : null}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        {doc.replacedById ? null : <SendState doc={doc} visitId={visitId} />}
         {doc.editable ? (
           <Button variant="secondary" onClick={onEdit}>
             {t("doc.edit")}
@@ -93,6 +115,7 @@ function DocumentsBody({
           <DocRow
             key={d.id}
             doc={d}
+            visitId={visitId}
             onEdit={() => setTarget({ kind: d.kind, edit: d, replaces: null })}
             onReplace={() => setTarget({ kind: d.kind, edit: null, replaces: d })}
           />

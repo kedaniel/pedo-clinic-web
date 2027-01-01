@@ -1,11 +1,12 @@
 // Visits a guardian may see (plan A3): shared comments and final documents only (visits.md 4, 6, 7), and the
 // printable document in the language it was issued in (visits.md 9).
-import { doseLineText, type PrintableDocument, type SharedVisits } from "@pedo/shared";
+import type { PrintableDocument, SharedVisits } from "@pedo/shared";
 import { Button, ButtonLink } from "../../design/button.tsx";
 import { Card, Pill } from "../../design/card.tsx";
 import { useDocument, useMyChildren, useSharedVisits } from "../../hooks/use-guardian.ts";
 import { childName, formatDay, translate, useLang, type Lang } from "../../i18n/i18n.ts";
 import { Async, Page } from "./parts.tsx";
+import { PrescriptionSheet } from "./prescription-sheet.tsx";
 import { useSelectedChild } from "./selected-child.ts";
 
 function VisitList({ data }: { data: SharedVisits }) {
@@ -53,9 +54,18 @@ export function VisitsScreen() {
   );
 }
 
-/** The A4 sheet: letterhead with the visit's branch, the child, the content, a signature space (Q14). */
+/** The printed sheet in the document's language: a prescription on A5, a school report on A4. */
 export function DocumentSheet({ doc }: { doc: PrintableDocument }) {
   const lang: Lang = doc.language === "EN" ? "en" : "ar";
+  return doc.kind === "PRESCRIPTION" ? (
+    <PrescriptionSheet doc={doc} lang={lang} />
+  ) : (
+    <ReportSheet doc={doc} lang={lang} />
+  );
+}
+
+/** The A4 report: letterhead with the visit's branch, the child, the text, a signature space (Q14). */
+function ReportSheet({ doc, lang }: { doc: PrintableDocument; lang: Lang }) {
   const tr = (key: Parameters<typeof translate>[1], vars?: Record<string, string | number>) =>
     translate(lang, key, vars);
   const name = lang === "en" && doc.child.nameEn ? doc.child.nameEn : doc.child.nameAr;
@@ -71,9 +81,7 @@ export function DocumentSheet({ doc }: { doc: PrintableDocument }) {
         <p className="text-sm text-text-muted">{lang === "en" ? doc.branch.addressEn : doc.branch.addressAr}</p>
       </header>
       <div className="flex flex-wrap justify-between gap-2">
-        <h1 className="text-2xl font-black">
-          {tr(doc.kind === "PRESCRIPTION" ? "visits.prescription" : "visits.schoolReport")}
-        </h1>
+        <h1 className="text-2xl font-black">{tr("visits.schoolReport")}</h1>
         <Pill>{tr("doc.issued", { date: formatDay(lang, doc.issuedOn), id: doc.id })}</Pill>
       </div>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
@@ -82,19 +90,6 @@ export function DocumentSheet({ doc }: { doc: PrintableDocument }) {
         <dt className="font-bold">{tr("doc.birth")}</dt>
         <dd>{formatDay(lang, doc.child.birthDate)}</dd>
       </dl>
-      {doc.items.length ? (
-        <ol className="grid gap-3">
-          {doc.items.map((item) => (
-            <li key={item.position} className="border-b border-surface-sunken pb-2">
-              <p className="font-extrabold" dir="ltr">
-                {item.position}. {item.tradeName} {item.strength}
-              </p>
-              {item.dose ? <p className="font-bold">{doseLineText(lang, item.dose)}</p> : null}
-              {item.instructions ? <p dir="auto">{item.instructions}</p> : null}
-            </li>
-          ))}
-        </ol>
-      ) : null}
       {doc.reportText ? <p className="whitespace-pre-line">{doc.reportText}</p> : null}
       {doc.notes ? <p className="whitespace-pre-line text-text-muted">{doc.notes}</p> : null}
       <footer className="mt-10 border-t-2 border-dashed border-border pt-2 text-sm">{tr("doc.signature")}</footer>

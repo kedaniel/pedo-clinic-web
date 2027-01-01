@@ -28,4 +28,28 @@ body {
   .no-print {
     display: none !important;
   }
+  /* Paper is white whatever the theme, and an A5 sheet uses the page margin alone. */
+  body {
+    background: var(--color-paper);
+  }
+  :has(.print-a5) {
+    display: block;
+    min-height: 0;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+/* A prescription prints on A5 whatever the printer's default is (visits.md 16). */
+@page prescription {
+  size: A5 portrait;
+  margin: 8mm;
+}
+/* On the body, not the sheet: a page name that starts lower down leaves an empty page before it. */
+body:has(.print-a5) {
+  page: prescription;
+}
+.print-a5 {
+  print-color-adjust: exact;
 }

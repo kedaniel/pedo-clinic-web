@@ -11,6 +11,7 @@ export type StaffRoute =
   | { name: "calls" }
   | { name: "register" }
   | { name: "my-expenses" }
+  | { name: "letterhead" }
   | { name: "finance"; tab: FinanceTab }
   | { name: "child"; id: number }
   | { name: "visit"; id: number }
@@ -25,7 +26,7 @@ const BY_ID = {
   bill: "bill",
   "vaccine-card": "vaccine-card",
 } as const;
-const PLAIN = ["children", "medicines", "vaccines", "desk", "calls", "register", "my-expenses"] as const;
+const PLAIN = ["children", "medicines", "vaccines", "desk", "calls", "register", "my-expenses", "letterhead"] as const;
 
 export function parseStaffRoute(hash: string): StaffRoute {
   const path = hash.replace(/^#\/?/, "").split("?")[0] ?? "";
