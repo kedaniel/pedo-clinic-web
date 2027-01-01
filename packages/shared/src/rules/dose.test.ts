@@ -12,11 +12,10 @@ const syrup: DoseMedicine = {
   maxSingleDoseMg: 500,
   maxDailyDoseMg: 2000,
 };
-const today = "2026-12-07";
-const recent = { grams: 12_300, on: "2026-11-20" };
+const weightGrams = 12_300;
 
 test("the per-kg dose is per day, divided by the times per day, rounded to 0.5 ml", () => {
-  const s = suggestDose({ medicine: syrup, weight: recent, today, timesPerDay: 4 });
+  const s = suggestDose({ medicine: syrup, weightGrams, timesPerDay: 4 });
   // 12.3 kg × 60 = 738 mg a day; ÷ 4 = 184.5 mg; 24 mg/ml → 7.69 ml → 7.5 ml = 180 mg.
   assert.deepEqual(s, {
     status: "SUGGESTED",
@@ -31,13 +30,19 @@ test("the per-kg dose is per day, divided by the times per day, rounded to 0.5 m
   });
 });
 
-test("no weight, or one older than 30 days, asks for today's weight", () => {
-  const at = (weight: { grams: number; on: string } | null) =>
-    suggestDose({ medicine: syrup, weight, today, timesPerDay: 3 }).status;
-  assert.equal(at(null), "NEEDS_TODAY_WEIGHT");
-  assert.equal(at({ grams: 12_300, on: "2026-11-06" }), "NEEDS_TODAY_WEIGHT");
-  assert.equal(at({ grams: 12_300, on: "2026-11-07" }), "SUGGESTED");
-  assert.equal(at({ grams: 12_300, on: "2026-12-08" }), "NEEDS_TODAY_WEIGHT");
+test("DR-76: 12 kg, 40 mg/kg/day, twice a day is 240 mg, 10 ml of a 120 mg in 5 ml syrup", () => {
+  const s = suggestDose({
+    medicine: { ...syrup, dosePerKgDayMg: 40 },
+    weightGrams: 12_000,
+    timesPerDay: 2,
+  });
+  assert.deepEqual(s.status === "SUGGESTED" && [s.doseMg, s.amount, s.unit], [240, 10, "ML"]);
+});
+
+test("no weight in this visit asks for it, except for a fixed dose", () => {
+  const at = (medicine: DoseMedicine) => suggestDose({ medicine, weightGrams: null, timesPerDay: 3 }).status;
+  assert.equal(at(syrup), "NEEDS_WEIGHT");
+  assert.equal(at({ ...syrup, form: "OTHER" }), "NO_RULE");
 });
 
 test("drops round to a whole drop, tablets to a half, suppositories to a whole one", () => {
@@ -55,18 +60,18 @@ test("drops round to a whole drop, tablets to a half, suppositories to a whole o
 
 test("a dose that rounds to nothing, or a medicine with no rule, is not suggested", () => {
   const supp = { ...syrup, form: "SUPPOSITORY" as const, strengthMg: 500, strengthMl: null };
-  const s = suggestDose({ medicine: supp, weight: { grams: 3_000, on: today }, today, timesPerDay: 4 });
+  const s = suggestDose({ medicine: supp, weightGrams: 3_000, timesPerDay: 4 });
   assert.equal(s.status, "TOO_SMALL");
   const other = { ...syrup, form: "OTHER" as const };
-  assert.equal(suggestDose({ medicine: other, weight: recent, today, timesPerDay: 1 }).status, "NO_RULE");
+  assert.equal(suggestDose({ medicine: other, weightGrams, timesPerDay: 1 }).status, "NO_RULE");
   const noRule = { ...syrup, dosePerKgDayMg: null };
-  assert.equal(suggestDose({ medicine: noRule, weight: recent, today, timesPerDay: 1 }).status, "NO_RULE");
+  assert.equal(suggestDose({ medicine: noRule, weightGrams, timesPerDay: 1 }).status, "NO_RULE");
   const noMl = { ...syrup, strengthMl: null };
-  assert.equal(suggestDose({ medicine: noMl, weight: recent, today, timesPerDay: 1 }).status, "NO_RULE");
+  assert.equal(suggestDose({ medicine: noMl, weightGrams, timesPerDay: 1 }).status, "NO_RULE");
 });
 
 test("going over a maximum warns on the rounded dose and never blocks", () => {
-  const s = suggestDose({ medicine: syrup, weight: { grams: 40_000, on: today }, today, timesPerDay: 4 });
+  const s = suggestDose({ medicine: syrup, weightGrams: 40_000, timesPerDay: 4 });
   assert.equal(s.status, "SUGGESTED");
   assert.deepEqual(s.status === "SUGGESTED" && [s.amount, s.doseMg, s.warnings], [
     25,

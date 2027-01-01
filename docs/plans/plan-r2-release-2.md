@@ -36,6 +36,7 @@ opened on top of each other (2026-12-30), so merge them in order. Only the open 
 
 ## Part 3: prescriptions
 
+- A dose is calculated only from the weight entered in the same visit (medicines.md 5, Dr. Samuel, 2027-01-01).
 - The calculated dose is filled in and must be confirmed (medicines.md 15); Send (visits.md 15); the A5 sheet and the
   screen where the doctor types what prints on it (visits.md 16).
 - Migration `20261230110000_document_sent_letterhead`: `Document.sentAt` (existing documents count as sent) and a

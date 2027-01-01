@@ -4,7 +4,7 @@
 import { DURATION_KINDS, doseLineText, doseUnitOf, type VisitDocuments } from "@pedo/shared";
 import { Button } from "../../design/button.tsx";
 import { Field, SelectField } from "../../design/field.tsx";
-import { formatDay, useLang } from "../../i18n/i18n.ts";
+import { useLang } from "../../i18n/i18n.ts";
 import { MedicinePicker } from "./rx-picker.tsx";
 import {
   doseLineOf,
@@ -22,7 +22,7 @@ import {
 type Change = (l: Line) => void;
 
 function Calculation({ line, ctx, onChange }: { line: Line; ctx: VisitDocuments; onChange: Change }) {
-  const { lang, t } = useLang();
+  const { t } = useLang();
   const m = line.medicine!;
   if (m.form === "OTHER")
     return (
@@ -33,7 +33,7 @@ function Calculation({ line, ctx, onChange }: { line: Line; ctx: VisitDocuments;
     );
   const s = suggestionOf(line, ctx);
   if (!s || s.status === "NO_RULE") return <p className="text-sm text-text-muted">{t("doc.noRule")}</p>;
-  if (s.status === "NEEDS_TODAY_WEIGHT")
+  if (s.status === "NEEDS_WEIGHT")
     return (
       <p className="rounded-card bg-attention px-3 py-2 text-sm font-bold text-on-attention">{t("doc.needWeight")}</p>
     );
@@ -45,7 +45,6 @@ function Calculation({ line, ctx, onChange }: { line: Line; ctx: VisitDocuments;
     day: s.dayMg,
     times: line.timesPerDay,
     exact: s.exactMg,
-    on: formatDay(lang, ctx.weight!.on),
   };
   return (
     <div className="grid gap-2 rounded-card bg-surface-sunken px-3 py-2 text-sm">

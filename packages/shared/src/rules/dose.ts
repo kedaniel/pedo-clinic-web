@@ -1,9 +1,5 @@
 // Weight-based dose suggestion (docs/rules/medicines.md 3, 5, 6, 10, 11). The app suggests; the doctor confirms.
 // Over a maximum or an allergy match is a warning he acknowledges, never a block (DECISIONS.md 15).
-import { daysBetween } from "./days.ts";
-
-/** A weight older than this many days is never used for a dose. */
-const WEIGHT_MAX_AGE_DAYS = 30;
 
 type MedicineForm = "SYRUP" | "DROPS" | "TABLET" | "SUPPOSITORY" | "OTHER";
 export type DoseUnit = "ML" | "DROP" | "TABLET" | "SUPPOSITORY";
@@ -21,9 +17,8 @@ export type DoseMedicine = {
 
 type DoseInput = {
   medicine: DoseMedicine;
-  /** The child's last recorded weight and the day it was taken, or null if none. */
-  weight: { grams: number; on: string } | null;
-  today: string;
+  /** The weight entered in this same visit, or null: a dose never comes from an earlier weight (medicines.md 5). */
+  weightGrams: number | null;
   timesPerDay: number;
 };
 
@@ -31,7 +26,7 @@ type DoseWarning = "OVER_MAX_SINGLE" | "OVER_MAX_DAILY";
 
 export type DoseSuggestion =
   | { status: "NO_RULE" }
-  | { status: "NEEDS_TODAY_WEIGHT" }
+  | { status: "NEEDS_WEIGHT" }
   | { status: "TOO_SMALL"; exactMg: number }
   | {
       status: "SUGGESTED";
@@ -93,13 +88,11 @@ export function amountOfMg(m: DoseMedicine, mg: number): number | null {
 }
 
 export function suggestDose(input: DoseInput): DoseSuggestion {
-  const { medicine: m, weight, today, timesPerDay } = input;
+  const { medicine: m, weightGrams, timesPerDay } = input;
   const unit = doseUnitOf(m.form);
   if (!unit || m.dosePerKgDayMg === null || mgPerUnit(m) === null) return { status: "NO_RULE" };
-  if (!weight) return { status: "NEEDS_TODAY_WEIGHT" };
-  const age = daysBetween(weight.on, today);
-  if (age < 0 || age > WEIGHT_MAX_AGE_DAYS) return { status: "NEEDS_TODAY_WEIGHT" };
-  const kg = weight.grams / 1000;
+  if (!weightGrams) return { status: "NEEDS_WEIGHT" };
+  const kg = weightGrams / 1000;
   const dayMg = round1(kg * m.dosePerKgDayMg);
   const exactMg = round1(dayMg / timesPerDay);
   const amount = amountOfMg(m, exactMg)!;

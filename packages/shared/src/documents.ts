@@ -38,8 +38,8 @@ export const visitDocumentsSchema = z.object({
   defaultLanguage: language,
   /** The child's medicine allergies, so the prescription form warns on the same medicine or group. */
   medicineAllergies: z.array(z.object({ medicineId: z.number(), group: z.string() })),
-  /** Today's weight on this visit, or the last one before it, for the dose suggestion (medicines.md 5). */
-  weight: z.object({ grams: z.number(), on: day }).nullable(),
+  /** The weight entered in this visit, the only one a dose is calculated from; null until then (medicines.md 5). */
+  weightGrams: z.number().nullable(),
   today: day,
   documents: z.array(
     z.object({
