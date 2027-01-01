@@ -58,7 +58,7 @@ test("a garbage bearer token is refused before any database read", async () => {
 const EXPECTED: Record<string, string> = {
   // Roles in order: DOCTOR RECEPTIONIST GUARDIAN
   "child.read": "x x x",
-  "child.register": ". x .",
+  "child.register": "x x .",
   "child.editProfile": "x . .",
   "guardian.invite": ". x .",
   "guardian.sendResetCode": ". x .",
@@ -68,7 +68,7 @@ const EXPECTED: Record<string, string> = {
   "medical.write": "x . .",
   "growth.read": "x . x",
   "foods.tick": ". . x",
-  "visit.open": ". x .",
+  "visit.open": "x x .",
   "visit.readClinical": "x . .",
   "visit.writeClinical": "x . .",
   "visit.readShared": ". . x",

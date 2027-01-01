@@ -47,6 +47,7 @@ const ROLES = {
       "queue",
       "children",
       "children/1",
+      "register",
       "visits/{visit}",
       "vaccine-card/1",
       "medicines",

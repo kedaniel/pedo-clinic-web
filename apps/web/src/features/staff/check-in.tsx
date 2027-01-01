@@ -1,6 +1,7 @@
 // Checks a child in (plan C2, visits.md 1-2): the branch where the visit happens (the child's own by default)
-// the visit type and the reason (visits.md 10). The visit then shows in the doctor's queue and at the desk.
-import { VISIT_REASONS, type ChildProfile } from "@pedo/shared";
+// the visit type and the reason (visits.md 10). The visit then shows in the doctor's queue and at the desk. The
+// doctor and the receptionist both do it (DR-71); a child already checked in today gets a note instead of the form.
+import { can, VISIT_REASONS, type ChildProfile, type Role } from "@pedo/shared";
 import { useState } from "react";
 import { Button, ButtonLink } from "../../design/button.tsx";
 import { Card } from "../../design/card.tsx";
@@ -108,19 +109,30 @@ function CheckInForm({ child, checkIn }: { child: ChildProfile; checkIn: ReturnT
   );
 }
 
-export function CheckInCard({ child }: { child: ChildProfile }) {
+/** Where the visit is found after check-in: the doctor opens it, the receptionist goes back to the desk. */
+function VisitLink({ visitId, role }: { visitId: number; role: Role }) {
+  const { t } = useLang();
+  const doctor = can(role, "visit.readClinical");
+  return (
+    <ButtonLink href={staffHref(doctor ? { name: "visit", id: visitId } : { name: "desk" })} variant="secondary">
+      {t(doctor ? "visit.open" : "desk.title")}
+    </ButtonLink>
+  );
+}
+
+export function CheckInCard({ child, role }: { child: ChildProfile; role: Role }) {
   const { t } = useLang();
   const checkIn = useCheckIn();
+  const today = useDesk().data?.visits.find((v) => v.child.id === child.id);
+  const visitId = checkIn.data?.id ?? today?.id;
   return (
     <Card title={t("desk.checkIn")}>
-      {checkIn.isSuccess ? (
+      {visitId ? (
         <div className="grid gap-2">
           <p role="status" className="font-bold">
-            {t("desk.checkedIn")}
+            {t(checkIn.isSuccess ? "desk.checkedIn" : "desk.already")}
           </p>
-          <ButtonLink href={staffHref({ name: "desk" })} variant="secondary">
-            {t("desk.title")}
-          </ButtonLink>
+          <VisitLink visitId={visitId} role={role} />
         </div>
       ) : (
         <CheckInForm child={child} checkIn={checkIn} />

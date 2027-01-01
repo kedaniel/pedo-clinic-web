@@ -1,5 +1,6 @@
 // Contracts for the doctor's visit screen (plan B2, docs/rules/visits.md 3-5, finance.md 1).
 import { z } from "zod";
+import { doseLineSchema } from "./rx-text.ts";
 
 const day = z.iso.date();
 const instant = z.iso.datetime();
@@ -37,6 +38,11 @@ export const visitDetailSchema = z.object({
   heightMm: z.number().nullable(),
   headMm: z.number().nullable(),
   followUpOn: day.nullable(),
+  /** As written within 24 hours; later fixes are corrections, oldest first (visits.md 14). */
+  diagnosis: z.string().nullable(),
+  diagnosisCorrections: z.array(
+    z.object({ id: z.number(), body: z.string(), createdAt: instant, author: z.string().nullable() }),
+  ),
   branch: named,
   visitType: named,
   childId: z.number(),
@@ -56,9 +62,26 @@ export const childVisitsSchema = z.object({
       kind: kind.nullable(),
       branch: named,
       comments: z.number(),
+      /** The current diagnosis: the last correction, or the one written at the visit. */
+      diagnosis: z.string().nullable(),
+      diagnosisCorrected: z.boolean(),
+      /** From prescriptions that were not replaced; dose is null on lines from before 2026-12-12. */
+      medicines: z.array(
+        z.object({
+          id: z.number(),
+          tradeName: z.string(),
+          strength: z.string(),
+          dose: doseLineSchema.nullable(),
+          instructions: z.string(),
+        }),
+      ),
     }),
   ),
 });
+
+const diagnosis = z.string().trim().min(1).max(500);
+
+export const correctDiagnosisRequestSchema = z.object({ body: diagnosis });
 
 export const updateVisitRequestSchema = z
   .object({
@@ -69,6 +92,7 @@ export const updateVisitRequestSchema = z
     heightMm: z.number().int().min(300).max(2200).optional(),
     headMm: z.number().int().min(250).max(650).optional(),
     followUpOn: day.nullable().optional(),
+    diagnosis: diagnosis.nullable().optional(),
   })
   .refine((v) => Object.keys(v).length > 0, "Nothing to change.");
 

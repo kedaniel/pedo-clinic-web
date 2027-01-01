@@ -1,5 +1,6 @@
-// Registers a child (plan C1, roles.md 2-4): Arabic name (English optional), birth date, sex, branch and an
-// avatar with a colour (ui.md 2, 9). Then the profile opens to invite the guardians.
+// Registers a child, by the doctor or the receptionist (DR-72; plan C1, roles.md 2-4): Arabic name (English
+// optional), birth date, sex, branch and an avatar with a colour (ui.md 2, 9). Then the profile opens, where the
+// receptionist invites the guardians.
 import { AVATARS, CHILD_COLOURS, type RegisterChildRequest } from "@pedo/shared";
 import { useState, type FormEvent } from "react";
 import { Avatar } from "../../design/art.tsx";
@@ -11,6 +12,7 @@ import { useDesk, useRegisterChild } from "../../hooks/use-reception.ts";
 import { useLang } from "../../i18n/i18n.ts";
 import { Page } from "../guardian/parts.tsx";
 import { localToday } from "./finance-models.ts";
+import { birthDateIssue } from "./reception-models.ts";
 import { staffHref } from "./routes.ts";
 
 type Draft = Omit<RegisterChildRequest, "nameEn" | "branchId"> & { nameEn: string; branchId: number };
@@ -88,9 +90,13 @@ function RegisterForm({ branches }: { branches: Branch[] }) {
   const register = useRegisterChild();
   const [draft, setDraft] = useState<Draft>(() => emptyDraft(branches));
   const set = (d: Partial<Draft>) => setDraft((old) => ({ ...old, ...d }));
-  const ready = draft.nameAr.trim() !== "" && draft.birthDate !== "" && draft.branchId > 0;
+  const [tried, setTried] = useState(false);
+  const noName = draft.nameAr.trim() === "";
+  const birth = birthDateIssue(draft.birthDate, localToday());
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    setTried(true);
+    if (noName || birth) return;
     const body = { ...draft, nameEn: draft.nameEn.trim() || null };
     register.mutate(body, { onSuccess: ({ id }) => window.location.assign(staffHref({ name: "child", id })) });
   };
@@ -102,6 +108,7 @@ function RegisterForm({ branches }: { branches: Branch[] }) {
         maxLength={80}
         value={draft.nameAr}
         onChange={(e) => set({ nameAr: e.target.value })}
+        error={tried && noName ? t("reg.needName") : null}
       />
       <Field
         label={t("reg.nameEn")}
@@ -115,10 +122,11 @@ function RegisterForm({ branches }: { branches: Branch[] }) {
         max={localToday()}
         value={draft.birthDate}
         onChange={(day) => set({ birthDate: day })}
+        error={birth === "FUTURE" || (tried && birth) ? t(`reg.birth${birth}`) : null}
       />
       <Pickers draft={draft} set={set} branches={branches} />
       <AvatarPicker draft={draft} set={set} />
-      <Button type="submit" pending={register.isPending} disabled={!ready}>
+      <Button type="submit" pending={register.isPending}>
         {t("reg.save")}
       </Button>
       {register.isError ? <p role="alert">{t("common.error")}</p> : null}

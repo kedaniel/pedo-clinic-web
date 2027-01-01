@@ -1,6 +1,6 @@
 // The staff Children page (plan B1, C1; Karen 2026-12-11): children seen today and recently at the top, then every
 // child A to Z, each a link to the profile. The search box narrows the list by name or a guardian's mobile number.
-// Rows show name, age and branch only, for the doctor and the receptionist alike. The receptionist also registers.
+// Rows show name, age and branch only, for the doctor and the receptionist alike. Both register.
 import { can, type ChildDirectory, type Role } from "@pedo/shared";
 import { useState } from "react";
 import { Button, ButtonLink } from "../../design/button.tsx";

@@ -8,7 +8,15 @@ const W = 480;
 const H = 330;
 const PAD = { left: 40, right: 30, top: 12, bottom: 34 };
 
-type Props = { growth: Growth; indicator: GrowthIndicator; today: string; labelled: boolean; label: string };
+type Props = {
+  growth: Growth;
+  indicator: GrowthIndicator;
+  today: string;
+  labelled: boolean;
+  label: string;
+  /** The visit's day: its point is drawn bigger with a ring (DR-74). */
+  markOn?: string;
+};
 
 function pathOf(points: [number, number][], x: (d: number) => number, y: (v: number) => number): string {
   return points.map(([d, v], i) => `${i ? "L" : "M"}${x(d).toFixed(1)} ${y(v).toFixed(1)}`).join("");
@@ -37,12 +45,13 @@ function Axes({ from, to, min, max, x, y }: Scale & { from: number; to: number; 
   );
 }
 
-export function GrowthChart({ growth, indicator, today, labelled, label }: Props) {
+export function GrowthChart({ growth, indicator, today, labelled, label, markOn }: Props) {
   const [from, to] = windowFor(indicator, ageInDays(growth.birthDate, today));
   const lines = PERCENTILE_LINES.map((l) => ({ ...l, points: curveOf(indicator, growth.sex, l.z, from, to, 80) }));
   const mine = pointsOf(growth, indicator).filter(([d]) => d >= from && d <= to);
   const values = [...lines.flatMap((l) => l.points.map(([, v]) => v)), ...mine.map(([, v]) => v)];
   const [min, max] = [Math.min(...values) * 0.97, Math.max(...values) * 1.02];
+  const marked = markOn ? ageInDays(growth.birthDate, markOn) : null;
   const x = (d: number) => PAD.left + ((d - from) / (to - from)) * (W - PAD.left - PAD.right);
   const y = (v: number) => H - PAD.bottom - ((v - min) / (max - min)) * (H - PAD.top - PAD.bottom);
   const low = lines[0]?.points ?? [];
@@ -73,7 +82,14 @@ export function GrowthChart({ growth, indicator, today, labelled, label }: Props
       )}
       <path d={pathOf(mine, x, y)} fill="none" className="stroke-primary" strokeWidth={2.5} />
       {mine.map(([d, v]) => (
-        <circle key={d} cx={x(d)} cy={y(v)} r={5} className="fill-primary stroke-surface" strokeWidth={2} />
+        <circle
+          key={d}
+          cx={x(d)}
+          cy={y(v)}
+          r={d === marked ? 8 : 5}
+          className={d === marked ? "fill-butter stroke-primary" : "fill-primary stroke-surface"}
+          strokeWidth={d === marked ? 3 : 2}
+        />
       ))}
     </svg>
   );

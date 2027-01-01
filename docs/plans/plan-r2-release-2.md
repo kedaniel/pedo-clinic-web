@@ -1,7 +1,8 @@
 # Plan R2: Release 2, doctor and finance
 
-Karen's requirements of 2026-12-30 (DR-71 to DR-92). Dr. Samuel is still reviewing them, so his answers may change parts 2 to 5. One pull request per part, bug fixes first; each part is tested
-and merged by Karen before the next one's pull request.
+Karen's requirements of 2026-12-30 (DR-71 to DR-92). Dr. Samuel is still reviewing them, so his answers may change
+parts 2 to 6. One pull request per part, bug fixes first. For this release Karen asked for the pull requests to be
+opened on top of each other (2026-12-30), so merge them in order. Only the open points in the last column wait.
 
 | Part | What                                                                             | Requirements                 | Waits for                                     |
 | ---- | -------------------------------------------------------------------------------- | ---------------------------- | --------------------------------------------- |
@@ -26,7 +27,16 @@ and merged by Karen before the next one's pull request.
 - The follow-up date stays optional, and its label now says so (visits.md 13).
 - No migration, no new dependency.
 
+## Part 2: the visit
+
+- The doctor registers a child (roles.md 2) and checks one in; a child already checked in today gets a note and a
+  link to the visit instead of the form. Desk (bills) stays with the receptionist.
+- BMI, today's point on the chart (growth.md 4), the diagnosis with corrections and the fuller history (visits.md 14).
+- Migration `20261230100000_visit_diagnosis`: a nullable `Visit.diagnosis` and a new table `DiagnosisCorrection`.
+
 ## Checked by
 
 - `apps/web/src/design/date-field-model.test.ts`, `apps/web/src/features/staff/rx-models.test.ts`
 - `apps/backend/tests/integration/doctor-medicines.test.ts` (the picker), `doctor-visits.test.ts` (follow-up rules)
+- `apps/backend/tests/integration/reception.test.ts` (the doctor registers and checks in), `doctor-visits.test.ts`
+  (diagnosis lock, corrections, history)

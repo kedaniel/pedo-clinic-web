@@ -13,7 +13,8 @@ const G = "GUARDIAN";
 export const CAPABILITIES = {
   /** Find a child and see name, age, branch and guardians. Guardians: own children only. */
   "child.read": [D, R, G],
-  "child.register": [R],
+  /** The doctor registers and checks in too; only the receptionist invites (roles.md 2; Karen, 2026-12-30). */
+  "child.register": [D, R],
   "child.editProfile": [D],
   "guardian.invite": [R],
   "guardian.sendResetCode": [R],
@@ -26,7 +27,7 @@ export const CAPABILITIES = {
   /** Growth chart: the doctor sees percentiles, guardians see curves only (growth.md). */
   "growth.read": [D, G],
   "foods.tick": [G],
-  "visit.open": [R],
+  "visit.open": [D, R],
   "visit.readClinical": [D],
   "visit.writeClinical": [D],
   /** Shared comments and final documents of a guardian's own children. */

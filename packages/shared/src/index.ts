@@ -61,6 +61,7 @@ export type { AddAllergyRequest, ChildDirectory, Queue, RecentChildren } from ".
 export {
   addCommentRequestSchema,
   childVisitsSchema,
+  correctDiagnosisRequestSchema,
   EDIT_WINDOW_HOURS,
   editCommentRequestSchema,
   updateVisitRequestSchema,

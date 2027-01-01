@@ -38,6 +38,11 @@ export function useVisitEdit(visitId: number, childId: number) {
       mutationFn: (body: UpdateVisitRequest) => apiSend(z.undefined(), "PATCH", `/visits/${visitId}`, body),
       onSettled: () => void refresh(),
     }),
+    correctDiagnosis: useMutation({
+      mutationFn: (body: string) =>
+        apiSend(z.object({ id: z.number() }), "POST", `/visits/${visitId}/diagnosis-corrections`, { body }),
+      onSuccess: () => void refresh(),
+    }),
     addComment: useMutation({
       mutationFn: (body: AddCommentRequest) =>
         apiSend(z.object({ id: z.number() }), "POST", `/visits/${visitId}/comments`, body),
@@ -71,13 +76,16 @@ export function useVisitDocuments(visitId: number) {
 }
 
 /** Saves a new document (or a replacement) or edits one inside its 24 hours. */
-export function useSaveDocument(visitId: number) {
+export function useSaveDocument(visitId: number, childId: number) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: ({ id, body }: { id: number | null; body: DocumentRequest }) =>
       id
         ? apiSend(z.undefined(), "PUT", `/documents/${id}`, body)
         : apiSend(z.object({ id: z.number() }), "POST", `/visits/${visitId}/documents`, body),
-    onSuccess: () => void client.invalidateQueries({ queryKey: queryKeys.visitDocuments(visitId) }),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: queryKeys.visitDocuments(visitId) });
+      await client.invalidateQueries({ queryKey: queryKeys.childVisits(childId) });
+    },
   });
 }

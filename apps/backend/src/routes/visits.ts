@@ -3,6 +3,7 @@
 import { Router } from "express";
 import {
   addCommentRequestSchema,
+  correctDiagnosisRequestSchema,
   editCommentRequestSchema,
   updateVisitRequestSchema,
   type ChildVisits,
@@ -14,7 +15,7 @@ import { idParam, notFound, parseOr400 } from "../lib/http/helpers.ts";
 import { noContent, ok } from "../lib/http/respond.ts";
 import { requireCapability } from "../lib/permissions/gates.ts";
 import { findVisitDetail, listChildVisits } from "../lib/queries/visits.ts";
-import { addComment, callIn, editComment, finishVisit, updateVisit } from "../lib/visits/edit.ts";
+import { addComment, callIn, correctDiagnosis, editComment, finishVisit, updateVisit } from "../lib/visits/edit.ts";
 
 export const visitsRouter = Router();
 
@@ -33,6 +34,15 @@ visitsRouter.patch("/visits/:id", ...requireCapability("visit.writeClinical"), a
   await updateVisit(idParam(req), parseOr400(updateVisitRequestSchema, req.body), new Date());
   noContent(res);
 });
+
+visitsRouter.post(
+  "/visits/:id/diagnosis-corrections",
+  ...requireCapability("visit.writeClinical"),
+  async (req, res) => {
+    const { body } = parseOr400(correctDiagnosisRequestSchema, req.body);
+    ok(res, { id: await correctDiagnosis(authOf(res).userId, idParam(req), body, new Date()) }, 201);
+  },
+);
 
 /** The doctor calls the child in from the queue: waiting becomes in room (visits.md 10). Repeating is harmless. */
 visitsRouter.post("/visits/:id/call-in", ...requireCapability("visit.writeClinical"), async (req, res) => {

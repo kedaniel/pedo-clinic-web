@@ -115,8 +115,69 @@ test("comments: edit keeps revisions, share one way, lock after 24 hours, then c
   );
 });
 
+const history = async () =>
+  childVisitsSchema
+    .parse(data(await as("doctor").get(`/children/${ids.Ali}/visits`)))
+    .visits.find((v) => v.id === visitId)!;
+
+test("the diagnosis is saved, cleared and kept from the desk and the family (DR-80)", async () => {
+  const me = as("doctor");
+  assert.equal((await me.patch(`/visits/${visitId}`, { diagnosis: "  Acute otitis media " })).status, 204);
+  assert.equal((await detail()).diagnosis, "Acute otitis media");
+  assert.equal((await me.patch(`/visits/${visitId}`, { diagnosis: "x".repeat(501) })).status, 400);
+  assert.equal((await as("reception").patch(`/visits/${visitId}`, { diagnosis: "x" })).status, 403);
+  const early = await me.post(`/visits/${visitId}/diagnosis-corrections`, { body: "x" });
+  assert.equal(early.status, 409, "still editable");
+  for (const [who, path] of [
+    ["reception", "/desk"],
+    ["reception", `/children/${ids.Ali}`],
+    ["mona", `/children/${ids.Ali}`],
+    ["mona", `/children/${ids.Ali}/shared-visits`],
+  ] as const) {
+    const res = await as(who).get(path);
+    assert.equal(res.status, 200, path);
+    assert.ok(!JSON.stringify(res.body).includes("otitis"), `${who} ${path}`);
+  }
+  assert.equal((await as("reception").get(`/children/${ids.Ali}/visits`)).status, 403);
+});
+
+test("the history shows the diagnosis and only the medicines that were not replaced (DR-81)", async () => {
+  const med = await db().medicine.findFirstOrThrow({ where: { tradeName: "Demo-Amox" } });
+  const authorId = (await db().user.findUniqueOrThrow({ where: { email: "d@example.test" } })).id;
+  const doc = (doseAmount: number, replacesId?: number) =>
+    db().document.create({
+      data: {
+        ...{ visitId, authorId, kind: "PRESCRIPTION" as const, language: "AR" as const, replacesId },
+        items: {
+          create: [
+            {
+              ...{ position: 1, medicineId: med.id, doseMg: 250, doseAmount, doseUnit: "ML" as const },
+              ...{ dosesPerDay: 2, durationKind: "DAYS" as const, durationDays: 7, instructions: "" },
+            },
+          ],
+        },
+      },
+    });
+  const old = await doc(5);
+  await doc(6, old.id);
+  const v = await history();
+  assert.deepEqual([v.diagnosis, v.diagnosisCorrected], ["Acute otitis media", false]);
+  assert.deepEqual(
+    v.medicines.map((m) => [m.tradeName, m.dose?.amount, m.dose?.timesPerDay]),
+    [["Demo-Amox", 6, 2]],
+  );
+});
+
 test("a visit is locked 24 hours after it opened", async () => {
   await db().visit.update({ where: { id: visitId }, data: { openedAt: hoursAgo(25) } });
   assert.equal((await as("doctor").patch(`/visits/${visitId}`, { weightGrams: 9500 })).status, 409);
   assert.equal((await detail()).editable, false);
+  assert.equal((await as("doctor").patch(`/visits/${visitId}`, { diagnosis: "Late" })).status, 409);
+  const fix = { body: "Viral ear infection" };
+  assert.equal((await as("reception").post(`/visits/${visitId}/diagnosis-corrections`, fix)).status, 403);
+  assert.equal((await as("doctor").post(`/visits/${visitId}/diagnosis-corrections`, fix)).status, 201);
+  const v = await detail();
+  assert.deepEqual([v.diagnosis, v.diagnosisCorrections[0]?.body], ["Acute otitis media", "Viral ear infection"]);
+  const h = await history();
+  assert.deepEqual([h.diagnosis, h.diagnosisCorrected], ["Viral ear infection", true]);
 });

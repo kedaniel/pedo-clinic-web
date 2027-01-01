@@ -1,7 +1,7 @@
 // Today's measurements at a visit: weight for dosing (medicines.md 5) and the growth chart, length or height and
 // head circumference for the chart (growth.md 1). One row at the top of the visit (Karen, 2026-12-11); one Save
 // sends only what changed.
-import type { UpdateVisitRequest, VisitDetail } from "@pedo/shared";
+import { bmiOf, type UpdateVisitRequest, type VisitDetail } from "@pedo/shared";
 import { useState, type FormEvent } from "react";
 import { Button } from "../../design/button.tsx";
 import { Field } from "../../design/field.tsx";
@@ -23,6 +23,16 @@ function changesOf(visit: VisitDetail, typed: Typed): UpdateVisitRequest {
   if (heightMm && heightMm !== visit.heightMm) changes.heightMm = heightMm;
   if (headMm && headMm !== visit.headMm) changes.headMm = headMm;
   return changes;
+}
+
+/** BMI from the saved weight and length, or which of the two is still needed (DR-73). */
+function Bmi({ visit }: { visit: VisitDetail }) {
+  const { t } = useLang();
+  const { weightGrams, heightMm } = visit;
+  if (weightGrams && heightMm)
+    return <p className="font-extrabold">{t("visit.bmi", { bmi: bmiOf(weightGrams, heightMm).toFixed(1) })}</p>;
+  const need = weightGrams ? "visit.bmiNeedsHeight" : heightMm ? "visit.bmiNeedsWeight" : "visit.bmiNeedsBoth";
+  return <p className="text-sm text-text-muted">{t(need)}</p>;
 }
 
 export function MeasurementsForm({ visit }: { visit: VisitDetail }) {
@@ -63,6 +73,8 @@ export function MeasurementsForm({ visit }: { visit: VisitDetail }) {
           </Button>
         ) : null}
       </div>
+      {update.isError ? <p role="alert">{t("common.error")}</p> : null}
+      <Bmi visit={visit} />
       <p className="text-sm text-text-muted">
         {last
           ? t("visit.lastWeight", { kg: kgOf(last.grams), day: formatDay(lang, last.on) })
