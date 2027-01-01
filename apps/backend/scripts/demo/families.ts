@@ -58,6 +58,11 @@ export async function measuresOf(tx: Tx, childId: number, on: string) {
   return { heightMm: mm(growthValueAt("height", c.sex, age, 0.4)), headMm: mm(growthValueAt("head", c.sex, age, 0.2)) };
 }
 
+const feeLine = (kind: VisitSeed["kind"], fee: number) =>
+  kind === "FOLLOW_UP"
+    ? ({ kind: "FOLLOW_UP_FEE", amountPiastres: 0 } as const)
+    : ({ kind: "VISIT_FEE", amountPiastres: fee } as const);
+
 /** A visit with a bill: the visit fee (0 for a free follow-up) plus a line per vaccine dose given. */
 async function visit(
   ctx: Ctx,
@@ -84,8 +89,7 @@ async function visit(
   const bill = await tx.bill.create({
     data: { visitId: row.id, collectedAt: at(v.on, "10:15"), collectedById: staff.receptionistId },
   });
-  const feeAmount = v.kind === "FOLLOW_UP" ? 0 : fee.amountPiastres;
-  await tx.billLine.create({ data: { billId: bill.id, kind: "VISIT_FEE", amountPiastres: feeAmount } });
+  await tx.billLine.create({ data: { billId: bill.id, ...feeLine(v.kind, fee.amountPiastres) } });
   for (const d of vaccines) {
     const productId = cat.vaccines[d.product]!;
     const dose = await tx.vaccineDose.create({

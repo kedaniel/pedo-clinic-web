@@ -7,9 +7,11 @@ const id = z.number().int().positive();
 const name = z.string().trim().min(1).max(80);
 const branchSchema = z.object({ id: z.number(), nameAr: z.string(), nameEn: z.string() });
 
-/** Every price the doctor sets: visit fees per type per branch, private vaccine prices, the government fee. */
+/** Every price the doctor sets: visit fees per type per branch, the follow-up fee per branch, private vaccine prices, the government fee. */
 export const pricesSchema = z.object({
-  branches: z.array(branchSchema.extend({ governmentVaccineFeePiastres: z.number() })),
+  branches: z.array(
+    branchSchema.extend({ governmentVaccineFeePiastres: z.number(), followUpFeePiastres: z.number().nullable() }),
+  ),
   visitTypes: z.array(z.object({ id: z.number(), nameAr: z.string(), nameEn: z.string() })),
   products: z.array(z.object({ id: z.number(), name: z.string(), programme: z.enum(["GOVERNMENT", "PRIVATE"]) })),
   visitFees: z.array(z.object({ branchId: z.number(), visitTypeId: z.number(), amountPiastres: z.number() })),
@@ -20,6 +22,8 @@ export const pricesSchema = z.object({
 export const pricesRequestSchema = z.object({
   visitFees: z.array(z.object({ branchId: id, visitTypeId: id, amountPiastres: money.nullable() })).max(200),
   vaccinePrices: z.array(z.object({ branchId: id, productId: id, amountPiastres: money.nullable() })).max(500),
+  /** Null: not set, so a paid follow-up is charged the visit fee (finance.md 8). */
+  followUpFees: z.array(z.object({ branchId: id, amountPiastres: money.nullable() })).max(20),
   governmentFees: z.array(z.object({ branchId: id, amountPiastres: money })).max(20),
 });
 
@@ -55,7 +59,10 @@ export const expenseListSchema = z.object({
 
 const totalsSchema = z.object({
   bills: z.number(),
+  /** Visit fees and follow-up fees together, then each apart (finance.md 9). */
+  visitsPiastres: z.number(),
   feesPiastres: z.number(),
+  followUpsPiastres: z.number(),
   vaccinesPiastres: z.number(),
   discountsPiastres: z.number(),
   incomePiastres: z.number(),

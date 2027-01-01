@@ -5,7 +5,9 @@ import { cell, financeCsv } from "./finance-csv.ts";
 
 const totals = {
   bills: 2,
+  visitsPiastres: 100000,
   feesPiastres: 100000,
+  followUpsPiastres: 0,
   vaccinesPiastres: 0,
   discountsPiastres: 5000,
   incomePiastres: 95000,

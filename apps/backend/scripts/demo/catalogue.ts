@@ -72,7 +72,7 @@ async function branchesAndPrices(tx: Tx) {
   for (const [i, b] of BRANCHES.entries()) {
     const address = { addressEn: `${b.nameEn} branch, demo address`, addressAr: `فرع ${b.nameAr}، عنوان تجريبي` };
     const row = await tx.branch.create({
-      data: { ...b, ...address, governmentVaccineFeePiastres: (50 + i * 10) * EGP },
+      data: { ...b, ...address, governmentVaccineFeePiastres: (50 + i * 10) * EGP, followUpFeePiastres: 300 * EGP },
     });
     branches[b.code] = row.id;
   }

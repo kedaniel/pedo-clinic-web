@@ -13,8 +13,10 @@ export const finEn = {
   "fin.line": "Line",
   "fin.total": "All branches",
   "fin.bills": "Bills collected",
+  "fin.visits": "Visits",
   "fin.fees": "Visit fees",
-  "fin.vaccines": "Vaccines",
+  "fin.followUps": "Follow-up fees",
+  "fin.vaccines": "Vaccine fees",
   "fin.discounts": "Discounts",
   "fin.income": "Income",
   "fin.expensesTotal": "Expenses",
@@ -38,6 +40,9 @@ export const finEn = {
   "fin.addCategory": "Add category",
   "fin.visitFees": "Visit fees",
   "fin.poundsHint": "In pounds. Leave a box empty if the branch does not offer that visit type.",
+  "fin.followUpFee": "Follow-up fee",
+  "fin.followUpHint":
+    "Charged for a paid follow-up, whatever the visit type. A box left empty charges the visit fee. Bills already collected do not change.",
   "fin.vaccinePrices": "Vaccine prices",
   "fin.vaccineHint":
     "Private vaccines cost their price; government-programme vaccines are charged the service fee only. Leave a price empty if the branch does not stock it.",
@@ -69,8 +74,10 @@ export const finAr: Record<keyof typeof finEn, string> = {
   "fin.line": "البند",
   "fin.total": "كل الفروع",
   "fin.bills": "الفواتير المحصّلة",
+  "fin.visits": "الزيارات",
   "fin.fees": "رسوم الكشف",
-  "fin.vaccines": "التطعيمات",
+  "fin.followUps": "رسوم المتابعة",
+  "fin.vaccines": "رسوم التطعيمات",
   "fin.discounts": "الخصومات",
   "fin.income": "الإيراد",
   "fin.expensesTotal": "المصروفات",
@@ -94,6 +101,9 @@ export const finAr: Record<keyof typeof finEn, string> = {
   "fin.addCategory": "إضافة البند",
   "fin.visitFees": "رسوم الكشف",
   "fin.poundsHint": "بالجنيه. اترك الخانة فارغة إذا كان الفرع لا يقدم هذا النوع.",
+  "fin.followUpFee": "رسوم المتابعة",
+  "fin.followUpHint":
+    "تُحصّل للمتابعة المدفوعة أيًا كان نوع الكشف. إذا تُركت الخانة فارغة تُحصّل رسوم الكشف. الفواتير المحصّلة لا تتغير.",
   "fin.vaccinePrices": "أسعار التطعيمات",
   "fin.vaccineHint":
     "التطعيم الخاص بسعره؛ تطعيمات البرنامج الحكومي برسوم الخدمة فقط. اترك السعر فارغًا إذا كان الفرع لا يوفره.",

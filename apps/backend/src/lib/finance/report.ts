@@ -2,14 +2,18 @@
 // Income is what the receptionist collected (bill lines minus the discount), dated by collection; expenses are
 // dated by the day spent. Discounts are listed with their reasons (finance.md 4).
 import type { FinanceReport } from "@pedo/shared";
+import type { BillLineKind } from "../../generated/prisma/enums.ts";
 import { db } from "../db.ts";
 import { clinicDay, clinicDayRange, dateOf } from "../days.ts";
 
 type Totals = FinanceReport["total"];
+type BillLines = { kind: BillLineKind; amountPiastres: number }[];
 
 const empty = (): Totals => ({
   bills: 0,
+  visitsPiastres: 0,
   feesPiastres: 0,
+  followUpsPiastres: 0,
   vaccinesPiastres: 0,
   discountsPiastres: 0,
   incomePiastres: 0,
@@ -17,16 +21,18 @@ const empty = (): Totals => ({
   netPiastres: 0,
 });
 
-function addBill(t: Totals, lines: { kind: "VISIT_FEE" | "VACCINE"; amountPiastres: number }[], discount: number) {
-  const sum = (kind: string) => lines.filter((l) => l.kind === kind).reduce((s, l) => s + l.amountPiastres, 0);
+function addBill(t: Totals, lines: BillLines, discount: number) {
+  const sum = (kind: BillLineKind) => lines.filter((l) => l.kind === kind).reduce((s, l) => s + l.amountPiastres, 0);
   t.bills += 1;
   t.feesPiastres += sum("VISIT_FEE");
+  t.followUpsPiastres += sum("FOLLOW_UP_FEE");
   t.vaccinesPiastres += sum("VACCINE");
   t.discountsPiastres += discount;
 }
 
 function finish(t: Totals): Totals {
-  t.incomePiastres = t.feesPiastres + t.vaccinesPiastres - t.discountsPiastres;
+  t.visitsPiastres = t.feesPiastres + t.followUpsPiastres;
+  t.incomePiastres = t.visitsPiastres + t.vaccinesPiastres - t.discountsPiastres;
   t.netPiastres = t.incomePiastres - t.expensesPiastres;
   return t;
 }

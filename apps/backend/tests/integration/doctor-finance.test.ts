@@ -43,6 +43,7 @@ test("the doctor sets, changes and removes prices as one grid", async () => {
   const body = {
     visitFees: [{ branchId: branch!.id, visitTypeId: type!.id, amountPiastres: 55_000 }],
     vaccinePrices: [{ branchId: branch!.id, productId: priced.productId, amountPiastres: null }],
+    followUpFees: [{ branchId: branch!.id, amountPiastres: 25_000 }],
     governmentFees: [{ branchId: branch!.id, amountPiastres: 7_500 }],
   };
   assert.equal((await send("PUT", "/prices", body, "reception")).status, 403);
@@ -52,6 +53,7 @@ test("the doctor sets, changes and removes prices as one grid", async () => {
   assert.equal(fee?.amountPiastres, 55_000);
   assert.ok(!after.vaccinePrices.some((p) => p.branchId === branch!.id && p.productId === priced.productId));
   assert.equal(after.branches[0]!.governmentVaccineFeePiastres, 7_500);
+  assert.equal(after.branches[0]!.followUpFeePiastres, 25_000);
   const unknown = { ...body, governmentFees: [{ branchId: 9999, amountPiastres: 1 }] };
   assert.equal((await send("PUT", "/prices", unknown)).status, 404);
   assert.equal(

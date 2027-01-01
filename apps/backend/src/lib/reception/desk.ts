@@ -69,7 +69,7 @@ async function loadVisit(visitId: number) {
       openedAt: true,
       kind: true,
       visitType: { select: { nameAr: true, nameEn: true } },
-      branch: { select: { governmentVaccineFeePiastres: true } },
+      branch: { select: { governmentVaccineFeePiastres: true, followUpFeePiastres: true } },
       vaccineDoses: {
         orderBy: { id: "asc" },
         select: { id: true, doseNumber: true, product: { select: { id: true, name: true, programme: true } } },
@@ -91,15 +91,28 @@ async function loadVisit(visitId: number) {
 type Visit = Awaited<ReturnType<typeof loadVisit>>;
 type Line = Bill["lines"][number] & { vaccineDoseId: number | null };
 
+/** Free inside the window; after it the branch's follow-up fee, or the visit fee until the doctor sets one. */
+async function followUpLine(v: Visit, visitFee: number | null): Promise<Line> {
+  const base = { kind: "FOLLOW_UP_FEE" as const, label: v.visitType.nameEn, vaccineDoseId: null };
+  if (!(await isPaid(v.childId, v.openedAt, "FOLLOW_UP"))) {
+    return { ...base, amountPiastres: 0, note: "FREE_FOLLOW_UP" };
+  }
+  const own = v.branch.followUpFeePiastres;
+  if (own !== null) return { ...base, amountPiastres: own, note: null };
+  return visitFee === null
+    ? { ...base, amountPiastres: 0, note: "NO_PRICE" }
+    : { ...base, amountPiastres: visitFee, note: "FULL_FEE" };
+}
+
 async function feeLine(v: Visit): Promise<Line> {
   const label = v.visitType.nameEn;
   const fee = await db().visitFee.findUnique({
     where: { branchId_visitTypeId: { branchId: v.branchId, visitTypeId: v.visitTypeId } },
   });
   const base = { kind: "VISIT_FEE" as const, label, vaccineDoseId: null };
+  if (v.kind === "FOLLOW_UP") return followUpLine(v, fee?.amountPiastres ?? null);
   if (!fee) return { ...base, amountPiastres: 0, note: "NO_PRICE" };
   if (v.kind === null) return { ...base, amountPiastres: fee.amountPiastres, note: "NOT_MARKED" };
-  if (!(await isPaid(v.childId, v.openedAt, v.kind))) return { ...base, amountPiastres: 0, note: "FREE_FOLLOW_UP" };
   return { ...base, amountPiastres: fee.amountPiastres, note: null };
 }
 

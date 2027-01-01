@@ -13,7 +13,9 @@ import type { Range } from "./finance.tsx";
 type Totals = FinanceReport["total"];
 
 const ROWS = [
+  ["visitsPiastres", "fin.visits"],
   ["feesPiastres", "fin.fees"],
+  ["followUpsPiastres", "fin.followUps"],
   ["vaccinesPiastres", "fin.vaccines"],
   ["discountsPiastres", "fin.discounts"],
   ["incomePiastres", "fin.income"],
@@ -21,7 +23,12 @@ const ROWS = [
   ["netPiastres", "fin.profit"],
 ] as const;
 
+/** The parts of the line above them (finance.md 9). */
+const PARTS = new Set<string>(["feesPiastres", "followUpsPiastres"]);
 const DEDUCTIONS = new Set<string>(["discountsPiastres", "expensesPiastres"]);
+
+const rowStyle = (key: string) =>
+  PARTS.has(key) ? "text-text-muted" : `border-t-2 border-surface-sunken ${key === "netPiastres" ? "font-black" : ""}`;
 
 type Column = { key: string; name: string; totals: Totals };
 
@@ -30,8 +37,8 @@ function MoneyRows({ columns }: { columns: Column[] }) {
   return (
     <>
       {ROWS.map(([key, label]) => (
-        <tr key={key} className={`border-t-2 border-surface-sunken ${key === "netPiastres" ? "font-black" : ""}`}>
-          <th scope="row" className="p-3 text-start font-bold">
+        <tr key={key} className={rowStyle(key)}>
+          <th scope="row" className={`p-3 text-start ${PARTS.has(key) ? "ps-8 font-normal" : "font-bold"}`}>
             {t(label)}
           </th>
           {columns.map((c) => (
