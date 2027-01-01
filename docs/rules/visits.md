@@ -36,6 +36,8 @@ Status: Ruled on 2026-12-06 (grill-me session) · Owner: Karen
 13. **Saving says what is wrong** (Karen, 2026-12-30, DR-88 and DR-89): Save document can always be tapped and names
     each missing item ("Medicine 2: number of days"); a failed save keeps everything typed. A follow-up date can be
     picked or typed, is saved only once it is complete, and a refused date shows a message.
+    The date is optional, because the follow-up depends on the illness (Dr. Samuel, 2027-01-01): a visit without one is
+    saved and finished with no warning.
 14. **Diagnosis** (Karen, 2026-12-30, DR-80 and DR-81): each visit has its own diagnosis field, for the doctor only.
     It is optional, editable for 24 hours, then locked; a later fix is a correction kept beside the original with who
     and when. The child's visit history shows each visit's diagnosis and the medicines prescribed with their doses.
